@@ -40,7 +40,8 @@ Out of scope for Sprint 1:
 2. Open the solution in Visual Studio
 3. Build the project
 4. Run the application
-Note: final run steps may be updated once the project skeleton is added.
+
+> Note: final run steps may be updated once the project skeleton is added.
 
 ## Branch Naming Rule
 Use one branch per ticket in the following format:
