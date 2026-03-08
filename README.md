@@ -62,7 +62,7 @@ Where:
 - `mshvidobadze/task/CSMS-13/seed-workspace-channels`
 
 ## Team Workflow
-- Each person works on their own Jira ticket
+- Each person is responsible for creating and/or updating their own Jira tickets
 - Each coding ticket should use its own Git branch
 - Push code to GitHub before marking work done
 - For coding tasks, code must be reviewed by at least one teammate before merge
