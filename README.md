@@ -28,6 +28,7 @@ Out of scope for Sprint 1:
 - notifications
 - search
 - advanced permissions
+- etc.
 
 ## Tech / Environment
 - Language: C#
