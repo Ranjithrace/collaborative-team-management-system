@@ -53,7 +53,7 @@ Where:
 - `short-description` = short hyphenated description/title of the work
 
 ### Examples
-- `račkauskas/task/CSMS-17/create-repo-readme`
+- `rackauskas/task/CSMS-17/create-repo-readme`
 - `ryzhenkov/task/CSMS-6/dor-dod-workflow`
 - `rajagopalan/story/CSMS-20/open-switch-channel`
 - `loda/story/CSMS-11/send-message`
