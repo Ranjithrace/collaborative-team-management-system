@@ -62,8 +62,16 @@ Where:
 - `mshvidobadze/task/CSMS-13/seed-workspace-channels`
 
 ## Team Workflow
-- Each person is responsible for creating and/or updating their own Jira tickets
-- Each coding ticket should use its own Git branch
-- Push code to GitHub before marking work done
-- For coding tasks, code must be reviewed by at least one teammate before merge
-- Jira ticket should be updated when work starts and when it is finished
+- Each person is responsible for creating and/or updating their own Jira tickets.
+- Every coding ticket should be implemented on its own fresh Git branch.
+- When the work is ready, it should be pushed to GitHub and submitted through a pull request.
+- Pull requests to `main` require review before merging.
+- Review conversations must be resolved before merging.
+- If new commits are pushed to a pull request, stale approvals are dismissed and the pull request must be reviewed again.
+- Before a coding ticket is marked done, the related code must be reviewed by at least one teammate and merged into `main`.
+- Jira tickets should be updated when work starts and when it is finished.
+- Merged task/story branches may be deleted after merge.
+- Backup branches are created only when needed for safety or larger milestones.
+
+## Code Ownership
+A `CODEOWNERS` file is configured for the repository so code owner review can be enforced for pull requests when needed.
