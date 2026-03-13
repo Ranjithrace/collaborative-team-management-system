@@ -1,8 +1,13 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+﻿@model CollaborativeSWManagementSystem.Models.Workspace
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container mt-4">
+    <h1>@Model.Name</h1>
+
+    <h3>Channels</h3>
+    <ul>
+        @foreach (var channel in Model.Channels)
+        {
+        <li>@channel.Name</li>
+        }
+    </ul>
 </div>
