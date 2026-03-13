@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using CollaborativeSWManagementSystem.Models;
+using CollaborativeSWManagementSystem.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CollaborativeSWManagementSystem.Controllers
@@ -7,15 +8,18 @@ namespace CollaborativeSWManagementSystem.Controllers
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private readonly IWorkspaceService _workspaceService;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger, IWorkspaceService workspaceService)
         {
             _logger = logger;
+            _workspaceService = workspaceService;
         }
 
         public IActionResult Index()
         {
-            return View();
+            var workspace = _workspaceService.GetDefaultWorkspace();
+            return View(workspace);
         }
 
         public IActionResult Privacy()
