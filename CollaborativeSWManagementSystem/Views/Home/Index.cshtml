@@ -1,13 +1,165 @@
 ﻿@model CollaborativeSWManagementSystem.Models.Workspace
 
-<div class="container mt-4">
-    <h1>@Model.Name</h1>
+@{
+    ViewData["Title"] = "Collaborative SW Management System";
+}
 
-    <h3>Channels</h3>
-    <ul>
-        @foreach (var channel in Model.Channels)
-        {
-        <li>@channel.Name</li>
+<style>
+    body {
+        margin: 0;
+        background: #f4f6f8;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .app-shell {
+        display: flex;
+        height: calc(100vh - 40px);
+        max-width: 1400px;
+        margin: 20px auto;
+        background: #ffffff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .sidebar {
+        width: 280px;
+        background: #1f2937;
+        color: white;
+        padding: 24px 18px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .workspace-title {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .workspace-subtitle {
+        font-size: 13px;
+        color: #cbd5e1;
+        margin-bottom: 24px;
+    }
+
+    .channel-heading {
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+        margin-bottom: 12px;
+    }
+
+    .channel-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .channel-list li {
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            font-size: 15px;
+            transition: background 0.2s ease;
         }
-    </ul>
+
+            .channel-list li:hover {
+                background: rgba(255, 255, 255, 0.16);
+            }
+
+    .chat-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: #f8fafc;
+    }
+
+    .chat-header {
+        padding: 24px 28px;
+        border-bottom: 1px solid #e5e7eb;
+        background: #ffffff;
+    }
+
+    .chat-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .chat-subtitle {
+        margin-top: 6px;
+        font-size: 14px;
+        color: #6b7280;
+    }
+
+    .chat-content {
+        flex: 1;
+        padding: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .message-placeholder {
+        width: 100%;
+        max-width: 800px;
+        min-height: 300px;
+        border: 2px dashed #cbd5e1;
+        border-radius: 14px;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        font-size: 18px;
+        text-align: center;
+        padding: 20px;
+    }
+
+    @@media (max-width: 900px) {
+        .app-shell {
+            flex-direction: column;
+            height: auto;
+            margin: 0;
+            border-radius: 0;
+        }
+
+        .sidebar {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="workspace-title">@Model.Name</div>
+        <div class="workspace-subtitle">Team collaboration workspace</div>
+
+        <div class="channel-heading">Channels</div>
+
+        <ul class="channel-list">
+            @foreach (var channel in Model.Channels)
+            {
+            <li># @channel.Name</li>
+            }
+        </ul>
+    </aside>
+
+    <main class="chat-area">
+        <div class="chat-header">
+            <h1 class="chat-title">Main message area</h1>
+            <div class="chat-subtitle">Messages and channel conversation will appear here later.</div>
+        </div>
+
+        <div class="chat-content">
+            <div class="message-placeholder">
+                Messaging UI will be implemented in the next tasks.
+            </div>
+        </div>
+    </main>
 </div>
