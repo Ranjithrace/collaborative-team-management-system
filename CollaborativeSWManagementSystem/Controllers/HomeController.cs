@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using System.Linq;
 using CollaborativeSWManagementSystem.Models;
+using CollaborativeSWManagementSystem.Models.ViewModels;
 using CollaborativeSWManagementSystem.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,10 +18,21 @@ namespace CollaborativeSWManagementSystem.Controllers
             _workspaceService = workspaceService;
         }
 
-        public IActionResult Index()
+        public IActionResult Index(int? channelId)
         {
             var workspace = _workspaceService.GetDefaultWorkspace();
-            return View(workspace);
+
+            var selectedChannel = workspace.Channels
+                .FirstOrDefault(channel => channel.Id == channelId)
+                ?? workspace.Channels.FirstOrDefault();
+
+            var viewModel = new HomeIndexViewModel
+            {
+                Workspace = workspace,
+                SelectedChannel = selectedChannel
+            };
+
+            return View(viewModel);
         }
 
         public IActionResult Privacy()
@@ -30,7 +43,10 @@ namespace CollaborativeSWManagementSystem.Controllers
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return View(new ErrorViewModel
+            {
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            });
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿@model CollaborativeSWManagementSystem.Models.Workspace
+﻿@model CollaborativeSWManagementSystem.Models.ViewModels.HomeIndexViewModel
 
 @{
     ViewData["Title"] = "Collaborative SW Management System";
@@ -58,18 +58,23 @@
     }
 
         .channel-list li {
-            padding: 12px 14px;
             margin-bottom: 10px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.08);
-            color: #f8fafc;
-            font-size: 15px;
-            transition: background 0.2s ease;
         }
 
-            .channel-list li:hover {
-                background: rgba(255, 255, 255, 0.16);
-            }
+    .channel-link {
+        display: block;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
+        font-size: 15px;
+        text-decoration: none;
+        transition: background 0.2s ease;
+    }
+
+        .channel-link:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
 
     .chat-area {
         flex: 1;
@@ -100,15 +105,38 @@
     .chat-content {
         flex: 1;
         padding: 28px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        overflow-y: auto;
     }
 
-    .message-placeholder {
+    .message-list {
         width: 100%;
-        max-width: 800px;
-        min-height: 300px;
+        max-width: 850px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .message-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 16px 18px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    .message-text {
+        margin: 0;
+        color: #1f2937;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
+    .empty-state {
+        width: 100%;
+        max-width: 850px;
+        margin: 0 auto;
+        min-height: 240px;
         border: 2px dashed #cbd5e1;
         border-radius: 14px;
         background: white;
@@ -137,29 +165,63 @@
 
 <div class="app-shell">
     <aside class="sidebar">
-        <div class="workspace-title">@Model.Name</div>
+        <div class="workspace-title">@Model.Workspace.Name</div>
         <div class="workspace-subtitle">Team collaboration workspace</div>
 
         <div class="channel-heading">Channels</div>
 
         <ul class="channel-list">
-            @foreach (var channel in Model.Channels)
+            @foreach (var channel in Model.Workspace.Channels)
             {
-            <li># @channel.Name</li>
+                <li>
+                    <a asp-action="Index"
+                           asp-route-channelId="@channel.Id"
+                           class="channel-link">
+                        # @channel.Name
+                    </a>
+                </li>
             }
         </ul>
     </aside>
 
     <main class="chat-area">
         <div class="chat-header">
-            <h1 class="chat-title">Main message area</h1>
-            <div class="chat-subtitle">Messages and channel conversation will appear here later.</div>
+            @if (Model.SelectedChannel is not null)
+            {
+                <h1 class="chat-title"># @Model.SelectedChannel.Name</h1>
+                <div class="chat-subtitle">Showing messages for the selected channel.</div>
+            }
+            else
+            {
+                <h1 class="chat-title">No channel selected</h1>
+                <div class="chat-subtitle">Choose a channel to view its messages.</div>
+            }
         </div>
 
         <div class="chat-content">
-            <div class="message-placeholder">
-                Messaging UI will be implemented in the next tasks.
-            </div>
+            @if (Model.SelectedChannel is not null && Model.SelectedChannel.Messages.Count > 0)
+            {
+                <div class="message-list">
+                    @foreach (var message in Model.SelectedChannel.Messages)
+                    {
+                        <article class="message-card">
+                            <p class="message-text">@message.Content</p>
+                        </article>
+                    }
+                </div>
+            }
+            else if (Model.SelectedChannel is not null)
+            {
+                <div class="empty-state">
+                    This channel has no messages yet.
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    No channel is available to display.
+                </div>
+            }
         </div>
     </main>
 </div>
