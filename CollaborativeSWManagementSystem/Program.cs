@@ -4,7 +4,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<IWorkspaceService, WorkspaceService>();
-builder.Services.AddSingleton<IMessageService, MessageService>();
 
 var app = builder.Build();
 
