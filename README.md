@@ -68,7 +68,7 @@ Where:
 - Pull requests to `main` require review before merging.
 - Review conversations must be resolved before merging.
 - If new commits are pushed to a pull request, stale approvals are dismissed and the pull request must be reviewed again.
-- Before a coding ticket is marked done, the related code must be reviewed by at least one teammate and merged into `main`.
+- Before a coding ticket is marked done, the related code must be reviewed by at least two teammates and merged into `main`.
 - Jira tickets should be updated when work starts and when it is finished.
 - Merged task/story branches may be deleted after merge.
 - Backup branches are created only when needed for safety or larger milestones.
