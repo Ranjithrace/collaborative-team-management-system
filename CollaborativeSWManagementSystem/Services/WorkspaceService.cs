@@ -1,4 +1,5 @@
-﻿using CollaborativeSWManagementSystem.Models;
+﻿using System.Collections.Generic;
+using CollaborativeSWManagementSystem.Models;
 
 namespace CollaborativeSWManagementSystem.Services
 {
@@ -12,8 +13,16 @@ namespace CollaborativeSWManagementSystem.Services
                 Name = "Default Workspace",
                 Channels = new List<Channel>
                 {
-                    new Channel { Id = 1, Name = "general" },
-                    new Channel { Id = 2, Name = "development" }
+                    new Channel
+                    {
+                        Id = 1,
+                        Name = "general"
+                    },
+                    new Channel
+                    {
+                        Id = 2,
+                        Name = "development"
+                    }
                 }
             };
         }
