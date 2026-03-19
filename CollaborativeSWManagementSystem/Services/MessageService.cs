@@ -62,6 +62,26 @@ namespace CollaborativeSWManagementSystem.Services
             };
         }
 
+        public void AddMessage(int channelId, string content)
+        {
+            if (!_messagesByChannel.ContainsKey(channelId))
+                return;
+
+            var messages = _messagesByChannel[channelId];
+
+            var newId = messages.Any() ? messages.Max(m => m.Id) + 1 : channelId * 1000 + 1;
+
+            messages.Add(new Message
+            {
+                Id = newId,
+                ChannelId = channelId,
+                Author = "Default", 
+                Rank = AuthorRank.User,
+                Content = content,
+                CreatedAt = DateTimeOffset.Now
+            });
+        }
+
         private List<Message> GetChannelMessages(int channelId)
         {
             if (_messagesByChannel.TryGetValue(channelId, out var messages))

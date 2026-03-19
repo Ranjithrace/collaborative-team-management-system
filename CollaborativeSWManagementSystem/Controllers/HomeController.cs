@@ -86,5 +86,16 @@ namespace CollaborativeSWManagementSystem.Controllers
                 RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
             });
         }
+
+        [HttpPost]
+        public IActionResult SendMessage(int channelId, string message)
+        {
+            if (!string.IsNullOrWhiteSpace(message))
+            {
+                _messageService.AddMessage(channelId, message);
+            }
+
+            return RedirectToAction("Index", new { channelId = channelId });
+        }
     }
 }

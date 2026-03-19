@@ -7,5 +7,7 @@ namespace CollaborativeSWManagementSystem.Services
         PagedMessagesResult GetLatestMessages(int channelId, int take);
 
         PagedMessagesResult GetOlderMessages(int channelId, int loadedCount, int take);
+
+        void AddMessage(int channelId, string text);
     }
 }
