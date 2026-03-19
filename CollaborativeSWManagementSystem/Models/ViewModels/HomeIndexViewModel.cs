@@ -18,5 +18,7 @@ namespace CollaborativeSWManagementSystem.Models.ViewModels
         public int PageSize { get; set; } = 10;
 
         public bool HasSelectedChannel => SelectedChannel is not null;
+
+        public SendMessageViewModel SendMessage { get; set; } = new();
     }
 }

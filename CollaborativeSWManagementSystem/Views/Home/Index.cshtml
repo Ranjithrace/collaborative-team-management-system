@@ -378,26 +378,34 @@
 
 
         
-        <form method="post" asp-action="SendMessage" class="composer-panel">
-            <div class="message-composer">
-                <label class="composer-label">
-                    Write a message
-                </label>
+   <form method="post" asp-action="SendMessage" class="composer-panel">
+    <div class="message-composer">
 
-                <input type="hidden" name="channelId" value="@Model.SelectedChannel.Id" />
+        <label class="composer-label">
+            Write a message
+        </label>
 
-                <div class="composer-row">
-            <textarea name="message"
-                        class="message-input"
-                        placeholder="Type your message here..."
-                        onkeydown="handleEnter(event)"></textarea>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <input type="hidden" asp-for="SendMessage.ChannelId" value="@Model.SelectedChannel?.Id" />
+
+        <div class="composer-row">
+
+            <textarea asp-for="SendMessage.Message"
+                      class="message-input"
+                      placeholder="Type your message here..."
+                      onkeydown="handleEnter(event)"></textarea>
 
             <button type="submit" class="send-button">
                 Send
             </button>
-                </div>
-            </div>
-        </form>
+
+        </div>
+
+        <span asp-validation-for="SendMessage.Message" class="text-danger"></span>
+
+     </div>
+    </form>
         
 
 
@@ -413,6 +421,7 @@
 
 @section Scripts {
 
+    <partial name="_ValidationScriptsPartial" />
     <script>
     function handleEnter(event) {
         if (event.key === "Enter" && !event.shiftKey) {
@@ -420,7 +429,7 @@
 
             const form = event.target.closest("form");
             if (form) {
-                form.submit();
+                form.requestSubmit();
             }
         }
     }

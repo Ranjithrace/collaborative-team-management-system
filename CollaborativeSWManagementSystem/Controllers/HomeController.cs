@@ -47,6 +47,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 PageSize = InitialMessagePageSize
             };
 
+            viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? 0;
             return View(viewModel);
         }
 
@@ -88,14 +89,32 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
-        public IActionResult SendMessage(int channelId, string message)
+        public IActionResult SendMessage(HomeIndexViewModel model)
         {
-            if (!string.IsNullOrWhiteSpace(message))
+            if (!ModelState.IsValid)
             {
-                _messageService.AddMessage(channelId, message);
+                var workspace = _workspaceService.GetDefaultWorkspace();
+
+                var selectedChannel = workspace.Channels
+                    .FirstOrDefault(c => c.Id == model.SendMessage.ChannelId);
+
+                var messageResult = selectedChannel is null
+                    ? new PagedMessagesResult()
+                    : _messageService.GetLatestMessages(model.SendMessage.ChannelId, 10);
+
+                model.Workspace = workspace;
+                model.SelectedChannel = selectedChannel;
+                model.Messages = messageResult.Messages;
+
+                return View("Index", model);
             }
 
-            return RedirectToAction("Index", new { channelId = channelId });
+            _messageService.AddMessage(
+                model.SendMessage.ChannelId,
+                model.SendMessage.Message
+            );
+
+            return RedirectToAction("Index", new { channelId = model.SendMessage.ChannelId });
         }
     }
 }
