@@ -327,40 +327,54 @@
         </div>
 
         @if (Model.SelectedChannel is not null)
-        {
-            <div id="messageScrollContainer"
-                 class="message-scroll-container"
-                 data-channel-id="@Model.SelectedChannel.Id"
-                 data-loaded-count="@Model.LoadedMessageCount"
-                 data-has-older="@Model.HasOlderMessages.ToString().ToLowerInvariant()"
-                 data-page-size="@Model.PageSize">
+{
+    @if (Model.Messages is not null && Model.Messages.Any())
+    {
+        <div id="messageScrollContainer"
+             class="message-scroll-container"
+             data-channel-id="@Model.SelectedChannel.Id"
+             data-loaded-count="@Model.LoadedMessageCount"
+             data-has-older="@Model.HasOlderMessages.ToString().ToLowerInvariant()"
+             data-page-size="@Model.PageSize">
 
-                <div id="loadingOlderIndicator" class="loading-older @(Model.HasOlderMessages ? string.Empty : "hidden")">
-                    Scroll up to load older messages
-                </div>
+            <div id="loadingOlderIndicator" class="loading-older @(Model.HasOlderMessages ? string.Empty : "hidden")">
+                Scroll up to load older messages
+            </div>
 
-                <div id="messageList" class="message-list">
-                    @foreach (var message in Model.Messages)
-                    {
-                        <article class="message-card">
-                            <div class="message-meta">
-                                <div class="message-author-block">
-                                    <span class="message-author">@message.Author</span>
-                                    <span class="rank-badge rank-@message.Rank.ToString().ToLowerInvariant()">
-                                        @message.Rank
-                                    </span>
-                                </div>
-
-                                <time class="message-time" datetime="@message.CreatedAt.ToString("o")">
-                                    @message.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")
-                                </time>
+            <div id="messageList" class="message-list">
+                @foreach (var message in Model.Messages)
+                {
+                    <article class="message-card">
+                        <div class="message-meta">
+                            <div class="message-author-block">
+                                <span class="message-author">@message.Author</span>
+                                <span class="rank-badge rank-@message.Rank.ToString().ToLowerInvariant()">
+                                    @message.Rank
+                                </span>
                             </div>
 
-                            <p class="message-text">@message.Content</p>
-                        </article>
-                    }
+                            <time class="message-time" datetime="@message.CreatedAt.ToString("o")">
+                                @message.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")
+                            </time>
+                        </div>
+
+                        <p class="message-text">@message.Content</p>
+                    </article>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="message-scroll-container">
+            <div class="empty-state">
+                <div>
+                    <strong>No messages yet</strong>
+                    <div style="margin-top: 8px;">This channel does not have any messages yet.</div>
                 </div>
             </div>
+        </div>
+    }
 
 
         
