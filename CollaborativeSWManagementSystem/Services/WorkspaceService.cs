@@ -22,6 +22,11 @@ namespace CollaborativeSWManagementSystem.Services
                     {
                         Id = 2,
                         Name = "development"
+                    },
+                    new Channel
+                    {
+                        Id = 3,
+                        Name = "empty-channel"
                     }
                 }
             };

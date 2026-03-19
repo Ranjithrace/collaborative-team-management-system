@@ -16,7 +16,8 @@ namespace CollaborativeSWManagementSystem.Services
             _messagesByChannel = new Dictionary<int, List<Message>>
             {
                 [1] = BuildMessagesForChannel(1, baseTime, GetGeneralSeedData()),
-                [2] = BuildMessagesForChannel(2, baseTime, GetDevelopmentSeedData())
+                [2] = BuildMessagesForChannel(2, baseTime, GetDevelopmentSeedData()),
+                [3] = new List<Message>()
             };
         }
 
