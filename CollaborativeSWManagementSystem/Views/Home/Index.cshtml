@@ -362,23 +362,31 @@
                 </div>
             </div>
 
-            <div class="composer-panel">
-                <div class="message-composer">
-                    <label class="composer-label" for="messageInput">
-                        Write a message
-                    </label>
 
-                    <div class="composer-row">
-                        <textarea id="messageInput"
-                                  class="message-input"
-                                  placeholder="Type your message here..."></textarea>
+        
+        <form method="post" asp-action="SendMessage" class="composer-panel">
+            <div class="message-composer">
+                <label class="composer-label">
+                    Write a message
+                </label>
 
-                        <button type="button" class="send-button">
-                            Send
-                        </button>
-                    </div>
+                <input type="hidden" name="channelId" value="@Model.SelectedChannel.Id" />
+
+                <div class="composer-row">
+            <textarea name="message"
+                        class="message-input"
+                        placeholder="Type your message here..."
+                        onkeydown="handleEnter(event)"></textarea>
+
+            <button type="submit" class="send-button">
+                Send
+            </button>
                 </div>
             </div>
+        </form>
+        
+
+
         }
         else
         {
@@ -390,6 +398,19 @@
 </div>
 
 @section Scripts {
+
+    <script>
+    function handleEnter(event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault(); 
+
+            const form = event.target.closest("form");
+            if (form) {
+                form.submit();
+            }
+        }
+    }
+    </script>
     <script>
         (function () {
             const scrollContainer = document.getElementById("messageScrollContainer");
