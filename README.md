@@ -4,10 +4,16 @@ KTU Software Engineering project.
 
 ## Project Overview
 Collaborative SW Management System is a team collaboration app project.
-The MVP for Sprint 1 focuses on basic text-based communication inside the app.
+The project is being developed incrementally across multiple sprints.
 
-## Sprint 1 Scope
-Sprint 1 includes:
+Sprint 1 delivered the first usable MVP slice focused on basic text-based communication inside the app.
+
+## Current Project Status
+- Sprint 1 is completed.
+- Sprint 2 is focused on channel management improvements, messaging quality/validation improvements, and Sprint 2 documentation/testing work.
+
+## Sprint 1 Completed Scope
+Sprint 1 included:
 - default workspace
 - default text channels
 - channel list in sidebar
@@ -17,10 +23,22 @@ Sprint 1 includes:
 - sending a basic message
 - preventing empty message sending
 - showing message author and timestamp
+- showing an empty state when a selected channel has no messages
+- highlighting the active selected channel
 
-Out of scope for Sprint 1:
+## Sprint 2 Focus
+Sprint 2 includes:
+- creating additional text channels in the default workspace
+- channel creation UI and basic channel creation flow
+- channel name validation
+- maximum message length validation
+- remaining character count in the message composer
+- fixing the CSMS-14 follow-up issue related to invalid-submit paging state
+- Sprint 2 documentation, manual testing, and regression testing
+
+## Later Scope / Not Current Focus
+Planned for later sprints, not the current focus:
 - additional workspace creation
-- additional text channel creation
 - voice channels
 - file management
 - task board / Trello-style features
@@ -41,7 +59,7 @@ Out of scope for Sprint 1:
 3. Build the project
 4. Run the application
 
-> Note: final run steps may be updated once the project skeleton is added.
+> Note: run/setup steps may be refined further as the project evolves in later sprints.
 
 ## Branch Naming Rule
 Use one branch per ticket in the following format:
