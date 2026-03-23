@@ -10,7 +10,7 @@ namespace CollaborativeSWManagementSystem.Controllers
     public class HomeController : Controller
     {
         private const int InitialMessagePageSize = 10;
-        private const int MaxMessageLength = 1000;
+        private const int MaxMessageLength = 10;
 
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
