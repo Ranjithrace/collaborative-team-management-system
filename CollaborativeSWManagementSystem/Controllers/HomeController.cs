@@ -10,7 +10,7 @@ namespace CollaborativeSWManagementSystem.Controllers
     public class HomeController : Controller
     {
         private const int InitialMessagePageSize = 10;
-        private const int MaxMessageLength = 1000;
+        private const int MaxMessageLength = MessageConstraints.MaxMessageLength;
 
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
@@ -96,6 +96,9 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             if (message.Length > MaxMessageLength)
             {
+                ModelState.AddModelError(
+                    $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
+                    $"Message exceeds the maximum allowed length of {MaxMessageLength} characters.");
                 var workspace = _workspaceService.GetDefaultWorkspace();
 
                 var selectedChannel = workspace.Channels
