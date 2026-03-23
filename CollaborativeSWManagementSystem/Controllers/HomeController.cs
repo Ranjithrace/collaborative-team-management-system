@@ -10,7 +10,7 @@ namespace CollaborativeSWManagementSystem.Controllers
     public class HomeController : Controller
     {
         private const int InitialMessagePageSize = 10;
-        private const int MaxMessageLength = 10;
+        private const int MaxMessageLength = MessageConstraints.MaxMessageLength;
 
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
@@ -94,8 +94,12 @@ namespace CollaborativeSWManagementSystem.Controllers
         {
             var message = model.SendMessage.Message;
 
-            if (message.Length > MaxMessageLength)
+            if (model.SendMessage.Message.Length > MaxMessageLength)
             {
+                ModelState.AddModelError(
+                    $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
+                    string.Empty);
+
                 var workspace = _workspaceService.GetDefaultWorkspace();
 
                 var selectedChannel = workspace.Channels
