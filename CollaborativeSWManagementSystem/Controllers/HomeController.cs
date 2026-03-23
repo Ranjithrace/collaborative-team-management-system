@@ -94,7 +94,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         {
             var message = model.SendMessage.Message;
 
-            if (model.SendMessage.Message.Length > MaxMessageLength)
+            if (message.Length > MaxMessageLength)
             {
                 ModelState.AddModelError(
                     $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
