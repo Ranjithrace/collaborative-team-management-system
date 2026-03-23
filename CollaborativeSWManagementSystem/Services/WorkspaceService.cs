@@ -1,13 +1,16 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using CollaborativeSWManagementSystem.Models;
 
 namespace CollaborativeSWManagementSystem.Services
 {
     public class WorkspaceService : IWorkspaceService
     {
-        public Workspace GetDefaultWorkspace()
+        private readonly Workspace _workspace;
+
+        public WorkspaceService()
         {
-            return new Workspace
+            _workspace = new Workspace
             {
                 Id = 1,
                 Name = "Default Workspace",
@@ -30,6 +33,28 @@ namespace CollaborativeSWManagementSystem.Services
                     }
                 }
             };
+        }
+
+        public Workspace GetDefaultWorkspace()
+        {
+            return _workspace;
+        }
+
+        public Channel AddChannel(string name)
+        {
+            var nextChannelId = _workspace.Channels.Any()
+                ? _workspace.Channels.Max(channel => channel.Id) + 1
+                : 1;
+
+            var newChannel = new Channel
+            {
+                Id = nextChannelId,
+                Name = name
+            };
+
+            _workspace.Channels.Add(newChannel);
+
+            return newChannel;
         }
     }
 }

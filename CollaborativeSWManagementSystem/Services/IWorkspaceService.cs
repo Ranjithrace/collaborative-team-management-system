@@ -5,5 +5,6 @@ namespace CollaborativeSWManagementSystem.Services
     public interface IWorkspaceService
     {
         Workspace GetDefaultWorkspace();
+        Channel AddChannel(string name);
     }
 }
