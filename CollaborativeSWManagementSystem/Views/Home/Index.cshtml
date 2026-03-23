@@ -51,6 +51,8 @@
         margin-bottom: 12px;
     }
 
+
+
     .channel-list {
         list-style: none;
         padding: 0;
@@ -305,17 +307,25 @@
         <div class="channel-heading">Channels</div>
 
         <ul class="channel-list">
-            @foreach (var channel in Model.Workspace.Channels)
-            {
-                <li>
-                  <a asp-action="Index"
-                       asp-route-channelId="@channel.Id"
-                       class="channel-link @(Model.SelectedChannel is not null && Model.SelectedChannel.Id == channel.Id ? "channel-link-active" : "")">
-                        # @channel.Name
-                  </a>
-                </li>
-            }
-        </ul>
+        <li>
+            <a href="#"
+               class="channel-link"
+               onclick="onCreateChannelClick(); return false;">
+                + Create Channel
+            </a>
+        </li>
+
+        @foreach (var channel in Model.Workspace.Channels)
+        {
+            <li>
+                <a asp-action="Index"
+                   asp-route-channelId="@channel.Id"
+                   class="channel-link @(Model.SelectedChannel is not null && Model.SelectedChannel.Id == channel.Id ? "channel-link-active" : "")">
+                    # @channel.Name
+                </a>
+            </li>
+        }
+    </ul>
     </aside>
 
     <main class="chat-area">
@@ -438,6 +448,11 @@
                 form.requestSubmit();
             }
         }
+    }
+    </script>
+    <script>
+    function onCreateChannelClick() {
+        console.log("Create Channel button clicked.");
     }
     </script>
     <script>
