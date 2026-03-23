@@ -10,6 +10,7 @@ namespace CollaborativeSWManagementSystem.Controllers
     public class HomeController : Controller
     {
         private const int InitialMessagePageSize = 10;
+        private const int MaxMessageLength = MessageConstraints.MaxMessageLength;
 
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
@@ -91,6 +92,29 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult SendMessage(HomeIndexViewModel model)
         {
+            var message = model.SendMessage.Message;
+
+            if (model.SendMessage.Message.Length > MaxMessageLength)
+            {
+                ModelState.AddModelError(
+                    $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
+                    string.Empty);
+
+                var workspace = _workspaceService.GetDefaultWorkspace();
+
+                var selectedChannel = workspace.Channels
+                    .FirstOrDefault(c => c.Id == model.SendMessage.ChannelId);
+
+                var messageResult = selectedChannel is null
+                    ? new PagedMessagesResult()
+                    : _messageService.GetLatestMessages(model.SendMessage.ChannelId, 10);
+
+                model.Workspace = workspace;
+                model.SelectedChannel = selectedChannel;
+                model.Messages = messageResult.Messages;
+
+                return View("Index", model);
+            }
             if (!ModelState.IsValid)
             {
                 var workspace = _workspaceService.GetDefaultWorkspace();
