@@ -94,11 +94,11 @@ namespace CollaborativeSWManagementSystem.Controllers
         {
             var message = model.SendMessage.Message;
 
-            if (model.SendMessage.Message.Length > MaxMessageLength)
+            if (message.Length > MaxMessageLength)
             {
                 ModelState.AddModelError(
                     $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
-                    string.Empty);
+                    $"Message exceeds the maximum allowed length of {MaxMessageLength} characters.");
 
                 var workspace = _workspaceService.GetDefaultWorkspace();
 
@@ -115,6 +115,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
                 return View("Index", model);
             }
+
             if (!ModelState.IsValid)
             {
                 var workspace = _workspaceService.GetDefaultWorkspace();

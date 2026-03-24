@@ -1,7 +1,7 @@
 ﻿namespace CollaborativeSWManagementSystem.Models
 {
-    public class MessageConstraints
+    public static class MessageConstraints
     {
-        public const int MaxMessageLength = 10;
+        public const int MaxMessageLength = 1000;
     }
 }
