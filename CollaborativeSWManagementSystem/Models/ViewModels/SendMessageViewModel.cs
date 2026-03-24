@@ -8,7 +8,6 @@ namespace CollaborativeSWManagementSystem.Models.ViewModels
         public int ChannelId { get; set; }
 
         [Required(ErrorMessage = "Message cannot be empty.")]
-        [StringLength(MessageConstraints.MaxMessageLength, ErrorMessage = "Message exceeds the maximum allowed length.")]
         public string Message { get; set; } = string.Empty;
     }
 }
