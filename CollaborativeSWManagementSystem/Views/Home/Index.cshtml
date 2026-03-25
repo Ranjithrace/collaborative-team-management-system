@@ -419,6 +419,7 @@
 
         </div>
 
+        <span id="charCounter">@MessageConstraints.MaxMessageLength characters remaining</span>
         <span asp-validation-for="SendMessage.Message" class="text-danger"></span>
 
      </div>
@@ -471,7 +472,9 @@
     });
 
     $textarea.on("input", function () {
-        $textarea.valid();
+       $textarea.valid();
+        const remaining = Math.max(0, maxMessageLength - $textarea.val().length);
+        document.getElementById("charCounter").textContent = remaining + " characters remaining";
     });
     });
     </script>
