@@ -141,5 +141,12 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             return RedirectToAction("Index", new { channelId = model.SendMessage.ChannelId });
         }
+        [HttpPost]
+        public IActionResult CreateChannel(string channelName)
+        {
+            _workspaceService.AddChannel(channelName);
+
+            return RedirectToAction("Index");
+        }
     }
 }
