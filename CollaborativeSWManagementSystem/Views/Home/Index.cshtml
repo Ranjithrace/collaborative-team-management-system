@@ -31,6 +31,8 @@
         flex-direction: column;
     }
 
+
+
     .workspace-title {
         font-size: 22px;
         font-weight: 700;
@@ -74,15 +76,88 @@
         transition: background 0.2s ease;
     }
 
-        .channel-link:hover {
-            background: rgba(255, 255, 255, 0.16);
-        }
-        .channel-link-active {
-            background: rgba(255, 255, 255, 0.22);
-            color: #ffffff;
-            font-weight: 700;
-            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-        }
+    .channel-link:hover {
+        background: rgba(255, 255, 255, 0.16);
+    }
+    .channel-link-active {
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+        font-weight: 700;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+
+    .create-channel-form {
+    display: none;
+    margin-bottom: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.create-channel-form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.create-channel-form-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.10);
+    color: #f8fafc;
+    font-size: 14px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    outline: none;
+}
+
+.create-channel-form-input::placeholder {
+    color: #cbd5e1;
+}
+
+.create-channel-form-input:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
+}
+
+.create-channel-form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.create-channel-form-create-button,
+.create-channel-form-cancel-button {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.create-channel-form-create-button {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.create-channel-form-create-button:hover {
+    background: #1d4ed8;
+}
+
+.create-channel-form-cancel-button {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+}
+
+.create-channel-form-cancel-button:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
 
     .chat-area {
         flex: 1;
@@ -306,7 +381,7 @@
 
         <div class="channel-heading">Channels</div>
 
-        <ul class="channel-list">
+    <ul class="channel-list">
         <li>
             <a href="#"
                class="channel-link"
@@ -314,7 +389,31 @@
                 + Create Channel
             </a>
         </li>
+    </ul>
 
+    <div class="create-channel-form" aria-hidden="true">
+        <label for="createChannelName" class="create-channel-form-label">
+            Channel name
+        </label>
+
+        <input id="createChannelName"
+               name="createChannelName"
+               type="text"
+               class="create-channel-form-input"
+               placeholder="Enter channel name" />
+
+        <div class="create-channel-form-actions">
+            <button type="button" class="create-channel-form-create-button">
+                Create
+            </button>
+
+            <button type="button" class="create-channel-form-cancel-button">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <ul class="channel-list">
         @foreach (var channel in Model.Workspace.Channels)
         {
             <li>
