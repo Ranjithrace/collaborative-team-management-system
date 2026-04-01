@@ -126,6 +126,18 @@
     box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
 }
 
+.create-channel-form-validation {
+    min-height: 20px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #fca5a5;
+}
+
+.create-channel-form-validation:empty {
+    display: none;
+}
+
 .create-channel-form-actions {
     display: flex;
     gap: 10px;
@@ -404,6 +416,11 @@
                value=""
                autocomplete="off" />
 
+        <div id="createChannelValidationMessage"
+                 class="create-channel-form-validation"
+                 aria-live="polite">
+        </div>
+
         <div class="create-channel-form-actions">
             <button type="button" class="create-channel-form-create-button">
                 Create
@@ -597,15 +614,15 @@
         }
 
         function onCancelCreateChannel() {
-            const form = document.getElementById("createChannelForm");
-            const input = document.getElementById("channelName");
+        const form = document.getElementById("createChannelForm");
+        const input = document.getElementById("channelName");
 
-            if (!form || !input) return;
+        if (!form || !input) return;
 
-            input.value = "";
-            form.style.display = "none";
-            form.setAttribute("aria-hidden", "true");
-        }
+        input.value = "";
+        form.style.display = "none";
+        form.setAttribute("aria-hidden", "true");
+    }
     </script>
 
     <script>
