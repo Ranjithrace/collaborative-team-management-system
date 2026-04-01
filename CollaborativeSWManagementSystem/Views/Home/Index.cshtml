@@ -409,7 +409,9 @@
                 Create
             </button>
 
-            <button type="button" class="create-channel-form-cancel-button">
+            <button type="button"
+                    class="create-channel-form-cancel-button"
+                    onclick="onCancelCreateChannel();">
                 Cancel
             </button>
         </div>
@@ -592,6 +594,17 @@
             form.setAttribute("aria-hidden", "false");
             input.value = "";
             input.focus();
+        }
+
+        function onCancelCreateChannel() {
+            const form = document.getElementById("createChannelForm");
+            const input = document.getElementById("channelName");
+
+            if (!form || !input) return;
+
+            input.value = "";
+            form.style.display = "none";
+            form.setAttribute("aria-hidden", "true");
         }
     </script>
 
