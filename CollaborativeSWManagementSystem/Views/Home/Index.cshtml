@@ -391,7 +391,7 @@
         </li>
     </ul>
 
-    <div class="create-channel-form" aria-hidden="true">
+    <div id="createChannelForm" class="create-channel-form" aria-hidden="true">
         <label for="channelName" class="create-channel-form-label">
             Channel name
         </label>
@@ -400,7 +400,9 @@
                name="channelName"
                type="text"
                class="create-channel-form-input"
-               placeholder="Enter channel name" />
+               placeholder="Enter channel name" 
+               value=""
+               autocomplete="off" />
 
         <div class="create-channel-form-actions">
             <button type="button" class="create-channel-form-create-button">
@@ -578,9 +580,19 @@
     });
     </script>
     <script>
-    function onCreateChannelClick() {
-        console.log("Create Channel button clicked.");
-    }
+        function onCreateChannelClick() {
+            const form = document.getElementById("createChannelForm");
+            const input = document.getElementById("channelName");
+
+            if (!form || !input) {
+                return;
+            }
+
+            form.style.display = "block";
+            form.setAttribute("aria-hidden", "false");
+            input.value = "";
+            input.focus();
+        }
     </script>
 
     <script>
