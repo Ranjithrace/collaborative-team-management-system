@@ -141,15 +141,16 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             return RedirectToAction("Index", new { channelId = model.SendMessage.ChannelId });
         }
+
         [HttpPost]
-        public IActionResult CreateChannel(string channelName, int? selectedChannelId)
+        public IActionResult CreateChannel(string channelName, int? currentChannelId)
         {
             if (string.IsNullOrWhiteSpace(channelName))
             {
                 var workspace = _workspaceService.GetDefaultWorkspace();
 
                 var selectedChannel = workspace.Channels
-                    .FirstOrDefault(channel => channel.Id == selectedChannelId)
+                    .FirstOrDefault(channel => channel.Id == currentChannelId)
                     ?? workspace.Channels.FirstOrDefault();
 
                 var messageResult = selectedChannel is null
@@ -176,7 +177,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             _workspaceService.AddChannel(channelName.Trim());
 
-            return RedirectToAction("Index");
+            return RedirectToAction("Index", new { channelId = currentChannelId });
         }
     }
 }
