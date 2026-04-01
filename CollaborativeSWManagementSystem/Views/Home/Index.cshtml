@@ -403,36 +403,41 @@
         </li>
     </ul>
 
-    <div id="createChannelForm" class="create-channel-form" aria-hidden="true">
-        <label for="channelName" class="create-channel-form-label">
-            Channel name
-        </label>
+   <form id="createChannelForm"
+      class="create-channel-form"
+      aria-hidden="true"
+      method="post"
+      asp-action="CreateChannel">
+    <input type="hidden" name="selectedChannelId" value="@Model.SelectedChannel?.Id" />
 
-        <input id="channelName"
-               name="channelName"
-               type="text"
-               class="create-channel-form-input"
-               placeholder="Enter channel name" 
-               value=""
-               autocomplete="off" />
+    <label for="channelName" class="create-channel-form-label">
+        Channel name
+    </label>
 
-        <div id="createChannelValidationMessage"
-                 class="create-channel-form-validation"
-                 aria-live="polite">
-        </div>
+    <input id="channelName"
+           name="channelName"
+           type="text"
+           class="create-channel-form-input"
+           placeholder="Enter channel name"
+           value=""
+           autocomplete="off" />
 
-        <div class="create-channel-form-actions">
-            <button type="button" class="create-channel-form-create-button">
-                Create
-            </button>
+    <div id="createChannelValidationMessage"
+         class="create-channel-form-validation"
+         aria-live="polite">@ViewData["CreateChannelValidationMessage"]</div>
 
-            <button type="button"
-                    class="create-channel-form-cancel-button"
-                    onclick="onCancelCreateChannel();">
-                Cancel
-            </button>
-        </div>
+    <div class="create-channel-form-actions">
+        <button type="submit" class="create-channel-form-create-button">
+            Create
+        </button>
+
+        <button type="button"
+                class="create-channel-form-cancel-button"
+                onclick="onCancelCreateChannel();">
+            Cancel
+        </button>
     </div>
+</form>
 
     <ul class="channel-list">
         @foreach (var channel in Model.Workspace.Channels)
@@ -598,32 +603,47 @@
     });
     });
     </script>
+
     <script>
-        function onCreateChannelClick() {
-            const form = document.getElementById("createChannelForm");
-            const input = document.getElementById("channelName");
+    const shouldShowCreateChannelForm = @((ViewData["ShowCreateChannelForm"] is bool showCreateChannelForm && showCreateChannelForm) ? "true" : "false");
 
-            if (!form || !input) {
-                return;
-            }
-
-            form.style.display = "block";
-            form.setAttribute("aria-hidden", "false");
-            input.value = "";
-            input.focus();
-        }
-
-        function onCancelCreateChannel() {
+    function onCreateChannelClick() {
         const form = document.getElementById("createChannelForm");
         const input = document.getElementById("channelName");
 
-        if (!form || !input) return;
+        if (!form || !input) {
+            return;
+        }
+
+        form.style.display = "block";
+        form.setAttribute("aria-hidden", "false");
+        input.value = "";
+        input.focus();
+    }
+
+    function onCancelCreateChannel() {
+        const form = document.getElementById("createChannelForm");
+        const input = document.getElementById("channelName");
+        const validationMessage = document.getElementById("createChannelValidationMessage");
+
+        if (!form || !input) {
+            return;
+        }
 
         input.value = "";
+
+        if (validationMessage) {
+            validationMessage.textContent = "";
+        }
+
         form.style.display = "none";
         form.setAttribute("aria-hidden", "true");
     }
-    </script>
+
+    if (shouldShowCreateChannelForm) {
+        onCreateChannelClick();
+    }
+</script>
 
     <script>
         (function () {

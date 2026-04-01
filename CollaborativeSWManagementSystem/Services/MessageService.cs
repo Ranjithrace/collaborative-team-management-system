@@ -84,12 +84,13 @@ namespace CollaborativeSWManagementSystem.Services
 
         private List<Message> GetChannelMessages(int channelId)
         {
-            if (_messagesByChannel.TryGetValue(channelId, out var messages))
+            if (!_messagesByChannel.TryGetValue(channelId, out var messages))
             {
-                return messages;
+                messages = new List<Message>();
+                _messagesByChannel[channelId] = messages;
             }
 
-            return new List<Message>();
+            return messages;
         }
 
         private List<Message> BuildMessagesForChannel(
