@@ -173,6 +173,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
                 ViewData["CreateChannelValidationMessage"] = "Channel name is required.";
                 ViewData["ShowCreateChannelForm"] = true;
+                ViewData["CreateChannelName"] = channelName ?? string.Empty;
 
                 return View("Index", viewModel);
             }
@@ -206,6 +207,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 ViewData["CreateChannelValidationMessage"] =
                     $"Channel name cannot exceed {MaxChannelNameLength} characters.";
                 ViewData["ShowCreateChannelForm"] = true;
+                ViewData["CreateChannelName"] = channelName ?? string.Empty;
 
                 return View("Index", viewModel);
             }
@@ -241,6 +243,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
                 ViewData["CreateChannelValidationMessage"] = "Channel name already exists.";
                 ViewData["ShowCreateChannelForm"] = true;
+                ViewData["CreateChannelName"] = channelName ?? string.Empty;
 
                 return View("Index", viewModel);
             }
