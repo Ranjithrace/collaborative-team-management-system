@@ -175,9 +175,9 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return View("Index", viewModel);
             }
 
-            _workspaceService.AddChannel(channelName.Trim());
+            var newChannel = _workspaceService.AddChannel(channelName.Trim());
 
-            return RedirectToAction("Index", new { channelId = currentChannelId });
+            return RedirectToAction("Index", new { channelId = newChannel.Id });
         }
     }
 }
