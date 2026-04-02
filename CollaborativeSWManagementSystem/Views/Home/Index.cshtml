@@ -418,7 +418,7 @@
                    type="text"
                    class="create-channel-form-input"
                    placeholder="Enter channel name"
-                   value=""
+                   value="@(ViewData["CreateChannelName"] as string ?? string.Empty)"
                    autocomplete="off" />
 
             <div id="createChannelValidationMessage"
