@@ -12,6 +12,7 @@ namespace CollaborativeSWManagementSystem.Controllers
     {
         private const int InitialMessagePageSize = 10;
         private const int MaxMessageLength = MessageConstraints.MaxMessageLength;
+        private const int MaxChannelNameLength = ChannelConstraints.MaxChannelNameLength;
 
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
@@ -177,6 +178,38 @@ namespace CollaborativeSWManagementSystem.Controllers
             }
 
             var trimmedChannelName = channelName.Trim();
+
+            if (trimmedChannelName.Length > MaxChannelNameLength)
+            {
+                var workspaceForMaxLengthValidation = _workspaceService.GetDefaultWorkspace();
+
+                var selectedChannel = workspaceForMaxLengthValidation.Channels
+                    .FirstOrDefault(channel => channel.Id == currentChannelId)
+                    ?? workspaceForMaxLengthValidation.Channels.FirstOrDefault();
+
+                var messageResult = selectedChannel is null
+                    ? new PagedMessagesResult()
+                    : _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
+
+                var viewModel = new HomeIndexViewModel
+                {
+                    Workspace = workspaceForMaxLengthValidation,
+                    SelectedChannel = selectedChannel,
+                    Messages = messageResult.Messages,
+                    LoadedMessageCount = messageResult.LoadedCount,
+                    HasOlderMessages = messageResult.HasOlderMessages,
+                    PageSize = InitialMessagePageSize
+                };
+
+                viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? 0;
+
+                ViewData["CreateChannelValidationMessage"] =
+                    $"Channel name cannot exceed {MaxChannelNameLength} characters.";
+                ViewData["ShowCreateChannelForm"] = true;
+
+                return View("Index", viewModel);
+            }
+
             var normalizedSubmittedName = NormalizeChannelNameForComparison(trimmedChannelName);
 
             var workspaceForDuplicateCheck = _workspaceService.GetDefaultWorkspace();
