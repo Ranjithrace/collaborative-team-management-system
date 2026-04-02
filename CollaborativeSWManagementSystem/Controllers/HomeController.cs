@@ -143,10 +143,39 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
-        public IActionResult CreateChannel(string channelName)
+        public IActionResult CreateChannel(string channelName, int? currentChannelId)
         {
-            var safeChannelName = channelName?.Trim() ?? string.Empty;
-            var newChannel = _workspaceService.AddChannel(safeChannelName);
+            if (string.IsNullOrWhiteSpace(channelName))
+            {
+                var workspace = _workspaceService.GetDefaultWorkspace();
+
+                var selectedChannel = workspace.Channels
+                    .FirstOrDefault(channel => channel.Id == currentChannelId)
+                    ?? workspace.Channels.FirstOrDefault();
+
+                var messageResult = selectedChannel is null
+                    ? new PagedMessagesResult()
+                    : _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
+
+                var viewModel = new HomeIndexViewModel
+                {
+                    Workspace = workspace,
+                    SelectedChannel = selectedChannel,
+                    Messages = messageResult.Messages,
+                    LoadedMessageCount = messageResult.LoadedCount,
+                    HasOlderMessages = messageResult.HasOlderMessages,
+                    PageSize = InitialMessagePageSize
+                };
+
+                viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? 0;
+
+                ViewData["CreateChannelValidationMessage"] = "Channel name is required.";
+                ViewData["ShowCreateChannelForm"] = true;
+
+                return View("Index", viewModel);
+            }
+
+            var newChannel = _workspaceService.AddChannel(channelName.Trim());
 
             return RedirectToAction("Index", new { channelId = newChannel.Id });
         }
