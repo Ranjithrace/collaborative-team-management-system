@@ -1,9 +1,10 @@
-using System.Diagnostics;
-using System.Linq;
 using CollaborativeSWManagementSystem.Models;
 using CollaborativeSWManagementSystem.Models.ViewModels;
 using CollaborativeSWManagementSystem.Services;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
+using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace CollaborativeSWManagementSystem.Controllers
 {
@@ -175,9 +176,50 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return View("Index", viewModel);
             }
 
-            var newChannel = _workspaceService.AddChannel(channelName.Trim());
+            var trimmedChannelName = channelName.Trim();
+            var normalizedSubmittedName = NormalizeChannelNameForComparison(trimmedChannelName);
+
+            var workspaceForDuplicateCheck = _workspaceService.GetDefaultWorkspace();
+
+            var duplicateChannelExists = workspaceForDuplicateCheck.Channels.Any(existingChannel =>
+                NormalizeChannelNameForComparison(existingChannel.Name) == normalizedSubmittedName);
+
+            if (duplicateChannelExists)
+            {
+                var selectedChannel = workspaceForDuplicateCheck.Channels
+                    .FirstOrDefault(channel => channel.Id == currentChannelId)
+                    ?? workspaceForDuplicateCheck.Channels.FirstOrDefault();
+
+                var messageResult = selectedChannel is null
+                    ? new PagedMessagesResult()
+                    : _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
+
+                var viewModel = new HomeIndexViewModel
+                {
+                    Workspace = workspaceForDuplicateCheck,
+                    SelectedChannel = selectedChannel,
+                    Messages = messageResult.Messages,
+                    LoadedMessageCount = messageResult.LoadedCount,
+                    HasOlderMessages = messageResult.HasOlderMessages,
+                    PageSize = InitialMessagePageSize
+                };
+
+                viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? 0;
+
+                ViewData["CreateChannelValidationMessage"] = "Channel name already exists.";
+                ViewData["ShowCreateChannelForm"] = true;
+
+                return View("Index", viewModel);
+            }
+
+            var newChannel = _workspaceService.AddChannel(trimmedChannelName);
 
             return RedirectToAction("Index", new { channelId = newChannel.Id });
+        }
+
+        private static string NormalizeChannelNameForComparison(string name)
+        {
+            return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
         }
     }
 }
