@@ -175,7 +175,44 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return View("Index", viewModel);
             }
 
-            var newChannel = _workspaceService.AddChannel(channelName.Trim());
+            var trimmedChannelName = channelName.Trim();
+            var workspaceForDuplicateCheck = _workspaceService.GetDefaultWorkspace();
+
+            var duplicateChannelExists = workspaceForDuplicateCheck.Channels.Any(existingChannel =>
+                string.Equals(
+                    existingChannel.Name.Trim(),
+                    trimmedChannelName,
+                    StringComparison.OrdinalIgnoreCase));
+
+            if (duplicateChannelExists)
+            {
+                var selectedChannel = workspaceForDuplicateCheck.Channels
+                    .FirstOrDefault(channel => channel.Id == currentChannelId)
+                    ?? workspaceForDuplicateCheck.Channels.FirstOrDefault();
+
+                var messageResult = selectedChannel is null
+                    ? new PagedMessagesResult()
+                    : _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
+
+                var viewModel = new HomeIndexViewModel
+                {
+                    Workspace = workspaceForDuplicateCheck,
+                    SelectedChannel = selectedChannel,
+                    Messages = messageResult.Messages,
+                    LoadedMessageCount = messageResult.LoadedCount,
+                    HasOlderMessages = messageResult.HasOlderMessages,
+                    PageSize = InitialMessagePageSize
+                };
+
+                viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? 0;
+
+                ViewData["CreateChannelValidationMessage"] = "Channel name already exists.";
+                ViewData["ShowCreateChannelForm"] = true;
+
+                return View("Index", viewModel);
+            }
+
+            var newChannel = _workspaceService.AddChannel(trimmedChannelName);
 
             return RedirectToAction("Index", new { channelId = newChannel.Id });
         }
