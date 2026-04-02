@@ -1,9 +1,10 @@
-using System.Diagnostics;
-using System.Linq;
 using CollaborativeSWManagementSystem.Models;
 using CollaborativeSWManagementSystem.Models.ViewModels;
 using CollaborativeSWManagementSystem.Services;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
+using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace CollaborativeSWManagementSystem.Controllers
 {
@@ -176,13 +177,12 @@ namespace CollaborativeSWManagementSystem.Controllers
             }
 
             var trimmedChannelName = channelName.Trim();
+            var normalizedSubmittedName = NormalizeChannelNameForComparison(trimmedChannelName);
+
             var workspaceForDuplicateCheck = _workspaceService.GetDefaultWorkspace();
 
             var duplicateChannelExists = workspaceForDuplicateCheck.Channels.Any(existingChannel =>
-                string.Equals(
-                    existingChannel.Name.Trim(),
-                    trimmedChannelName,
-                    StringComparison.OrdinalIgnoreCase));
+                NormalizeChannelNameForComparison(existingChannel.Name) == normalizedSubmittedName);
 
             if (duplicateChannelExists)
             {
@@ -215,6 +215,11 @@ namespace CollaborativeSWManagementSystem.Controllers
             var newChannel = _workspaceService.AddChannel(trimmedChannelName);
 
             return RedirectToAction("Index", new { channelId = newChannel.Id });
+        }
+
+        private static string NormalizeChannelNameForComparison(string name)
+        {
+            return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
         }
     }
 }
