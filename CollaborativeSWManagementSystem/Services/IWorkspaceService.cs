@@ -6,5 +6,6 @@ namespace CollaborativeSWManagementSystem.Services
     {
         Workspace GetDefaultWorkspace();
         Channel AddChannel(string name);
+        Channel RenameChannel(int channelId, string newName);
     }
 }

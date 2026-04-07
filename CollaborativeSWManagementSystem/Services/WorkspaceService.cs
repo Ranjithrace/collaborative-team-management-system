@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using CollaborativeSWManagementSystem.Models;
 
@@ -55,6 +56,21 @@ namespace CollaborativeSWManagementSystem.Services
             _workspace.Channels.Add(newChannel);
 
             return newChannel;
+        }
+
+        public Channel RenameChannel(int channelId, string newName)
+        {
+            var channelToRename = _workspace.Channels
+                .FirstOrDefault(channel => channel.Id == channelId);
+
+            if (channelToRename is null)
+            {
+                throw new InvalidOperationException("Channel was not found.");
+            }
+
+            channelToRename.Name = newName;
+
+            return channelToRename;
         }
     }
 }
