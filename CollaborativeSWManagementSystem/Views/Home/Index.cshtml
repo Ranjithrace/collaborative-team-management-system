@@ -189,6 +189,34 @@
         margin: 0;
     }
 
+    .chat-title-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .rename-channel-button-inline {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 6px 12px;
+        background: #ffffff;
+        color: #111827;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+    }
+
+        .rename-channel-button-inline:hover {
+            background: #f9fafb;
+        }
+
+        .rename-channel-button-inline:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.18);
+            outline-offset: 2px;
+        }
+
     .chat-subtitle {
         margin-top: 6px;
         font-size: 14px;
@@ -457,10 +485,18 @@
     </aside>
 
     <main class="chat-area">
-        <div class="chat-header">
+                <div class="chat-header">
             @if (Model.SelectedChannel is not null)
             {
-                <h1 class="chat-title"># @Model.SelectedChannel.Name</h1>
+                <div class="chat-title-row">
+                    <h1 class="chat-title"># @Model.SelectedChannel.Name</h1>
+                    <button type="button"
+                            class="rename-channel-button-inline"
+                            aria-label="Rename channel @Model.SelectedChannel.Name">
+                        Rename channel
+                    </button>
+                </div>
+
                 <div class="chat-subtitle">Latest messages are loaded first. Scroll upward to load older messages.</div>
             }
             else
