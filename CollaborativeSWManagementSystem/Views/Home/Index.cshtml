@@ -223,6 +223,75 @@
         color: #6b7280;
     }
 
+    .rename-channel-form {
+        margin-top: 18px;
+        padding: 18px;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        background: #f8fafc;
+        max-width: 420px;
+    }
+
+    .rename-channel-form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .rename-channel-form-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #111827;
+        font-size: 14px;
+        font-family: "Segoe UI", Arial, sans-serif;
+        outline: none;
+    }
+
+        .rename-channel-form-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+    .rename-channel-form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .rename-channel-form-confirm-button,
+    .rename-channel-form-cancel-button {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .rename-channel-form-confirm-button {
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+        .rename-channel-form-confirm-button:hover {
+            background: #1d4ed8;
+        }
+
+    .rename-channel-form-cancel-button {
+        background: #e5e7eb;
+        color: #111827;
+    }
+
+        .rename-channel-form-cancel-button:hover {
+            background: #d1d5db;
+        }
+
     .message-scroll-container {
         flex: 1;
         overflow-y: auto;
@@ -498,6 +567,32 @@
                 </div>
 
                 <div class="chat-subtitle">Latest messages are loaded first. Scroll upward to load older messages.</div>
+
+                <form id="renameChannelForm"
+                      class="rename-channel-form"
+                      aria-label="Rename channel"
+                      hidden>
+                    <label for="renameChannelName" class="rename-channel-form-label">
+                        Channel name
+                    </label>
+
+                    <input id="renameChannelName"
+                           name="channelName"
+                           type="text"
+                           class="rename-channel-form-input"
+                           value="@Model.SelectedChannel.Name"
+                           autocomplete="off" />
+
+                    <div class="rename-channel-form-actions">
+                        <button type="button" class="rename-channel-form-confirm-button">
+                            Rename
+                        </button>
+
+                        <button type="button" class="rename-channel-form-cancel-button">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
             }
             else
             {
