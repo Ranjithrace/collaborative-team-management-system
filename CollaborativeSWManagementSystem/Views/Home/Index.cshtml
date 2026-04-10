@@ -224,6 +224,7 @@
     }
 
     .rename-channel-form {
+        display: none;
         margin-top: 18px;
         padding: 18px;
         border: 1px solid #e5e7eb;
@@ -561,7 +562,8 @@
                     <h1 class="chat-title"># @Model.SelectedChannel.Name</h1>
                     <button type="button"
                             class="rename-channel-button-inline"
-                            aria-label="Rename channel @Model.SelectedChannel.Name">
+                            aria-label="Rename channel @Model.SelectedChannel.Name"
+                            onclick="onRenameChannelClick();">
                         Rename channel
                     </button>
                 </div>
@@ -571,7 +573,8 @@
                 <form id="renameChannelForm"
                       class="rename-channel-form"
                       aria-label="Rename channel"
-                      hidden>
+                      aria-hidden="true">
+
                     <label for="renameChannelName" class="rename-channel-form-label">
                         Channel name
                     </label>
@@ -588,7 +591,9 @@
                             Rename
                         </button>
 
-                        <button type="button" class="rename-channel-form-cancel-button">
+                        <button type="button"
+                                class="rename-channel-form-cancel-button"
+                                onclick="onCancelRenameChannel();">
                             Cancel
                         </button>
                     </div>
@@ -784,6 +789,36 @@
             }
         });
     </script>
+
+
+    <script>
+        function onRenameChannelClick() {
+            const form = document.getElementById("renameChannelForm");
+            const input = document.getElementById("renameChannelName");
+
+            if (!form || !input) {
+                return;
+            }
+
+            form.style.display = "block";
+            form.setAttribute("aria-hidden", "false");
+            input.focus();
+            input.select();
+        }
+
+        function onCancelRenameChannel() {
+            const form = document.getElementById("renameChannelForm");
+
+            if (!form) {
+                return;
+            }
+
+            form.style.display = "none";
+            form.setAttribute("aria-hidden", "true");
+        }
+    </script>
+
+
 
     <script>
         (function () {
