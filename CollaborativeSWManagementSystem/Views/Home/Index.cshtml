@@ -259,6 +259,15 @@
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
+    .rename-channel-form-validation {
+        min-height: 20px;
+        margin-top: 8px;
+        margin-bottom: 12px;
+        font-size: 13px;
+        line-height: 1.4;
+        color: #dc2626;
+    }
+
     .rename-channel-form-actions {
         display: flex;
         gap: 10px;
@@ -585,6 +594,8 @@
                            class="rename-channel-form-input"
                            value="@Model.SelectedChannel.Name"
                            autocomplete="off" />
+
+                    <div class="rename-channel-form-validation" aria-live="polite">&nbsp;</div>
 
                     <div class="rename-channel-form-actions">
                         <button type="button" class="rename-channel-form-confirm-button">
