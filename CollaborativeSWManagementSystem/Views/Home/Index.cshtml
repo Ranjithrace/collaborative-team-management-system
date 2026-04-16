@@ -580,9 +580,13 @@
                 <div class="chat-subtitle">Latest messages are loaded first. Scroll upward to load older messages.</div>
 
                 <form id="renameChannelForm"
+                      method="post"
+                      asp-action="RenameChannel"
                       class="rename-channel-form"
                       aria-label="Rename channel"
                       aria-hidden="true">
+
+                    <input type="hidden" name="channelId" value="@Model.SelectedChannel?.Id" />
 
                     <label for="renameChannelName" class="rename-channel-form-label">
                         Channel name
@@ -598,7 +602,7 @@
                     <div class="rename-channel-form-validation" aria-live="polite">&nbsp;</div>
 
                     <div class="rename-channel-form-actions">
-                        <button type="button" class="rename-channel-form-confirm-button">
+                        <button type="submit" class="rename-channel-form-confirm-button">
                             Rename
                         </button>
 
