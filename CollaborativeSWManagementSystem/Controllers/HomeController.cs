@@ -111,7 +111,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 var selectedChannel = workspace.Channels
                     .FirstOrDefault(c => c.Id == channelId);
 
-                var pageSize = model.PageSize > 0 ? model.PageSize : 10;
+                var pageSize = model.PageSize > 0 ? model.PageSize : InitialMessagePageSize;
                 var loadedCount = model.LoadedMessageCount > 0
                     ? model.LoadedMessageCount
                     : pageSize;
@@ -242,14 +242,9 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return View("Index", viewModel);
             }
 
-            var newChannel = _workspaceService.AddChannel(trimmedChannelName);  
+            var newChannel = _workspaceService.AddChannel(trimmedChannelName);
 
             return RedirectToAction("Index", new { channelId = newChannel.Id });
-        }
-
-        private static string NormalizeChannelNameForComparison(string name)
-        {
-            return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
         }
 
         [HttpPost]
@@ -266,27 +261,57 @@ namespace CollaborativeSWManagementSystem.Controllers
             }
 
             var trimmedChannelName = channelName?.Trim() ?? string.Empty;
-            var maxChannelNameLength = ChannelConstraints.MaxChannelNameLength;
-
             var normalizedSubmittedName = NormalizeChannelNameForComparison(trimmedChannelName);
 
             var duplicateChannelExists = workspace.Channels.Any(existingChannel =>
                 existingChannel.Id != channelId &&
                 NormalizeChannelNameForComparison(existingChannel.Name) == normalizedSubmittedName);
 
-            var invalidRename =
-                string.IsNullOrWhiteSpace(trimmedChannelName) ||
-                trimmedChannelName.Length > maxChannelNameLength ||
-                duplicateChannelExists;
+            string? validationMessage = null;
 
-            if (invalidRename)
+            if (string.IsNullOrWhiteSpace(trimmedChannelName))
             {
-                return RedirectToAction("Index", new { channelId = channelId });
+                validationMessage = "Channel name is required.";
+            }
+            else if (trimmedChannelName.Length > MaxChannelNameLength)
+            {
+                validationMessage = $"Channel name cannot exceed {MaxChannelNameLength} characters.";
+            }
+            else if (duplicateChannelExists)
+            {
+                validationMessage = "Channel name already exists.";
             }
 
+            if (validationMessage is not null)
+            {
+                var messageResult = _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
+
+                var viewModel = new HomeIndexViewModel
+                {
+                    Workspace = workspace,
+                    SelectedChannel = selectedChannel,
+                    Messages = messageResult.Messages,
+                    LoadedMessageCount = messageResult.LoadedCount,
+                    HasOlderMessages = messageResult.HasOlderMessages,
+                    PageSize = InitialMessagePageSize
+                };
+
+                viewModel.SendMessage.ChannelId = selectedChannel.Id;
+
+                ViewData["ShowRenameChannelForm"] = true;
+                ViewData["RenameChannelName"] = channelName ?? string.Empty;
+                ViewData["RenameChannelValidationMessage"] = validationMessage;
+
+                return View("Index", viewModel);
+            }
             _workspaceService.RenameChannel(channelId, trimmedChannelName);
 
-            return RedirectToAction("Index", new { channelId = channelId });
+            return RedirectToAction("Index", new { channelId });
+        }
+
+        private static string NormalizeChannelNameForComparison(string name)
+        {
+            return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
         }
     }
 }
