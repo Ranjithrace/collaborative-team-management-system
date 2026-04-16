@@ -830,7 +830,6 @@
 
         function onCancelRenameChannel() {
             const form = document.getElementById("renameChannelForm");
-            const validation = document.querySelector(".rename-channel-form-validation");
 
             if (!form) {
                 return;
@@ -838,10 +837,6 @@
 
             form.style.display = "none";
             form.setAttribute("aria-hidden", "true");
-
-            if (validation) {
-                validation.textContent = "";
-            }
         }
 
         document.addEventListener("DOMContentLoaded", function () {
@@ -866,45 +861,6 @@
                 form.setAttribute("aria-hidden", "false");
                 input.focus();
             }
-
-            form.addEventListener("submit", async function (event) {
-                event.preventDefault();
-
-                const formData = new FormData(form);
-
-                const response = await fetch('@Url.Action("RenameChannel", "Home")', {
-                    method: 'POST',
-                    body: formData
-                });
-
-                const result = await response.json();
-
-                if (!result.success) {
-                    validation.textContent = result.validationMessage ?? "";
-                    input.value = result.enteredName ?? "";
-                    form.style.display = "block";
-                    form.setAttribute("aria-hidden", "false");
-                    input.focus();
-                    return;
-                }
-
-                const newName = result.newName;
-                const renamedChannelId = result.channelId;
-
-                const headerTitle = document.getElementById("selectedChannelTitle");
-                if (headerTitle) {
-                    headerTitle.textContent = "# " + newName;
-                }
-
-                const sidebarChannelLink = document.getElementById("channel-link-" + renamedChannelId);
-                if (sidebarChannelLink) {
-                    sidebarChannelLink.textContent = "# " + newName;
-                }
-
-                validation.textContent = "";
-                form.style.display = "none";
-                form.setAttribute("aria-hidden", "true");
-            });
         });
     </script>
 

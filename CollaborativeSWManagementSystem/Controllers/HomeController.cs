@@ -257,12 +257,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             if (selectedChannel is null)
             {
-                return Json(new
-                {
-                    success = false,
-                    validationMessage = "Selected channel was not found.",
-                    enteredName = channelName ?? string.Empty
-                });
+                return RedirectToAction("Index");
             }
 
             var trimmedChannelName = channelName?.Trim() ?? string.Empty;
@@ -289,21 +284,30 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             if (validationMessage is not null)
             {
-                return Json(new
+                var messageResult = _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
+
+                var viewModel = new HomeIndexViewModel
                 {
-                    success = false,
-                    validationMessage,
-                    enteredName = channelName ?? string.Empty
-                });
+                    Workspace = workspace,
+                    SelectedChannel = selectedChannel,
+                    Messages = messageResult.Messages,
+                    LoadedMessageCount = messageResult.LoadedCount,
+                    HasOlderMessages = messageResult.HasOlderMessages,
+                    PageSize = InitialMessagePageSize
+                };
+
+                viewModel.SendMessage.ChannelId = selectedChannel.Id;
+
+                ViewData["ShowRenameChannelForm"] = true;
+                ViewData["RenameChannelName"] = channelName ?? string.Empty;
+                ViewData["RenameChannelValidationMessage"] = validationMessage;
+
+                return View("Index", viewModel);
             }
+
             _workspaceService.RenameChannel(channelId, trimmedChannelName);
 
-            return Json(new
-            {
-                success = true,
-                channelId,
-                newName = trimmedChannelName
-            });
+            return RedirectToAction("Index", new { channelId });
         }
 
         private static string NormalizeChannelNameForComparison(string name)
