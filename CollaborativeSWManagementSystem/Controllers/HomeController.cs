@@ -257,7 +257,12 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             if (selectedChannel is null)
             {
-                return RedirectToAction("Index");
+                return Json(new
+                {
+                    success = false,
+                    validationMessage = "Selected channel was not found.",
+                    enteredName = channelName ?? string.Empty
+                });
             }
 
             var trimmedChannelName = channelName?.Trim() ?? string.Empty;
@@ -284,29 +289,21 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             if (validationMessage is not null)
             {
-                var messageResult = _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
-
-                var viewModel = new HomeIndexViewModel
+                return Json(new
                 {
-                    Workspace = workspace,
-                    SelectedChannel = selectedChannel,
-                    Messages = messageResult.Messages,
-                    LoadedMessageCount = messageResult.LoadedCount,
-                    HasOlderMessages = messageResult.HasOlderMessages,
-                    PageSize = InitialMessagePageSize
-                };
-
-                viewModel.SendMessage.ChannelId = selectedChannel.Id;
-
-                ViewData["ShowRenameChannelForm"] = true;
-                ViewData["RenameChannelName"] = channelName ?? string.Empty;
-                ViewData["RenameChannelValidationMessage"] = validationMessage;
-
-                return View("Index", viewModel);
+                    success = false,
+                    validationMessage,
+                    enteredName = channelName ?? string.Empty
+                });
             }
             _workspaceService.RenameChannel(channelId, trimmedChannelName);
 
-            return RedirectToAction("Index", new { channelId });
+            return Json(new
+            {
+                success = true,
+                channelId,
+                newName = trimmedChannelName
+            });
         }
 
         private static string NormalizeChannelNameForComparison(string name)
