@@ -253,6 +253,36 @@ namespace CollaborativeSWManagementSystem.Controllers
             return RedirectToAction("Index", new { channelId = newChannel.Id });
         }
 
+        [HttpPost]
+        public IActionResult RenameChannel(string channelName, int? currentChannelId)
+        {
+            var workspace = _workspaceService.GetDefaultWorkspace();
+
+            var selectedChannel = workspace.Channels
+                .FirstOrDefault(channel => channel.Id == currentChannelId)
+                ?? workspace.Channels.FirstOrDefault();
+
+            var messageResult = selectedChannel is null
+                ? new PagedMessagesResult()
+                : _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
+
+            var viewModel = new HomeIndexViewModel
+            {
+                Workspace = workspace,
+                SelectedChannel = selectedChannel,
+                Messages = messageResult.Messages,
+                LoadedMessageCount = messageResult.LoadedCount,
+                HasOlderMessages = messageResult.HasOlderMessages,
+                PageSize = InitialMessagePageSize
+            };
+
+            viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? 0;
+
+            ViewData["ShowRenameChannelForm"] = true;
+            ViewData["RenameChannelName"] = channelName ?? string.Empty;
+
+            return View("Index", viewModel);
+        }
         private static string NormalizeChannelNameForComparison(string name)
         {
             return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();

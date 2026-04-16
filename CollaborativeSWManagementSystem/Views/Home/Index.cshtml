@@ -580,9 +580,13 @@
                 <div class="chat-subtitle">Latest messages are loaded first. Scroll upward to load older messages.</div>
 
                 <form id="renameChannelForm"
+                      method="post"
+                      asp-action="RenameChannel"
                       class="rename-channel-form"
                       aria-label="Rename channel"
                       aria-hidden="true">
+
+                    <input type="hidden" name="currentChannelId" value="@Model.SelectedChannel?.Id" />
 
                     <label for="renameChannelName" class="rename-channel-form-label">
                         Channel name
@@ -592,13 +596,13 @@
                            name="channelName"
                            type="text"
                            class="rename-channel-form-input"
-                           value="@Model.SelectedChannel.Name"
+                           value="@(ViewData["RenameChannelName"] as string ?? Model.SelectedChannel.Name)"
                            autocomplete="off" />
 
                     <div class="rename-channel-form-validation" aria-live="polite">&nbsp;</div>
 
                     <div class="rename-channel-form-actions">
-                        <button type="button" class="rename-channel-form-confirm-button">
+                        <button type="submit" class="rename-channel-form-confirm-button">
                             Rename
                         </button>
 
@@ -827,6 +831,24 @@
             form.style.display = "none";
             form.setAttribute("aria-hidden", "true");
         }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const shouldShowRenameForm =
+                '@((ViewData["ShowRenameChannelForm"] as bool?) == true ? "true" : "false")' === "true";
+
+            const form = document.getElementById("renameChannelForm");
+            const input = document.getElementById("renameChannelName");
+
+            if (!form || !input) {
+                return;
+            }
+
+            if (shouldShowRenameForm) {
+                form.style.display = "block";
+                form.setAttribute("aria-hidden", "false");
+                input.focus();
+            }
+        });
     </script>
 
 
