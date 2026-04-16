@@ -95,7 +95,14 @@ namespace CollaborativeSWManagementSystem.Controllers
         public IActionResult SendMessage(HomeIndexViewModel model)
         {
             var channelId = model.SendMessage.ChannelId;
-            var message = model.SendMessage.Message;
+            var message = model.SendMessage.Message ?? string.Empty;
+
+            if (message.Length > MaxMessageLength)
+            {
+                ModelState.AddModelError(
+                    $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
+                    $"Message exceeds the maximum allowed length of {MaxMessageLength} characters.");
+            }
 
             if (!ModelState.IsValid)
             {
@@ -104,22 +111,28 @@ namespace CollaborativeSWManagementSystem.Controllers
                 var selectedChannel = workspace.Channels
                     .FirstOrDefault(c => c.Id == channelId);
 
+                var pageSize = model.PageSize > 0 ? model.PageSize : 10;
+
                 var messageResult = selectedChannel is null
                     ? new PagedMessagesResult()
-                    : _messageService.GetLatestMessages(channelId, 10);
+                    : _messageService.GetLatestMessages(channelId, pageSize);
 
                 model.Workspace = workspace;
                 model.SelectedChannel = selectedChannel;
                 model.Messages = messageResult.Messages;
+                model.LoadedMessageCount = messageResult.LoadedCount;
+                model.HasOlderMessages = messageResult.HasOlderMessages;
+                model.PageSize = pageSize;
+
+                model.SendMessage.ChannelId = channelId;
+                model.SendMessage.Message = message;
 
                 return View("Index", model);
             }
-            _messageService.AddMessage(
-                channelId,
-                message
-            );
 
-            return RedirectToAction("Index", new { channelId = model.SendMessage.ChannelId });
+            _messageService.AddMessage(channelId, message);
+
+            return RedirectToAction("Index", new { channelId });
         }
 
         [HttpPost]
