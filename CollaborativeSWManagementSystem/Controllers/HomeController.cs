@@ -242,7 +242,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return View("Index", viewModel);
             }
 
-            var newChannel = _workspaceService.AddChannel(trimmedChannelName);
+            var newChannel = _workspaceService.AddChannel(trimmedChannelName);  
 
             return RedirectToAction("Index", new { channelId = newChannel.Id });
         }
@@ -250,6 +250,14 @@ namespace CollaborativeSWManagementSystem.Controllers
         private static string NormalizeChannelNameForComparison(string name)
         {
             return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
+        }
+
+        [HttpPost]
+        public IActionResult RenameChannel(int channelId, string channelName)
+        {
+            _workspaceService.RenameChannel(channelId, channelName);
+
+            return RedirectToAction("Index", new { channelId = channelId });
         }
     }
 }
