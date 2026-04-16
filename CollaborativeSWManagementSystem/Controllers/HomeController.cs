@@ -255,7 +255,36 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult RenameChannel(int channelId, string channelName)
         {
-            _workspaceService.RenameChannel(channelId, channelName);
+            var workspace = _workspaceService.GetDefaultWorkspace();
+
+            var selectedChannel = workspace.Channels
+                .FirstOrDefault(channel => channel.Id == channelId);
+
+            if (selectedChannel is null)
+            {
+                return RedirectToAction("Index");
+            }
+
+            var trimmedChannelName = channelName?.Trim() ?? string.Empty;
+            var maxChannelNameLength = ChannelConstraints.MaxChannelNameLength;
+
+            var normalizedSubmittedName = NormalizeChannelNameForComparison(trimmedChannelName);
+
+            var duplicateChannelExists = workspace.Channels.Any(existingChannel =>
+                existingChannel.Id != channelId &&
+                NormalizeChannelNameForComparison(existingChannel.Name) == normalizedSubmittedName);
+
+            var invalidRename =
+                string.IsNullOrWhiteSpace(trimmedChannelName) ||
+                trimmedChannelName.Length > maxChannelNameLength ||
+                duplicateChannelExists;
+
+            if (invalidRename)
+            {
+                return RedirectToAction("Index", new { channelId = channelId });
+            }
+
+            _workspaceService.RenameChannel(channelId, trimmedChannelName);
 
             return RedirectToAction("Index", new { channelId = channelId });
         }
