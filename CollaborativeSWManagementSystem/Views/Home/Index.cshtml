@@ -555,6 +555,7 @@
                 <li>
                     <a asp-action="Index"
                            asp-route-channelId="@channel.Id"
+                           id="channel-link-@channel.Id"
                            class="channel-link @(Model.SelectedChannel is not null && Model.SelectedChannel.Id == channel.Id ? "channel-link-active" : "")">
                         # @channel.Name
                     </a>
@@ -568,7 +569,7 @@
             @if (Model.SelectedChannel is not null)
             {
                 <div class="chat-title-row">
-                    <h1 class="chat-title"># @Model.SelectedChannel.Name</h1>
+                    <h1 id="selectedChannelTitle" class="chat-title"># @Model.SelectedChannel.Name</h1>
                     <button type="button"
                             class="rename-channel-button-inline"
                             aria-label="Rename channel @Model.SelectedChannel.Name"
@@ -860,6 +861,48 @@
                 form.setAttribute("aria-hidden", "false");
                 input.focus();
             }
+
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+
+                const formData = new FormData(form);
+
+                const response = await fetch('@Url.Action("RenameChannel", "Home")', {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+
+                const contentType = response.headers.get("content-type") || "";
+
+                if (contentType.includes("application/json")) {
+                    const result = await response.json();
+
+                    if (result.success) {
+                        const headerTitle = document.getElementById("selectedChannelTitle");
+                        if (headerTitle) {
+                            headerTitle.textContent = "# " + result.newName;
+                        }
+
+                        const sidebarChannelLink = document.getElementById("channel-link-" + result.channelId);
+                        if (sidebarChannelLink) {
+                            sidebarChannelLink.textContent = "# " + result.newName;
+                        }
+
+                        form.style.display = "none";
+                        form.setAttribute("aria-hidden", "true");
+                    }
+
+                    return;
+                }
+
+                const html = await response.text();
+                document.open();
+                document.write(html);
+                document.close();
+            });
         });
     </script>
 

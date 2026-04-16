@@ -304,7 +304,18 @@ namespace CollaborativeSWManagementSystem.Controllers
 
                 return View("Index", viewModel);
             }
+
             _workspaceService.RenameChannel(channelId, trimmedChannelName);
+
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return Json(new
+                {
+                    success = true,
+                    channelId,
+                    newName = trimmedChannelName
+                });
+            }
 
             return RedirectToAction("Index", new { channelId });
         }
