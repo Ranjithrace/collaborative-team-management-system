@@ -112,10 +112,13 @@ namespace CollaborativeSWManagementSystem.Controllers
                     .FirstOrDefault(c => c.Id == channelId);
 
                 var pageSize = model.PageSize > 0 ? model.PageSize : 10;
+                var loadedCount = model.LoadedMessageCount > 0
+                    ? model.LoadedMessageCount
+                    : pageSize;
 
                 var messageResult = selectedChannel is null
                     ? new PagedMessagesResult()
-                    : _messageService.GetLatestMessages(channelId, pageSize);
+                    : _messageService.GetLatestMessages(channelId, loadedCount);
 
                 model.Workspace = workspace;
                 model.SelectedChannel = selectedChannel;
