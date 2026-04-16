@@ -94,28 +94,14 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult SendMessage(HomeIndexViewModel model)
         {
-            var message = model.SendMessage.Message;
+            var channelId = model.SendMessage.ChannelId;
+            var message = model.SendMessage.Message ?? string.Empty;
 
             if (message.Length > MaxMessageLength)
             {
                 ModelState.AddModelError(
                     $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
                     $"Message exceeds the maximum allowed length of {MaxMessageLength} characters.");
-
-                var workspace = _workspaceService.GetDefaultWorkspace();
-
-                var selectedChannel = workspace.Channels
-                    .FirstOrDefault(c => c.Id == model.SendMessage.ChannelId);
-
-                var messageResult = selectedChannel is null
-                    ? new PagedMessagesResult()
-                    : _messageService.GetLatestMessages(model.SendMessage.ChannelId, 10);
-
-                model.Workspace = workspace;
-                model.SelectedChannel = selectedChannel;
-                model.Messages = messageResult.Messages;
-
-                return View("Index", model);
             }
 
             if (!ModelState.IsValid)
@@ -123,25 +109,33 @@ namespace CollaborativeSWManagementSystem.Controllers
                 var workspace = _workspaceService.GetDefaultWorkspace();
 
                 var selectedChannel = workspace.Channels
-                    .FirstOrDefault(c => c.Id == model.SendMessage.ChannelId);
+                    .FirstOrDefault(c => c.Id == channelId);
+
+                var pageSize = model.PageSize > 0 ? model.PageSize : 10;
+                var loadedCount = model.LoadedMessageCount > 0
+                    ? model.LoadedMessageCount
+                    : pageSize;
 
                 var messageResult = selectedChannel is null
                     ? new PagedMessagesResult()
-                    : _messageService.GetLatestMessages(model.SendMessage.ChannelId, 10);
+                    : _messageService.GetLatestMessages(channelId, loadedCount);
 
                 model.Workspace = workspace;
                 model.SelectedChannel = selectedChannel;
                 model.Messages = messageResult.Messages;
+                model.LoadedMessageCount = messageResult.LoadedCount;
+                model.HasOlderMessages = messageResult.HasOlderMessages;
+                model.PageSize = pageSize;
+
+                model.SendMessage.ChannelId = channelId;
+                model.SendMessage.Message = message;
 
                 return View("Index", model);
             }
 
-            _messageService.AddMessage(
-                model.SendMessage.ChannelId,
-                model.SendMessage.Message
-            );
+            _messageService.AddMessage(channelId, message);
 
-            return RedirectToAction("Index", new { channelId = model.SendMessage.ChannelId });
+            return RedirectToAction("Index", new { channelId });
         }
 
         [HttpPost]
