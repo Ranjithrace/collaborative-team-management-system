@@ -586,7 +586,11 @@
                       aria-label="Rename channel"
                       aria-hidden="true">
 
+
                     <input type="hidden" name="currentChannelId" value="@Model.SelectedChannel?.Id" />
+
+                    <input type="hidden" name="channelId" value="@Model.SelectedChannel?.Id" />
+
 
                     <label for="renameChannelName" class="rename-channel-form-label">
                         Channel name
@@ -599,7 +603,9 @@
                            value="@(ViewData["RenameChannelName"] as string ?? Model.SelectedChannel.Name)"
                            autocomplete="off" />
 
-                    <div class="rename-channel-form-validation" aria-live="polite">&nbsp;</div>
+                    <div class="rename-channel-form-validation" aria-live="polite">
+                        @(ViewData["RenameChannelValidationMessage"] as string ?? "")
+                    </div>
 
                     <div class="rename-channel-form-actions">
                         <button type="submit" class="rename-channel-form-confirm-button">
@@ -836,12 +842,18 @@
             const shouldShowRenameForm =
                 '@((ViewData["ShowRenameChannelForm"] as bool?) == true ? "true" : "false")' === "true";
 
+            const validationMessage =
+                '@(ViewData["RenameChannelValidationMessage"] as string ?? "")';
+
             const form = document.getElementById("renameChannelForm");
             const input = document.getElementById("renameChannelName");
+            const validation = document.querySelector(".rename-channel-form-validation");
 
-            if (!form || !input) {
+            if (!form || !input || !validation) {
                 return;
             }
+
+            validation.textContent = validationMessage;
 
             if (shouldShowRenameForm) {
                 form.style.display = "block";
