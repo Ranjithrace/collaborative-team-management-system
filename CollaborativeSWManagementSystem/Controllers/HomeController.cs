@@ -94,40 +94,19 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult SendMessage(HomeIndexViewModel model)
         {
+            var channelId = model.SendMessage.ChannelId;
             var message = model.SendMessage.Message;
-
-            if (message.Length > MaxMessageLength)
-            {
-                ModelState.AddModelError(
-                    $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
-                    $"Message exceeds the maximum allowed length of {MaxMessageLength} characters.");
-
-                var workspace = _workspaceService.GetDefaultWorkspace();
-
-                var selectedChannel = workspace.Channels
-                    .FirstOrDefault(c => c.Id == model.SendMessage.ChannelId);
-
-                var messageResult = selectedChannel is null
-                    ? new PagedMessagesResult()
-                    : _messageService.GetLatestMessages(model.SendMessage.ChannelId, 10);
-
-                model.Workspace = workspace;
-                model.SelectedChannel = selectedChannel;
-                model.Messages = messageResult.Messages;
-
-                return View("Index", model);
-            }
 
             if (!ModelState.IsValid)
             {
                 var workspace = _workspaceService.GetDefaultWorkspace();
 
                 var selectedChannel = workspace.Channels
-                    .FirstOrDefault(c => c.Id == model.SendMessage.ChannelId);
+                    .FirstOrDefault(c => c.Id == channelId);
 
                 var messageResult = selectedChannel is null
                     ? new PagedMessagesResult()
-                    : _messageService.GetLatestMessages(model.SendMessage.ChannelId, 10);
+                    : _messageService.GetLatestMessages(channelId, 10);
 
                 model.Workspace = workspace;
                 model.SelectedChannel = selectedChannel;
@@ -135,10 +114,9 @@ namespace CollaborativeSWManagementSystem.Controllers
 
                 return View("Index", model);
             }
-
             _messageService.AddMessage(
-                model.SendMessage.ChannelId,
-                model.SendMessage.Message
+                channelId,
+                message
             );
 
             return RedirectToAction("Index", new { channelId = model.SendMessage.ChannelId });
