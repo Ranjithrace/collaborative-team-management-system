@@ -8,13 +8,14 @@ The project is being developed incrementally across multiple sprints.
 
 Sprint 1 delivered the first usable MVP slice focused on basic text-based communication inside the app.
 Sprint 2 extended that MVP with channel creation, channel-name validation, and messaging quality improvements.
-Sprint 3 is focused on channel rename functionality, messaging stability/polish, and the usual sprint documentation/testing work.
+Sprint 3 extended the MVP further with channel rename functionality and messaging stability/polish improvements.
+Sprint 4 is focused on authentication and user session support, persistence/database foundation, and basic role-based channel management.
 
 ## Current Project Status
 - Sprint 1 is completed.
 - Sprint 2 is completed.
-- Sprint 3 is focused on channel rename functionality, messaging UX/stability improvements, and Sprint 3 documentation/testing work.
-- One Sprint 2 follow-up issue was carried over into Sprint 3: fixing the invalid-submit paging state after validation error.
+- Sprint 3 is completed.
+- Sprint 4 is focused on authentication and user session support, persistence/database foundation, role-based channel management, and Sprint 4 documentation/testing work.
 
 ## Sprint 1 Completed Scope
 Sprint 1 included:
@@ -46,8 +47,8 @@ Sprint 2 included:
 - validation message when message exceeds maximum length
 - Sprint 2 documentation, manual testing, and regression testing
 
-## Sprint 3 Focus
-Sprint 3 includes:
+## Sprint 3 Completed Scope
+Sprint 3 included:
 - channel rename UI and rename flow
 - rename validation and validation-state support
 - refreshing the selected-channel header and sidebar label after successful rename
@@ -55,17 +56,28 @@ Sprint 3 includes:
 - improving long unbroken message content wrapping in the message list
 - Sprint 3 documentation, manual testing, and regression testing
 
+## Sprint 4 Focus
+Sprint 4 focuses on:
+- login and logout flow
+- authenticated user session support
+- login failure feedback and return-after-login behavior
+- database models, migration, and seeded core data for users, channels, and messages
+- loading channels and messages from the database
+- persisting messages, channel creation, and channel rename to the database
+- basic role-based channel management using authenticated user and admin/member behavior
+- hiding admin-only channel-management actions from non-admin users in the UI
+- Sprint 4 documentation, manual testing, and regression testing
+
 ## Later Scope / Not Current Focus
 Planned for later sprints, not the current focus:
-- login / user system
-- permissions / access control
 - additional workspaces
-- persistence / database support
+- workspace-specific ownership/admin roles
+- channel delete
 - file management / file upload
 - search
 - task board / Trello-style features
 - voice channels
-- advanced permissions
+- more advanced permissions/access-control rules
 - chatbot support (if still kept in final scope)
 - etc.
 
