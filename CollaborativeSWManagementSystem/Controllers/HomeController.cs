@@ -54,6 +54,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             return View(viewModel);
         }
 
+        [HttpGet]
         public IActionResult Login()
         {
             var viewModel = new LoginViewModel();
