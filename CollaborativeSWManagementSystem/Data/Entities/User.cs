@@ -1,6 +1,17 @@
-﻿namespace CollaborativeSWManagementSystem.Data.Entities
+﻿using System.Collections.Generic;
+
+namespace CollaborativeSWManagementSystem.Data.Entities
 {
-    public class USer
+    public class User
     {
+        public int Id { get; set; }
+
+        public string Username { get; set; } = string.Empty;
+
+        public string PasswordHash { get; set; } = string.Empty;
+
+        public string Role { get; set; } = string.Empty;
+
+        public ICollection<Message> Messages { get; set; } = new List<Message>();
     }
 }
