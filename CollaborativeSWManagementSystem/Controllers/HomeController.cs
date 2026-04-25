@@ -55,6 +55,14 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpGet]
+        public IActionResult Login()
+        {
+            var viewModel = new LoginViewModel();
+
+            return View(viewModel);
+        }
+
+        [HttpGet]
         public IActionResult LoadOlderMessages(int channelId, int loadedCount, int take = InitialMessagePageSize)
         {
             var result = _messageService.GetOlderMessages(channelId, loadedCount, take);
