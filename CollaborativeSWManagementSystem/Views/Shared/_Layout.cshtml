@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@inject CollaborativeSWManagementSystem.Services.IUserSessionService UserSessionService
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -8,9 +10,12 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <div style="padding: 12px 20px; text-align: right;">
-        <a asp-controller="Home" asp-action="Login">Log in</a>
-    </div>
+    @if (!UserSessionService.IsAuthenticated(Context))
+    {
+        <div style="padding: 12px 20px; text-align: right;">
+            <a asp-controller="Home" asp-action="Login">Log in</a>
+        </div>
+    }
 
     @RenderBody()
 
