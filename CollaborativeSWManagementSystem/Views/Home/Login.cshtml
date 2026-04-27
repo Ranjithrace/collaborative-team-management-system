@@ -49,6 +49,19 @@
         gap: 18px;
     }
 
+    .login-validation-area {
+        min-height: 44px;
+        margin-bottom: 4px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        font-size: 14px;
+        line-height: 1.4;
+        box-sizing: border-box;
+    }
+
     .login-field {
         display: flex;
         flex-direction: column;
@@ -126,6 +139,10 @@
         </p>
 
         <form asp-controller="Home" asp-action="Login" method="post" class="login-form">
+            <div class="login-validation-area" aria-live="polite">
+                &nbsp;
+            </div>
+
             <div class="login-field">
                 <label asp-for="Username" class="login-label">Username</label>
                 <input asp-for="Username" class="login-input" autocomplete="username" />
