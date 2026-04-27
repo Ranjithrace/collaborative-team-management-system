@@ -91,6 +91,14 @@ namespace CollaborativeSWManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpPost]
+        public IActionResult Logout()
+        {
+            _userSessionService.ClearAuthenticatedUser(HttpContext);
+
+            return RedirectToAction(nameof(Index));
+        }
+
         [HttpGet]
         public IActionResult LoadOlderMessages(int channelId, int loadedCount, int take = InitialMessagePageSize)
         {
