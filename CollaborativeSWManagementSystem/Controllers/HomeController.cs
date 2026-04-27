@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using System.Linq;
 using System.Text.RegularExpressions;
+using CollaborativeSWManagementSystem.Models.Auth;
 
 namespace CollaborativeSWManagementSystem.Controllers
 {
@@ -17,15 +18,21 @@ namespace CollaborativeSWManagementSystem.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
         private readonly IMessageService _messageService;
+        private readonly IAuthenticationService _authenticationService;
+        private readonly IUserSessionService _userSessionService;
 
         public HomeController(
-            ILogger<HomeController> logger,
-            IWorkspaceService workspaceService,
-            IMessageService messageService)
+             ILogger<HomeController> logger,
+             IWorkspaceService workspaceService,
+             IMessageService messageService,
+             IAuthenticationService authenticationService,
+             IUserSessionService userSessionService)
         {
             _logger = logger;
             _workspaceService = workspaceService;
             _messageService = messageService;
+            _authenticationService = authenticationService;
+            _userSessionService = userSessionService;
         }
 
         public IActionResult Index(int? channelId)
@@ -60,6 +67,28 @@ namespace CollaborativeSWManagementSystem.Controllers
             var viewModel = new LoginViewModel();
 
             return View(viewModel);
+        }
+
+        [HttpPost]
+        public IActionResult Login(LoginViewModel model)
+        {
+            var username = model.Username?.Trim() ?? string.Empty;
+            var password = model.Password ?? string.Empty;
+
+            var isAuthenticated = _authenticationService.VerifyCredentials(username, password);
+
+            if (!isAuthenticated)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            _userSessionService.SetAuthenticatedUser(HttpContext, new AuthenticatedUserSession
+            {
+                Username = username,
+                Role = string.Empty
+            });
+
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]

@@ -125,7 +125,7 @@
             Sign in to access the Collaborative SW Management System.
         </p>
 
-        <form class="login-form">
+        <form asp-controller="Home" asp-action="Login" method="post" class="login-form">
             <div class="login-field">
                 <label asp-for="Username" class="login-label">Username</label>
                 <input asp-for="Username" class="login-input" autocomplete="username" />
@@ -137,7 +137,7 @@
             </div>
 
             <div class="login-actions">
-                <button type="button" class="login-button">Log in</button>
+                <button type="submit" class="login-button">Log in</button>
                 <a asp-action="Index" class="login-secondary-button">Cancel</a>
             </div>
         </form>
