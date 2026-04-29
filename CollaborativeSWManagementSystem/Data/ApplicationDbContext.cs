@@ -18,7 +18,7 @@ namespace CollaborativeSWManagementSystem.Data
 
         public DbSet<Message> Messages => Set<Message>();
 
-        rotected override void OnModelCreating(ModelBuilder modelBuilder)
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
