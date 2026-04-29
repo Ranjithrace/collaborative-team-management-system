@@ -14,6 +14,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         private const int InitialMessagePageSize = 10;
         private const int MaxMessageLength = MessageConstraints.MaxMessageLength;
         private const int MaxChannelNameLength = ChannelConstraints.MaxChannelNameLength;
+        private const string PendingReturnUrlSessionKey = "PendingReturnUrl";
 
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
@@ -62,8 +63,13 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpGet]
-        public IActionResult Login()
+        public IActionResult Login(string? returnUrl = null)
         {
+            if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                HttpContext.Session.SetString(PendingReturnUrlSessionKey, returnUrl);
+            }
+
             var viewModel = new LoginViewModel();
 
             return View(viewModel);
@@ -87,6 +93,14 @@ namespace CollaborativeSWManagementSystem.Controllers
                 Username = username,
                 Role = string.Empty
             });
+
+            var pendingReturnUrl = HttpContext.Session.GetString(PendingReturnUrlSessionKey);
+
+            if (!string.IsNullOrWhiteSpace(pendingReturnUrl) && Url.IsLocalUrl(pendingReturnUrl))
+            {
+                HttpContext.Session.Remove(PendingReturnUrlSessionKey);
+                return Redirect(pendingReturnUrl);
+            }
 
             return RedirectToAction(nameof(Index));
         }
