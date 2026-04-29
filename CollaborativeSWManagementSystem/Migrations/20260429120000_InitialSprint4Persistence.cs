@@ -1,10 +1,14 @@
 ﻿using System;
+using CollaborativeSWManagementSystem.Data;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace CollaborativeSWManagementSystem.Migrations
 {
+    [DbContext(typeof(ApplicationDbContext))]
+    [Migration("20260429120000_InitialSprint4Persistence")]
     public partial class InitialSprint4Persistence : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -66,32 +70,35 @@ namespace CollaborativeSWManagementSystem.Migrations
                 });
 
             migrationBuilder.InsertData(
-                table: "Channels",
-                columns: new[] { "Id", "Name" },
-                values: new object[,]
-                {
-                    { 1, "general" },
-                    { 2, "sprint-4" }
-                });
+            table: "Channels",
+            columns: new[] { "Id", "Name" },
+            columnTypes: new[] { "INTEGER", "TEXT" },
+            values: new object[,]
+            {
+                { 1, "general" },
+                { 2, "sprint-4" }
+            });
 
             migrationBuilder.InsertData(
-                table: "Users",
-                columns: new[] { "Id", "PasswordHash", "Role", "Username" },
-                values: new object[,]
-                {
-                    { 1, "seed-admin-password-hash-placeholder", "Admin", "admin" },
-                    { 2, "seed-member-password-hash-placeholder", "Member", "member" }
-                });
+            table: "Users",
+            columns: new[] { "Id", "PasswordHash", "Role", "Username" },
+            columnTypes: new[] { "INTEGER", "TEXT", "TEXT", "TEXT" },
+            values: new object[,]
+            {
+                { 1, "seed-admin-password-hash-placeholder", "Admin", "admin" },
+                { 2, "seed-member-password-hash-placeholder", "Member", "member" }
+            });
 
             migrationBuilder.InsertData(
-                table: "Messages",
-                columns: new[] { "Id", "AuthorId", "ChannelId", "Content", "CreatedAt" },
-                values: new object[,]
-                {
-                    { 1, 1, 1, "Welcome to the CSMS workspace. Use this channel for general collaboration.", new DateTimeOffset(new DateTime(2026, 4, 29, 9, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
-                    { 2, 2, 1, "Seeded member message for local persistence testing.", new DateTimeOffset(new DateTime(2026, 4, 29, 9, 5, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
-                    { 3, 1, 2, "Sprint 4 persistence baseline data is ready for development.", new DateTimeOffset(new DateTime(2026, 4, 29, 9, 10, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) }
-                });
+            table: "Messages",
+            columns: new[] { "Id", "AuthorId", "ChannelId", "Content", "CreatedAt" },
+            columnTypes: new[] { "INTEGER", "INTEGER", "INTEGER", "TEXT", "TEXT" },
+            values: new object[,]
+            {
+                { 1, 1, 1, "Welcome to the CSMS workspace. Use this channel for general collaboration.", new DateTimeOffset(new DateTime(2026, 4, 29, 9, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                { 2, 2, 1, "Seeded member message for local persistence testing.", new DateTimeOffset(new DateTime(2026, 4, 29, 9, 5, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                { 3, 1, 2, "Sprint 4 persistence baseline data is ready for development.", new DateTimeOffset(new DateTime(2026, 4, 29, 9, 10, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) }
+            });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Channels_Name",
