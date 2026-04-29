@@ -128,3 +128,28 @@ Where:
 
 ## Code Ownership
 A `CODEOWNERS` file is configured for the repository so code owner review can be enforced for pull requests when needed.
+
+
+## Database Setup
+
+Sprint 4 persistence uses EF Core with SQLite for local development.
+
+From the `CollaborativeSWManagementSystem` project directory, apply the initial schema and seed data with:
+
+```bash
+dotnet ef database update
+```
+
+This creates the configured SQLite database and seeds baseline users, channels, and messages for local development/testing.
+
+---
+
+### Verification commands
+
+Run these from the project folder:
+
+```bash
+dotnet restore
+dotnet ef database update
+dotnet build
+```
