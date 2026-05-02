@@ -1,6 +1,7 @@
 ﻿using CollaborativeSWManagementSystem.Data;
 using CollaborativeSWManagementSystem.Models;
 using Microsoft.EntityFrameworkCore;
+using ChannelEntity = CollaborativeSWManagementSystem.Data.Entities.Channel;
 
 namespace CollaborativeSWManagementSystem.Services
 {
@@ -68,18 +69,19 @@ namespace CollaborativeSWManagementSystem.Services
 
         public Channel AddChannel(string name)
         {
-            var highestPersistedChannelId = _dbContext.Channels
-                .AsNoTracking()
-                .Select(channel => (int?)channel.Id)
-                .Max() ?? 0;
+            var channelEntity = new ChannelEntity
+            {
+                Name = name
+            };
 
-            var highestRuntimeChannelId = _runtimeState.GetCreatedChannels()
-                .Select(channel => (int?)channel.Id)
-                .Max() ?? 0;
+            _dbContext.Channels.Add(channelEntity);
+            _dbContext.SaveChanges();
 
-            var nextChannelId = Math.Max(highestPersistedChannelId, highestRuntimeChannelId) + 1;
-
-            return _runtimeState.AddChannel(name, nextChannelId);
+            return new Channel
+            {
+                Id = channelEntity.Id,
+                Name = channelEntity.Name
+            };
         }
 
         public Channel RenameChannel(int channelId, string newName)
