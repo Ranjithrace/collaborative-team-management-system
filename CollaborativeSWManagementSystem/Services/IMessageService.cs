@@ -8,6 +8,6 @@ namespace CollaborativeSWManagementSystem.Services
 
         PagedMessagesResult GetOlderMessages(int channelId, int loadedCount, int take);
 
-        void AddMessage(int channelId, string text);
+        bool AddMessage(int channelId, string text, string authorUsername);
     }
 }
