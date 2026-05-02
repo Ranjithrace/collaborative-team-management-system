@@ -31,6 +31,16 @@ namespace CollaborativeSWManagementSystem.Services
             return string.Equals(userRecord.Password, password, StringComparison.Ordinal);
         }
 
+        public AuthenticationUserRecord? GetUserByUsername(string username)
+        {
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                return null;
+            }
+
+            return FindUserByUsername(username);
+        }
+
         private AuthenticationUserRecord? FindUserByUsername(string username)
         {
             var normalizedUsername = username.Trim();
@@ -41,7 +51,8 @@ namespace CollaborativeSWManagementSystem.Services
                 .Select(user => new AuthenticationUserRecord
                 {
                     Username = user.Username,
-                    Password = user.PasswordHash
+                    Password = user.PasswordHash,
+                    Role = user.Role
                 })
                 .FirstOrDefault();
         }
