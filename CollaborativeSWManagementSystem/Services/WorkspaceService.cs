@@ -1,76 +1,100 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using CollaborativeSWManagementSystem.Data;
 using CollaborativeSWManagementSystem.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace CollaborativeSWManagementSystem.Services
 {
     public class WorkspaceService : IWorkspaceService
     {
-        private readonly Workspace _workspace;
+        private readonly ApplicationDbContext _dbContext;
+        private readonly RuntimeCollaborationState _runtimeState;
 
-        public WorkspaceService()
+        public WorkspaceService(ApplicationDbContext dbContext, RuntimeCollaborationState runtimeState)
         {
-            _workspace = new Workspace
-            {
-                Id = 1,
-                Name = "Default Workspace",
-                Channels = new List<Channel>
-                {
-                    new Channel
-                    {
-                        Id = 1,
-                        Name = "general"
-                    },
-                    new Channel
-                    {
-                        Id = 2,
-                        Name = "development"
-                    },
-                    new Channel
-                    {
-                        Id = 3,
-                        Name = "empty-channel"
-                    }
-                }
-            };
+            _dbContext = dbContext;
+            _runtimeState = runtimeState;
         }
 
         public Workspace GetDefaultWorkspace()
         {
-            return _workspace;
+            var channels = _dbContext.Channels
+                .AsNoTracking()
+                .OrderBy(channel => channel.Id)
+                .Select(channel => new Channel
+                {
+                    Id = channel.Id,
+                    Name = channel.Name
+                })
+                .ToList();
+
+            var runtimeRenames = _runtimeState.GetRenamedChannels();
+
+            foreach (var channel in channels)
+            {
+                if (runtimeRenames.TryGetValue(channel.Id, out var runtimeName))
+                {
+                    channel.Name = runtimeName;
+                }
+            }
+
+            var runtimeChannels = _runtimeState.GetCreatedChannels();
+
+            foreach (var channel in runtimeChannels)
+            {
+                if (runtimeRenames.TryGetValue(channel.Id, out var runtimeName))
+                {
+                    channel.Name = runtimeName;
+                }
+
+                if (channels.All(existingChannel => existingChannel.Id != channel.Id))
+                {
+                    channels.Add(new Channel
+                    {
+                        Id = channel.Id,
+                        Name = channel.Name
+                    });
+                }
+            }
+
+            return new Workspace
+            {
+                Id = 1,
+                Name = "Default Workspace",
+                Channels = channels
+                    .OrderBy(channel => channel.Id)
+                    .ToList()
+            };
         }
 
         public Channel AddChannel(string name)
         {
-            var nextChannelId = _workspace.Channels.Any()
-                ? _workspace.Channels.Max(channel => channel.Id) + 1
-                : 1;
+            var highestPersistedChannelId = _dbContext.Channels
+                .AsNoTracking()
+                .Select(channel => (int?)channel.Id)
+                .Max() ?? 0;
 
-            var newChannel = new Channel
-            {
-                Id = nextChannelId,
-                Name = name
-            };
+            var highestRuntimeChannelId = _runtimeState.GetCreatedChannels()
+                .Select(channel => (int?)channel.Id)
+                .Max() ?? 0;
 
-            _workspace.Channels.Add(newChannel);
+            var nextChannelId = Math.Max(highestPersistedChannelId, highestRuntimeChannelId) + 1;
 
-            return newChannel;
+            return _runtimeState.AddChannel(name, nextChannelId);
         }
 
         public Channel RenameChannel(int channelId, string newName)
         {
-            var channelToRename = _workspace.Channels
-                .FirstOrDefault(channel => channel.Id == channelId);
+            var channelExists = _dbContext.Channels
+                .AsNoTracking()
+                .Any(channel => channel.Id == channelId)
+                || _runtimeState.GetCreatedChannels().Any(channel => channel.Id == channelId);
 
-            if (channelToRename is null)
+            if (!channelExists)
             {
                 throw new InvalidOperationException("Channel was not found.");
             }
 
-            channelToRename.Name = newName;
-
-            return channelToRename;
+            return _runtimeState.RenameChannel(channelId, newName);
         }
     }
 }
