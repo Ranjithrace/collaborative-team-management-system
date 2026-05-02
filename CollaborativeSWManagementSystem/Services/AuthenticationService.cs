@@ -1,28 +1,17 @@
 ﻿using System;
-using System.Collections.Generic;
+using CollaborativeSWManagementSystem.Data;
 using CollaborativeSWManagementSystem.Models.Auth;
+using Microsoft.EntityFrameworkCore;
 
 namespace CollaborativeSWManagementSystem.Services
 {
     public class AuthenticationService : IAuthenticationService
     {
-        private readonly Dictionary<string, AuthenticationUserRecord> _users;
+        private readonly ApplicationDbContext _dbContext;
 
-        public AuthenticationService()
+        public AuthenticationService(ApplicationDbContext dbContext)
         {
-            _users = new Dictionary<string, AuthenticationUserRecord>(StringComparer.OrdinalIgnoreCase)
-            {
-                ["admin"] = new AuthenticationUserRecord
-                {
-                    Username = "admin",
-                    Password = "Admin123!"
-                },
-                ["member"] = new AuthenticationUserRecord
-                {
-                    Username = "member",
-                    Password = "Member123!"
-                }
-            };
+            _dbContext = dbContext;
         }
 
         public bool VerifyCredentials(string username, string password)
@@ -32,14 +21,29 @@ namespace CollaborativeSWManagementSystem.Services
                 return false;
             }
 
-            var normalizedUsername = username.Trim();
+            var userRecord = FindUserByUsername(username);
 
-            if (!_users.TryGetValue(normalizedUsername, out var userRecord))
+            if (userRecord is null)
             {
                 return false;
             }
 
             return string.Equals(userRecord.Password, password, StringComparison.Ordinal);
+        }
+
+        private AuthenticationUserRecord? FindUserByUsername(string username)
+        {
+            var normalizedUsername = username.Trim();
+
+            return _dbContext.Users
+                .AsNoTracking()
+                .Where(user => EF.Functions.Collate(user.Username, "NOCASE") == normalizedUsername)
+                .Select(user => new AuthenticationUserRecord
+                {
+                    Username = user.Username,
+                    Password = user.PasswordHash
+                })
+                .FirstOrDefault();
         }
     }
 }
