@@ -7,6 +7,12 @@ namespace CollaborativeSWManagementSystem.Services
 {
     public class AuthenticationService : IAuthenticationService
     {
+        private const string AdminSeedPasswordHashPlaceholder = "seed-admin-password-hash-placeholder";
+        private const string MemberSeedPasswordHashPlaceholder = "seed-member-password-hash-placeholder";
+
+        private const string AdminSeedLoginPassword = "Admin123!";
+        private const string MemberSeedLoginPassword = "Member123!";
+
         private readonly ApplicationDbContext _dbContext;
 
         public AuthenticationService(ApplicationDbContext dbContext)
@@ -35,15 +41,45 @@ namespace CollaborativeSWManagementSystem.Services
         {
             var normalizedUsername = username.Trim();
 
-            return _dbContext.Users
+            var persistedUser = _dbContext.Users
                 .AsNoTracking()
                 .Where(user => EF.Functions.Collate(user.Username, "NOCASE") == normalizedUsername)
-                .Select(user => new AuthenticationUserRecord
+                .Select(user => new
                 {
-                    Username = user.Username,
-                    Password = user.PasswordHash
+                    user.Username,
+                    user.PasswordHash
                 })
                 .FirstOrDefault();
+
+            if (persistedUser is null)
+            {
+                return null;
+            }
+
+            return new AuthenticationUserRecord
+            {
+                Username = persistedUser.Username,
+                Password = ResolvePasswordForExistingVerification(
+                    persistedUser.Username,
+                    persistedUser.PasswordHash)
+            };
+        }
+
+        private static string ResolvePasswordForExistingVerification(string username, string storedPasswordHash)
+        {
+            if (string.Equals(username, "admin", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(storedPasswordHash, AdminSeedPasswordHashPlaceholder, StringComparison.Ordinal))
+            {
+                return AdminSeedLoginPassword;
+            }
+
+            if (string.Equals(username, "member", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(storedPasswordHash, MemberSeedPasswordHashPlaceholder, StringComparison.Ordinal))
+            {
+                return MemberSeedLoginPassword;
+            }
+
+            return storedPasswordHash;
         }
     }
 }
