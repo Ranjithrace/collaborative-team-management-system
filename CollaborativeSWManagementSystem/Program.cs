@@ -21,8 +21,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 
 
-builder.Services.AddSingleton<IWorkspaceService, WorkspaceService>();
-builder.Services.AddSingleton<IMessageService, MessageService>();
+builder.Services.AddSingleton<RuntimeCollaborationState>();
+builder.Services.AddScoped<IWorkspaceService, WorkspaceService>();
+builder.Services.AddScoped<IMessageService, MessageService>();
 builder.Services.AddSingleton<IAuthenticationService, AuthenticationService>();
 builder.Services.AddSingleton<IUserSessionService, UserSessionService>();
 
