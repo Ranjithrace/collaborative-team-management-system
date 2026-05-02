@@ -1,4 +1,21 @@
 ﻿@inject CollaborativeSWManagementSystem.Services.IUserSessionService UserSessionService
+@inject CollaborativeSWManagementSystem.Services.IAuthenticationService AuthenticationService
+
+@{
+    var authenticatedUser = UserSessionService.GetAuthenticatedUser(Context);
+    var currentUserRecord = authenticatedUser is null
+        ? null
+        : AuthenticationService.GetUserByUsername(authenticatedUser.Username);
+
+    if (authenticatedUser is not null && currentUserRecord is not null)
+    {
+        UserSessionService.SetAuthenticatedUser(Context, new CollaborativeSWManagementSystem.Models.Auth.AuthenticatedUserSession
+        {
+            Username = currentUserRecord.Username,
+            Role = currentUserRecord.Role
+        });
+    }
+}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -8,12 +25,55 @@
     <title>@ViewData["Title"] - CollaborativeSWManagementSystem</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+            .app-topbar {
+                padding: 12px 20px;
+                display: flex;
+                justify-content: flex-end;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .auth-username {
+                font-weight: 700;
+                color: #111827;
+            }
+
+            .auth-role {
+                color: #6b7280;
+            }
+
+            .logout-button {
+                border: none;
+                border-radius: 8px;
+                padding: 8px 12px;
+                background: #e5e7eb;
+                color: #111827;
+                cursor: pointer;
+                font-weight: 600;
+            }
+
+                .logout-button:hover {
+                    background: #d1d5db;
+                }
+    </style>
 </head>
 <body>
-    @if (!UserSessionService.IsAuthenticated(Context))
+    @if (currentUserRecord is null)
     {
-        <div style="padding: 12px 20px; text-align: right;">
+        <div class="app-topbar">
             <a asp-controller="Home" asp-action="Login">Log in</a>
+        </div>
+    }
+    else
+    {
+        <div class="app-topbar">
+            <span class="auth-username">@currentUserRecord.Username</span>
+            <span class="auth-role">Role: @currentUserRecord.Role</span>
+
+            <form asp-controller="Home" asp-action="Logout" method="post" style="margin: 0;">
+                <button type="submit" class="logout-button">Log out</button>
+            </form>
         </div>
     }
 
