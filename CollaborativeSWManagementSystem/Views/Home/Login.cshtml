@@ -2,6 +2,11 @@
 
 @{
     ViewData["Title"] = "Login";
+
+    var loginValidationMessage = ViewData["LoginValidationMessage"] as string;
+    var loginValidationClass = string.IsNullOrWhiteSpace(loginValidationMessage)
+        ? "login-validation-area login-validation-area-empty"
+        : "login-validation-area login-validation-area-error";
 }
 
 <style>
@@ -54,12 +59,21 @@
         margin-bottom: 4px;
         padding: 10px 12px;
         border-radius: 12px;
+        box-sizing: border-box;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .login-validation-area-empty {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        color: transparent;
+    }
+
+    .login-validation-area-error {
         background: #fef2f2;
         border: 1px solid #fecaca;
         color: #991b1b;
-        font-size: 14px;
-        line-height: 1.4;
-        box-sizing: border-box;
     }
 
     .login-field {
@@ -139,8 +153,8 @@
         </p>
 
         <form asp-controller="Home" asp-action="Login" method="post" class="login-form">
-            <div class="login-validation-area" aria-live="polite">
-                &nbsp;
+            <div class="@loginValidationClass" aria-live="polite">
+                @(loginValidationMessage ?? "\u00A0")
             </div>
 
             <div class="login-field">

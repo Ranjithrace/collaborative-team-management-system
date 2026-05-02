@@ -85,7 +85,12 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             if (!isAuthenticated)
             {
-                return RedirectToAction(nameof(Login));
+                ViewData["LoginValidationMessage"] = "Invalid username or password.";
+
+                model.Username = username;
+                model.Password = string.Empty;
+
+                return View(model);
             }
 
             _userSessionService.SetAuthenticatedUser(HttpContext, new AuthenticatedUserSession
