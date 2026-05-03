@@ -38,6 +38,12 @@ namespace CollaborativeSWManagementSystem.Controllers
 
         public IActionResult Index(int? channelId)
         {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
             var workspace = _workspaceService.GetDefaultWorkspace();
 
             var selectedChannel = workspace.Channels
@@ -121,6 +127,12 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpGet]
         public IActionResult LoadOlderMessages(int channelId, int loadedCount, int take = InitialMessagePageSize)
         {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
             var result = _messageService.GetOlderMessages(channelId, loadedCount, take);
 
             var payload = result.Messages.Select(message => new
@@ -404,6 +416,24 @@ namespace CollaborativeSWManagementSystem.Controllers
         private static string NormalizeChannelNameForComparison(string name)
         {
             return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
+        }
+
+        private IActionResult? RedirectUnauthenticatedUserToLogin()
+        {
+            if (_userSessionService.IsAuthenticated(HttpContext))
+            {
+                return null;
+            }
+
+            return RedirectToAction(nameof(Login), new
+            {
+                returnUrl = GetCurrentLocalReturnUrl()
+            });
+        }
+
+        private string GetCurrentLocalReturnUrl()
+        {
+            return string.Concat(Request.PathBase, Request.Path, Request.QueryString);
         }
     }
 }
