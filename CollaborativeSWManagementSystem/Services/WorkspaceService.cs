@@ -86,17 +86,22 @@ namespace CollaborativeSWManagementSystem.Services
 
         public Channel RenameChannel(int channelId, string newName)
         {
-            var channelExists = _dbContext.Channels
-                .AsNoTracking()
-                .Any(channel => channel.Id == channelId)
-                || _runtimeState.GetCreatedChannels().Any(channel => channel.Id == channelId);
+            var channelEntity = _dbContext.Channels
+                .FirstOrDefault(channel => channel.Id == channelId);
 
-            if (!channelExists)
+            if (channelEntity is null)
             {
                 throw new InvalidOperationException("Channel was not found.");
             }
 
-            return _runtimeState.RenameChannel(channelId, newName);
+            channelEntity.Name = newName;
+            _dbContext.SaveChanges();
+
+            return new Channel
+            {
+                Id = channelEntity.Id,
+                Name = channelEntity.Name
+            };
         }
     }
 }

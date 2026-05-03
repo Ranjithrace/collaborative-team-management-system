@@ -369,19 +369,19 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return View("Index", viewModel);
             }
 
-            _workspaceService.RenameChannel(channelId, trimmedChannelName);
+            var renamedChannel = _workspaceService.RenameChannel(channelId, trimmedChannelName);
 
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
                 return Json(new
                 {
                     success = true,
-                    channelId,
-                    newName = trimmedChannelName
+                    channelId = renamedChannel.Id,
+                    newName = renamedChannel.Name
                 });
             }
 
-            return RedirectToAction("Index", new { channelId });
+            return RedirectToAction("Index", new { channelId = renamedChannel.Id });
         }
 
         private static string NormalizeChannelNameForComparison(string name)
