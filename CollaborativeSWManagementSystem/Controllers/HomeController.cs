@@ -381,19 +381,36 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return View("Index", viewModel);
             }
 
-            _workspaceService.RenameChannel(channelId, trimmedChannelName);
+            Channel renamedChannel;
+
+            try
+            {
+                renamedChannel = _workspaceService.RenameChannel(channelId, trimmedChannelName);
+            }
+            catch (InvalidOperationException)
+            {
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new
+                    {
+                        success = false
+                    });
+                }
+
+                return RedirectToAction("Index");
+            }
 
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
                 return Json(new
                 {
                     success = true,
-                    channelId,
-                    newName = trimmedChannelName
+                    channelId = renamedChannel.Id,
+                    newName = renamedChannel.Name
                 });
             }
 
-            return RedirectToAction("Index", new { channelId });
+            return RedirectToAction("Index", new { channelId = renamedChannel.Id });
         }
 
         private static string NormalizeChannelNameForComparison(string name)
