@@ -1,18 +1,18 @@
 ﻿using CollaborativeSWManagementSystem.Data;
 using CollaborativeSWManagementSystem.Models;
 using Microsoft.EntityFrameworkCore;
+using DbMessage = CollaborativeSWManagementSystem.Data.Entities.Message;
+using UiMessage = CollaborativeSWManagementSystem.Models.Message;
 
 namespace CollaborativeSWManagementSystem.Services
 {
     public class MessageService : IMessageService
     {
         private readonly ApplicationDbContext _dbContext;
-        private readonly RuntimeCollaborationState _runtimeState;
 
-        public MessageService(ApplicationDbContext dbContext, RuntimeCollaborationState runtimeState)
+        public MessageService(ApplicationDbContext dbContext)
         {
             _dbContext = dbContext;
-            _runtimeState = runtimeState;
         }
 
         public PagedMessagesResult GetLatestMessages(int channelId, int take)
@@ -56,42 +56,63 @@ namespace CollaborativeSWManagementSystem.Services
             };
         }
 
-        public void AddMessage(int channelId, string content)
+        public bool AddMessage(int channelId, string text, string authorUsername)
         {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(authorUsername))
+            {
+                return false;
+            }
+
             var channelExists = _dbContext.Channels
                 .AsNoTracking()
-                .Any(channel => channel.Id == channelId)
-                || _runtimeState.GetCreatedChannels().Any(channel => channel.Id == channelId);
+                .Any(channel => channel.Id == channelId);
 
             if (!channelExists)
             {
-                return;
+                return false;
             }
 
-            var highestPersistedMessageId = _dbContext.Messages
+            var normalizedAuthorUsername = authorUsername.Trim();
+
+            var author = _dbContext.Users
                 .AsNoTracking()
-                .Select(message => (int?)message.Id)
-                .Max() ?? 0;
+                .Where(user => EF.Functions.Collate(user.Username, "NOCASE") == normalizedAuthorUsername)
+                .FirstOrDefault();
 
-            var highestRuntimeMessageId = _runtimeState.GetRuntimeMessages(channelId)
-                .Select(message => (int?)message.Id)
-                .Max() ?? 0;
+            if (author is null)
+            {
+                return false;
+            }
 
-            var nextMessageId = Math.Max(highestPersistedMessageId, highestRuntimeMessageId) + 1;
+            var message = new DbMessage
+            {
+                ChannelId = channelId,
+                AuthorId = author.Id,
+                Content = text,
+                CreatedAt = DateTimeOffset.UtcNow
+            };
 
-            _runtimeState.AddRuntimeMessage(channelId, content, nextMessageId);
+            _dbContext.Messages.Add(message);
+            _dbContext.SaveChanges();
+
+            return true;
         }
 
-        private List<Message> GetChannelMessages(int channelId)
+        private List<UiMessage> GetChannelMessages(int channelId)
         {
-            var persistedMessages = _dbContext.Messages
+            return _dbContext.Messages
                 .AsNoTracking()
                 .Include(message => message.Author)
                 .Where(message => message.ChannelId == channelId)
                 .ToList()
                 .OrderBy(message => message.CreatedAt)
                 .ThenBy(message => message.Id)
-                .Select(message => new Message
+                .Select(message => new UiMessage
                 {
                     Id = message.Id,
                     ChannelId = message.ChannelId,
@@ -100,14 +121,6 @@ namespace CollaborativeSWManagementSystem.Services
                     Content = message.Content,
                     CreatedAt = message.CreatedAt
                 })
-                .ToList();
-
-            var runtimeMessages = _runtimeState.GetRuntimeMessages(channelId);
-
-            return persistedMessages
-                .Concat(runtimeMessages)
-                .OrderBy(message => message.CreatedAt)
-                .ThenBy(message => message.Id)
                 .ToList();
         }
 
