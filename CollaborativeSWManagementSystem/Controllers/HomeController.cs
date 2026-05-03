@@ -15,6 +15,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         private const int MaxMessageLength = MessageConstraints.MaxMessageLength;
         private const int MaxChannelNameLength = ChannelConstraints.MaxChannelNameLength;
         private const string PendingReturnUrlSessionKey = "PendingReturnUrl";
+        private const string AdminRoleName = "Admin";
 
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
@@ -261,7 +262,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult CreateChannel(string channelName, int? currentChannelId)
         {
-            if (!HasAuthenticatedCurrentUser())
+            if (!HasAuthenticatedAdminUser())
             {
                 return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
             }
@@ -375,7 +376,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult RenameChannel(int channelId, string channelName)
         {
-            if (!HasAuthenticatedCurrentUser())
+            if (!HasAuthenticatedAdminUser())
             {
                 if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
                 {
@@ -486,6 +487,26 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             return authenticatedUser is not null
                 && !string.IsNullOrWhiteSpace(authenticatedUser.Username);
+        }
+
+        private bool HasAuthenticatedAdminUser()
+        {
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+
+            if (authenticatedUser is null || string.IsNullOrWhiteSpace(authenticatedUser.Username))
+            {
+                return false;
+            }
+
+            if (string.Equals(authenticatedUser.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            var persistedUser = _authenticationService.GetUserByUsername(authenticatedUser.Username);
+
+            return persistedUser is not null
+                && string.Equals(persistedUser.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase);
         }
 
         private IActionResult? RedirectUnauthenticatedUserToLogin()
