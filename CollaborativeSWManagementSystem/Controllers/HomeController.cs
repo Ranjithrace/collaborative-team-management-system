@@ -1,11 +1,13 @@
+using CollaborativeSWManagementSystem.Data;
 using CollaborativeSWManagementSystem.Models;
+using CollaborativeSWManagementSystem.Models.Auth;
 using CollaborativeSWManagementSystem.Models.ViewModels;
 using CollaborativeSWManagementSystem.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using System.Linq;
 using System.Text.RegularExpressions;
-using CollaborativeSWManagementSystem.Models.Auth;
 
 namespace CollaborativeSWManagementSystem.Controllers
 {
@@ -22,19 +24,22 @@ namespace CollaborativeSWManagementSystem.Controllers
         private readonly IMessageService _messageService;
         private readonly IAuthenticationService _authenticationService;
         private readonly IUserSessionService _userSessionService;
+        private readonly ApplicationDbContext _dbContext;
 
         public HomeController(
              ILogger<HomeController> logger,
              IWorkspaceService workspaceService,
              IMessageService messageService,
              IAuthenticationService authenticationService,
-             IUserSessionService userSessionService)
+             IUserSessionService userSessionService,
+             ApplicationDbContext dbContext)
         {
             _logger = logger;
             _workspaceService = workspaceService;
             _messageService = messageService;
             _authenticationService = authenticationService;
             _userSessionService = userSessionService;
+            _dbContext = dbContext;
         }
 
         public IActionResult Index(int? channelId)
@@ -481,14 +486,6 @@ namespace CollaborativeSWManagementSystem.Controllers
             return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
         }
 
-        private bool HasAuthenticatedCurrentUser()
-        {
-            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
-
-            return authenticatedUser is not null
-                && !string.IsNullOrWhiteSpace(authenticatedUser.Username);
-        }
-
         private bool HasAuthenticatedAdminUser()
         {
             var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
@@ -503,7 +500,11 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return true;
             }
 
-            var persistedUser = _authenticationService.GetUserByUsername(authenticatedUser.Username);
+            var normalizedUsername = authenticatedUser.Username.Trim();
+
+            var persistedUser = _dbContext.Users
+                .AsNoTracking()
+                .FirstOrDefault(user => EF.Functions.Collate(user.Username, "NOCASE") == normalizedUsername);
 
             return persistedUser is not null
                 && string.Equals(persistedUser.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase);
