@@ -38,6 +38,12 @@ namespace CollaborativeSWManagementSystem.Controllers
 
         public IActionResult Index(int? channelId)
         {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
             var workspace = _workspaceService.GetDefaultWorkspace();
 
             var selectedChannel = workspace.Channels
@@ -121,6 +127,12 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpGet]
         public IActionResult LoadOlderMessages(int channelId, int loadedCount, int take = InitialMessagePageSize)
         {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
             var result = _messageService.GetOlderMessages(channelId, loadedCount, take);
 
             var payload = result.Messages.Select(message => new
@@ -160,6 +172,12 @@ namespace CollaborativeSWManagementSystem.Controllers
         public IActionResult SendMessage(HomeIndexViewModel model)
         {
             var channelId = model.SendMessage.ChannelId;
+
+            if (!HasAuthenticatedCurrentUser())
+            {
+                return RedirectToAction(nameof(Index), new { channelId });
+            }
+
             var message = model.SendMessage.Message ?? string.Empty;
 
             if (message.Length > MaxMessageLength)
@@ -246,6 +264,11 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult CreateChannel(string channelName, int? currentChannelId)
         {
+            if (!HasAuthenticatedCurrentUser())
+            {
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
+            }
+
             if (string.IsNullOrWhiteSpace(channelName))
             {
                 var workspace = _workspaceService.GetDefaultWorkspace();
@@ -355,6 +378,19 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult RenameChannel(int channelId, string channelName)
         {
+            if (!HasAuthenticatedCurrentUser())
+            {
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new
+                    {
+                        success = false
+                    });
+                }
+
+                return RedirectToAction(nameof(Index), new { channelId });
+            }
+
             var workspace = _workspaceService.GetDefaultWorkspace();
 
             var selectedChannel = workspace.Channels
@@ -410,24 +446,67 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return View("Index", viewModel);
             }
 
-            _workspaceService.RenameChannel(channelId, trimmedChannelName);
+            Channel renamedChannel;
+
+            try
+            {
+                renamedChannel = _workspaceService.RenameChannel(channelId, trimmedChannelName);
+            }
+            catch (InvalidOperationException)
+            {
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new
+                    {
+                        success = false
+                    });
+                }
+
+                return RedirectToAction("Index");
+            }
 
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
                 return Json(new
                 {
                     success = true,
-                    channelId,
-                    newName = trimmedChannelName
+                    channelId = renamedChannel.Id,
+                    newName = renamedChannel.Name
                 });
             }
 
-            return RedirectToAction("Index", new { channelId });
+            return RedirectToAction("Index", new { channelId = renamedChannel.Id });
         }
 
         private static string NormalizeChannelNameForComparison(string name)
         {
             return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
+        }
+
+        private bool HasAuthenticatedCurrentUser()
+        {
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+
+            return authenticatedUser is not null
+                && !string.IsNullOrWhiteSpace(authenticatedUser.Username);
+        }
+
+        private IActionResult? RedirectUnauthenticatedUserToLogin()
+        {
+            if (_userSessionService.IsAuthenticated(HttpContext))
+            {
+                return null;
+            }
+
+            return RedirectToAction(nameof(Login), new
+            {
+                returnUrl = GetCurrentLocalReturnUrl()
+            });
+        }
+
+        private string GetCurrentLocalReturnUrl()
+        {
+            return string.Concat(Request.PathBase, Request.Path, Request.QueryString);
         }
     }
 }
