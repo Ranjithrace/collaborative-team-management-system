@@ -171,6 +171,12 @@ namespace CollaborativeSWManagementSystem.Controllers
         public IActionResult SendMessage(HomeIndexViewModel model)
         {
             var channelId = model.SendMessage.ChannelId;
+
+            if (!HasAuthenticatedCurrentUser())
+            {
+                return RedirectToAction(nameof(Index), new { channelId });
+            }
+
             var message = model.SendMessage.Message ?? string.Empty;
 
             if (message.Length > MaxMessageLength)
@@ -217,6 +223,11 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult CreateChannel(string channelName, int? currentChannelId)
         {
+            if (!HasAuthenticatedCurrentUser())
+            {
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
+            }
+
             if (string.IsNullOrWhiteSpace(channelName))
             {
                 var workspace = _workspaceService.GetDefaultWorkspace();
@@ -326,6 +337,19 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult RenameChannel(int channelId, string channelName)
         {
+            if (!HasAuthenticatedCurrentUser())
+            {
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new
+                    {
+                        success = false
+                    });
+                }
+
+                return RedirectToAction(nameof(Index), new { channelId });
+            }
+
             var workspace = _workspaceService.GetDefaultWorkspace();
 
             var selectedChannel = workspace.Channels
@@ -416,6 +440,14 @@ namespace CollaborativeSWManagementSystem.Controllers
         private static string NormalizeChannelNameForComparison(string name)
         {
             return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
+        }
+
+        private bool HasAuthenticatedCurrentUser()
+        {
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+
+            return authenticatedUser is not null
+                && !string.IsNullOrWhiteSpace(authenticatedUser.Username);
         }
 
         private IActionResult? RedirectUnauthenticatedUserToLogin()
