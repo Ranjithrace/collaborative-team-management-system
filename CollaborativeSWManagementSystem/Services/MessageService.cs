@@ -68,8 +68,6 @@ namespace CollaborativeSWManagementSystem.Services
                 return false;
             }
 
-            var trimmedAuthorUsername = authorUsername.Trim();
-
             var channelExists = _dbContext.Channels
                 .AsNoTracking()
                 .Any(channel => channel.Id == channelId);
@@ -79,8 +77,12 @@ namespace CollaborativeSWManagementSystem.Services
                 return false;
             }
 
+            var normalizedAuthorUsername = authorUsername.Trim();
+
             var author = _dbContext.Users
-                .SingleOrDefault(user => user.Username == trimmedAuthorUsername);
+                .AsNoTracking()
+                .Where(user => EF.Functions.Collate(user.Username, "NOCASE") == normalizedAuthorUsername)
+                .FirstOrDefault();
 
             if (author is null)
             {

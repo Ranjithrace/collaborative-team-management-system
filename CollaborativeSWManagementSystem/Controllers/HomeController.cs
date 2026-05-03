@@ -168,12 +168,13 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
-        [HttpPost]
         public IActionResult SendMessage(HomeIndexViewModel model)
         {
             var channelId = model.SendMessage.ChannelId;
 
-            if (!HasAuthenticatedCurrentUser())
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+
+            if (authenticatedUser is null || string.IsNullOrWhiteSpace(authenticatedUser.Username))
             {
                 return RedirectToAction(nameof(Index), new { channelId });
             }
@@ -185,15 +186,6 @@ namespace CollaborativeSWManagementSystem.Controllers
                 ModelState.AddModelError(
                     $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
                     $"Message exceeds the maximum allowed length of {MaxMessageLength} characters.");
-            }
-
-            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
-
-            if (authenticatedUser is null || string.IsNullOrWhiteSpace(authenticatedUser.Username))
-            {
-                ModelState.AddModelError(
-                    $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
-                    "A signed-in user is required to send a persisted message.");
             }
 
             if (!ModelState.IsValid)
@@ -228,32 +220,37 @@ namespace CollaborativeSWManagementSystem.Controllers
             var messageWasSaved = _messageService.AddMessage(
                 channelId,
                 message,
-                authenticatedUser!.Username);
+                authenticatedUser.Username);
 
             if (!messageWasSaved)
             {
-                ModelState.AddModelError(
-                    $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
-                    "Message could not be saved.");
-
                 var workspace = _workspaceService.GetDefaultWorkspace();
 
                 var selectedChannel = workspace.Channels
                     .FirstOrDefault(c => c.Id == channelId);
 
+                var pageSize = model.PageSize > 0 ? model.PageSize : InitialMessagePageSize;
+                var loadedCount = model.LoadedMessageCount > 0
+                    ? model.LoadedMessageCount
+                    : pageSize;
+
                 var messageResult = selectedChannel is null
                     ? new PagedMessagesResult()
-                    : _messageService.GetLatestMessages(channelId, InitialMessagePageSize);
+                    : _messageService.GetLatestMessages(channelId, loadedCount);
 
                 model.Workspace = workspace;
                 model.SelectedChannel = selectedChannel;
                 model.Messages = messageResult.Messages;
                 model.LoadedMessageCount = messageResult.LoadedCount;
                 model.HasOlderMessages = messageResult.HasOlderMessages;
-                model.PageSize = InitialMessagePageSize;
+                model.PageSize = pageSize;
 
                 model.SendMessage.ChannelId = channelId;
                 model.SendMessage.Message = message;
+
+                ModelState.AddModelError(
+                    $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
+                    "Message could not be saved.");
 
                 return View("Index", model);
             }
