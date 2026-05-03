@@ -91,7 +91,7 @@ namespace CollaborativeSWManagementSystem.Services
 
             if (channelEntity is null)
             {
-                throw new InvalidOperationException("Channel was not found.");
+                throw new InvalidOperationException("Channel was not found in the database.");
             }
 
             channelEntity.Name = newName;
