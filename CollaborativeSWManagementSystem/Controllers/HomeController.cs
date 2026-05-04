@@ -1,11 +1,13 @@
+using CollaborativeSWManagementSystem.Data;
 using CollaborativeSWManagementSystem.Models;
+using CollaborativeSWManagementSystem.Models.Auth;
 using CollaborativeSWManagementSystem.Models.ViewModels;
 using CollaborativeSWManagementSystem.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using System.Linq;
 using System.Text.RegularExpressions;
-using CollaborativeSWManagementSystem.Models.Auth;
 
 namespace CollaborativeSWManagementSystem.Controllers
 {
@@ -15,25 +17,29 @@ namespace CollaborativeSWManagementSystem.Controllers
         private const int MaxMessageLength = MessageConstraints.MaxMessageLength;
         private const int MaxChannelNameLength = ChannelConstraints.MaxChannelNameLength;
         private const string PendingReturnUrlSessionKey = "PendingReturnUrl";
+        private const string AdminRoleName = "Admin";
 
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
         private readonly IMessageService _messageService;
         private readonly IAuthenticationService _authenticationService;
         private readonly IUserSessionService _userSessionService;
+        private readonly ApplicationDbContext _dbContext;
 
         public HomeController(
              ILogger<HomeController> logger,
              IWorkspaceService workspaceService,
              IMessageService messageService,
              IAuthenticationService authenticationService,
-             IUserSessionService userSessionService)
+             IUserSessionService userSessionService,
+             ApplicationDbContext dbContext)
         {
             _logger = logger;
             _workspaceService = workspaceService;
             _messageService = messageService;
             _authenticationService = authenticationService;
             _userSessionService = userSessionService;
+            _dbContext = dbContext;
         }
 
         public IActionResult Index(int? channelId)
@@ -261,7 +267,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult CreateChannel(string channelName, int? currentChannelId)
         {
-            if (!HasAuthenticatedCurrentUser())
+            if (!HasAuthenticatedAdminUser())
             {
                 return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
             }
@@ -375,7 +381,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult RenameChannel(int channelId, string channelName)
         {
-            if (!HasAuthenticatedCurrentUser())
+            if (!HasAuthenticatedAdminUser())
             {
                 if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
                 {
@@ -480,12 +486,28 @@ namespace CollaborativeSWManagementSystem.Controllers
             return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
         }
 
-        private bool HasAuthenticatedCurrentUser()
+        private bool HasAuthenticatedAdminUser()
         {
             var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
 
-            return authenticatedUser is not null
-                && !string.IsNullOrWhiteSpace(authenticatedUser.Username);
+            if (authenticatedUser is null || string.IsNullOrWhiteSpace(authenticatedUser.Username))
+            {
+                return false;
+            }
+
+            if (string.Equals(authenticatedUser.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            var normalizedUsername = authenticatedUser.Username.Trim();
+
+            var persistedUser = _dbContext.Users
+                .AsNoTracking()
+                .FirstOrDefault(user => EF.Functions.Collate(user.Username, "NOCASE") == normalizedUsername);
+
+            return persistedUser is not null
+                && string.Equals(persistedUser.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase);
         }
 
         private IActionResult? RedirectUnauthenticatedUserToLogin()
