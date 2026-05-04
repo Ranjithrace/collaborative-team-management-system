@@ -18,6 +18,8 @@ namespace CollaborativeSWManagementSystem.Controllers
         private const int MaxChannelNameLength = ChannelConstraints.MaxChannelNameLength;
         private const string PendingReturnUrlSessionKey = "PendingReturnUrl";
         private const string AdminRoleName = "Admin";
+        private const string ChannelManagementAccessDeniedMessage =
+            "You do not have permission to manage channels. Only Admin users can create or rename channels.";
 
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
@@ -269,6 +271,8 @@ namespace CollaborativeSWManagementSystem.Controllers
         {
             if (!HasAuthenticatedAdminUser())
             {
+                SetChannelManagementAccessDeniedFeedbackForAuthenticatedUser();
+
                 return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
             }
 
@@ -387,9 +391,14 @@ namespace CollaborativeSWManagementSystem.Controllers
                 {
                     return Json(new
                     {
-                        success = false
+                        success = false,
+                        message = _userSessionService.IsAuthenticated(HttpContext)
+                            ? ChannelManagementAccessDeniedMessage
+                            : string.Empty
                     });
                 }
+
+                SetChannelManagementAccessDeniedFeedbackForAuthenticatedUser();
 
                 return RedirectToAction(nameof(Index), new { channelId });
             }
@@ -484,6 +493,14 @@ namespace CollaborativeSWManagementSystem.Controllers
         private static string NormalizeChannelNameForComparison(string name)
         {
             return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
+        }
+
+        private void SetChannelManagementAccessDeniedFeedbackForAuthenticatedUser()
+        {
+            if (_userSessionService.IsAuthenticated(HttpContext))
+            {
+                TempData["ChannelManagementAccessDeniedMessage"] = ChannelManagementAccessDeniedMessage;
+            }
         }
 
         private bool HasAuthenticatedAdminUser()
