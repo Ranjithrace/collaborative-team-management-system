@@ -1,7 +1,16 @@
 ﻿@model CollaborativeSWManagementSystem.Models.ViewModels.HomeIndexViewModel
+@inject CollaborativeSWManagementSystem.Services.IUserSessionService UserSessionService
+@inject CollaborativeSWManagementSystem.Services.IAuthenticationService AuthenticationService
 
 @{
     ViewData["Title"] = "Collaborative SW Management System";
+
+    var authenticatedUser = UserSessionService.GetAuthenticatedUser(Context);
+    var currentUserRecord = authenticatedUser is null
+        ? null
+        : AuthenticationService.GetUserByUsername(authenticatedUser.Username);
+
+    var isAdminUser = string.Equals(currentUserRecord?.Role, "Admin", StringComparison.OrdinalIgnoreCase);
 }
 
 <style>
@@ -501,53 +510,56 @@
 
         <div class="channel-heading">Channels</div>
 
-        <ul class="channel-list">
-            <li>
-                <a href="#"
+        @if (isAdminUser)
+        {
+            <ul class="channel-list">
+                <li>
+                    <a href="#"
                        class="channel-link"
                        onclick="onCreateChannelClick(); return false;">
-                    + Create Channel
-                </a>
-            </li>
-        </ul>
+                        + Create Channel
+                    </a>
+                </li>
+            </ul>
 
-        <form id="createChannelForm"
-              method="post"
-              asp-action="CreateChannel"
-              class="create-channel-form"
-              aria-hidden="true">
+            <form id="createChannelForm"
+                  method="post"
+                  asp-action="CreateChannel"
+                  class="create-channel-form"
+                  aria-hidden="true">
 
-            <input type="hidden" name="currentChannelId" value="@Model.SelectedChannel?.Id" />
+                <input type="hidden" name="currentChannelId" value="@Model.SelectedChannel?.Id" />
 
-            <label for="channelName" class="create-channel-form-label">
-                Channel name
-            </label>
+                <label for="channelName" class="create-channel-form-label">
+                    Channel name
+                </label>
 
-            <input id="channelName"
-                   name="channelName"
-                   type="text"
-                   class="create-channel-form-input"
-                   placeholder="Enter channel name"
-                   value="@(ViewData["CreateChannelName"] as string ?? string.Empty)"
-                   autocomplete="off" />
+                <input id="channelName"
+                       name="channelName"
+                       type="text"
+                       class="create-channel-form-input"
+                       placeholder="Enter channel name"
+                       value="@(ViewData["CreateChannelName"] as string ?? string.Empty)"
+                       autocomplete="off" />
 
-            <div id="createChannelValidationMessage"
-                 class="create-channel-form-validation"
-                 aria-live="polite">
-            </div>
+                <div id="createChannelValidationMessage"
+                     class="create-channel-form-validation"
+                     aria-live="polite">
+                </div>
 
-            <div class="create-channel-form-actions">
-                <button type="submit" class="create-channel-form-create-button">
-                    Create
-                </button>
+                <div class="create-channel-form-actions">
+                    <button type="submit" class="create-channel-form-create-button">
+                        Create
+                    </button>
 
-                <button type="button"
-                        class="create-channel-form-cancel-button"
-                        onclick="onCancelCreateChannel();">
-                    Cancel
-                </button>
-            </div>
-        </form>
+                    <button type="button"
+                            class="create-channel-form-cancel-button"
+                            onclick="onCancelCreateChannel();">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        }
 
         <ul class="channel-list">
             @foreach (var channel in Model.Workspace.Channels)
@@ -570,56 +582,59 @@
             {
                 <div class="chat-title-row">
                     <h1 id="selectedChannelTitle" class="chat-title"># @Model.SelectedChannel.Name</h1>
-                    <button type="button"
-                            class="rename-channel-button-inline"
-                            aria-label="Rename channel @Model.SelectedChannel.Name"
-                            onclick="onRenameChannelClick();">
-                        Rename channel
-                    </button>
+
+                    @if (isAdminUser)
+                    {
+                        <button type="button"
+                                class="rename-channel-button-inline"
+                                aria-label="Rename channel @Model.SelectedChannel.Name"
+                                onclick="onRenameChannelClick();">
+                            Rename channel
+                        </button>
+                    }
                 </div>
 
                 <div class="chat-subtitle">Latest messages are loaded first. Scroll upward to load older messages.</div>
 
-                <form id="renameChannelForm"
-                      method="post"
-                      asp-action="RenameChannel"
-                      class="rename-channel-form"
-                      aria-label="Rename channel"
-                      aria-hidden="true">
+                @if (isAdminUser)
+                {
+                    <form id="renameChannelForm"
+                          method="post"
+                          asp-action="RenameChannel"
+                          class="rename-channel-form"
+                          aria-label="Rename channel"
+                          aria-hidden="true">
 
+                        <input type="hidden" name="channelId" value="@Model.SelectedChannel?.Id" />
 
-                  
+                        <label for="renameChannelName" class="rename-channel-form-label">
+                            Channel name
+                        </label>
 
-                    <input type="hidden" name="channelId" value="@Model.SelectedChannel?.Id" />
+                        <input id="renameChannelName"
+                               name="channelName"
+                               type="text"
+                               class="rename-channel-form-input"
+                               value="@(ViewData["RenameChannelName"] as string ?? Model.SelectedChannel.Name)"
+                               autocomplete="off" />
 
+                        <div class="rename-channel-form-validation" aria-live="polite">
+                            @(ViewData["RenameChannelValidationMessage"] as string ?? "")
+                        </div>
 
-                    <label for="renameChannelName" class="rename-channel-form-label">
-                        Channel name
-                    </label>
+                        <div class="rename-channel-form-actions">
+                            <button type="submit" class="rename-channel-form-confirm-button">
+                                Rename
+                            </button>
 
-                    <input id="renameChannelName"
-                           name="channelName"
-                           type="text"
-                           class="rename-channel-form-input"
-                           value="@(ViewData["RenameChannelName"] as string ?? Model.SelectedChannel.Name)"
-                           autocomplete="off" />
-
-                    <div class="rename-channel-form-validation" aria-live="polite">
-                        @(ViewData["RenameChannelValidationMessage"] as string ?? "")
-                    </div>
-
-                    <div class="rename-channel-form-actions">
-                        <button type="submit" class="rename-channel-form-confirm-button">
-                            Rename
-                        </button>
-
-                        <button type="button"
-                                class="rename-channel-form-cancel-button"
-                                onclick="onCancelRenameChannel();">
-                            Cancel
-                        </button>
-                    </div>
-                </form>
+                            <button type="button"
+                                    class="rename-channel-form-cancel-button"
+                                    onclick="onCancelRenameChannel();">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                }
             }
             else
             {
