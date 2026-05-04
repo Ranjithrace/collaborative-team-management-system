@@ -11,6 +11,7 @@
         : AuthenticationService.GetUserByUsername(authenticatedUser.Username);
 
     var isAdminUser = string.Equals(currentUserRecord?.Role, "Admin", StringComparison.OrdinalIgnoreCase);
+    var channelManagementAccessDeniedMessage = TempData["ChannelManagementAccessDeniedMessage"] as string;
 }
 
 <style>
@@ -176,6 +177,17 @@
         .create-channel-form-cancel-button:hover {
             background: rgba(255, 255, 255, 0.18);
         }
+
+    .channel-management-access-denied {
+        margin-bottom: 16px;
+        padding: 12px 14px;
+        border: 1px solid #fecaca;
+        border-radius: 12px;
+        background: #fef2f2;
+        color: #991b1b;
+        font-size: 14px;
+        line-height: 1.4;
+    }
 
     .chat-area {
         flex: 1;
@@ -577,7 +589,14 @@
     </aside>
 
     <main class="chat-area">
-                <div class="chat-header">
+        <div class="chat-header">
+            @if (!string.IsNullOrWhiteSpace(channelManagementAccessDeniedMessage))
+            {
+                <div class="channel-management-access-denied" role="alert" aria-live="polite">
+                    @channelManagementAccessDeniedMessage
+                </div>
+            }
+
             @if (Model.SelectedChannel is not null)
             {
                 <div class="chat-title-row">
@@ -894,7 +913,6 @@
 
                 if (contentType.includes("application/json")) {
                     const result = await response.json();
-
                     if (result.success) {
                         const headerTitle = document.getElementById("selectedChannelTitle");
                         if (headerTitle) {
@@ -908,6 +926,10 @@
 
                         form.style.display = "none";
                         form.setAttribute("aria-hidden", "true");
+                    } else if (result.message) {
+                        validation.textContent = result.message;
+                        form.style.display = "block";
+                        form.setAttribute("aria-hidden", "false");
                     }
 
                     return;
