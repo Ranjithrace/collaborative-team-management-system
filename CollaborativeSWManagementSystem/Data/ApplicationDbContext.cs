@@ -18,6 +18,10 @@ namespace CollaborativeSWManagementSystem.Data
 
         public DbSet<Message> Messages => Set<Message>();
 
+        public DbSet<Workspace> Workspaces => Set<Workspace>();
+
+        public DbSet<WorkspaceMembership> WorkspaceMemberships => Set<WorkspaceMembership>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -40,6 +44,7 @@ namespace CollaborativeSWManagementSystem.Data
                 entity.Property(user => user.Role)
                     .IsRequired()
                     .HasMaxLength(50);
+
                 entity.HasData(
                 new
                 {
@@ -67,6 +72,7 @@ namespace CollaborativeSWManagementSystem.Data
 
                 entity.HasIndex(channel => channel.Name)
                     .IsUnique();
+
                 entity.HasData(
                 new
                 {
@@ -100,6 +106,7 @@ namespace CollaborativeSWManagementSystem.Data
                     .WithMany(user => user.Messages)
                     .HasForeignKey(message => message.AuthorId)
                     .OnDelete(DeleteBehavior.Restrict);
+
                 entity.HasData(
                 new
                 {
@@ -125,6 +132,38 @@ namespace CollaborativeSWManagementSystem.Data
                     Content = "Sprint 4 persistence baseline data is ready for development.",
                     CreatedAt = new DateTimeOffset(2026, 4, 29, 9, 10, 0, TimeSpan.Zero)
                 });
+            });
+
+            modelBuilder.Entity<Workspace>(entity =>
+            {
+                entity.HasKey(workspace => workspace.Id);
+
+                entity.Property(workspace => workspace.Name)
+                    .IsRequired()
+                    .HasMaxLength(100);
+            });
+
+            modelBuilder.Entity<WorkspaceMembership>(entity =>
+            {
+                entity.HasKey(membership => membership.Id);
+
+                entity.Property(membership => membership.Role)
+                    .HasConversion<string>()
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.HasIndex(membership => new { membership.UserId, membership.WorkspaceId })
+                    .IsUnique();
+
+                entity.HasOne(membership => membership.User)
+                    .WithMany(user => user.WorkspaceMemberships)
+                    .HasForeignKey(membership => membership.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(membership => membership.Workspace)
+                    .WithMany(workspace => workspace.WorkspaceMemberships)
+                    .HasForeignKey(membership => membership.WorkspaceId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

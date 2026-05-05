@@ -13,5 +13,7 @@ namespace CollaborativeSWManagementSystem.Data.Entities
         public string Role { get; set; } = string.Empty;
 
         public ICollection<Message> Messages { get; set; } = new List<Message>();
+
+        public ICollection<WorkspaceMembership> WorkspaceMemberships { get; set; } = new List<WorkspaceMembership>();
     }
 }
