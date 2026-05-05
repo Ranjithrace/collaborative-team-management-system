@@ -4,7 +4,8 @@ namespace CollaborativeSWManagementSystem.Services
 {
     public interface IAuthenticationService
     {
-        bool VerifyCredentials(string username, string password);
+        AuthenticationUserRecord? Authenticate(string username, string password);
+
         AuthenticationUserRecord? GetUserByUsername(string username);
     }
 }

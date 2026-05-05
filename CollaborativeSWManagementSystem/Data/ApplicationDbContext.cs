@@ -50,14 +50,14 @@ namespace CollaborativeSWManagementSystem.Data
                 {
                     Id = 1,
                     Username = "admin",
-                    PasswordHash = "seed-admin-password-hash-placeholder",
+                    PasswordHash = "PBKDF2-SHA256$100000$mZpBGX/fvpFGxXO0qPP2fA==$+A+7PEAaEFNyLI0IB9TaByZg2Ywrzk1hi48gMCTOP2E=",
                     Role = "Admin"
                 },
                 new
                 {
                     Id = 2,
                     Username = "member",
-                    PasswordHash = "seed-member-password-hash-placeholder",
+                    PasswordHash = "PBKDF2-SHA256$100000$2ouL1siv9U6X0QMAEg2YyQ==$QBSh8yqSeJDjPJOFqnh9Z12PwMMkU9AfLbEWVtb/m1E=",
                     Role = "Member"
                 });
             });

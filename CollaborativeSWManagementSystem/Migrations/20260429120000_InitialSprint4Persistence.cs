@@ -85,8 +85,8 @@ namespace CollaborativeSWManagementSystem.Migrations
             columnTypes: new[] { "INTEGER", "TEXT", "TEXT", "TEXT" },
             values: new object[,]
             {
-                { 1, "seed-admin-password-hash-placeholder", "Admin", "admin" },
-                { 2, "seed-member-password-hash-placeholder", "Member", "member" }
+                { 1, "PBKDF2-SHA256$100000$mZpBGX/fvpFGxXO0qPP2fA==$+A+7PEAaEFNyLI0IB9TaByZg2Ywrzk1hi48gMCTOP2E=", "Admin", "admin" },
+                { 2, "PBKDF2-SHA256$100000$2ouL1siv9U6X0QMAEg2YyQ==$QBSh8yqSeJDjPJOFqnh9Z12PwMMkU9AfLbEWVtb/m1E=", "Member", "member" }
             });
 
             migrationBuilder.InsertData(
