@@ -18,164 +18,284 @@ namespace CollaborativeSWManagementSystem.Migrations
             modelBuilder.HasAnnotation("ProductVersion", "8.0.0");
 
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Channel", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("TEXT");
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.HasIndex("Name")
-                        .IsUnique();
+                b.HasIndex("Name")
+                    .IsUnique();
 
-                    b.ToTable("Channels");
+                b.ToTable("Channels");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Name = "general"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Name = "sprint-4"
-                        });
-                });
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        Name = "general"
+                    },
+                    new
+                    {
+                        Id = 2,
+                        Name = "sprint-4"
+                    });
+            });
 
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Message", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
 
-                    b.Property<int>("AuthorId")
-                        .HasColumnType("INTEGER");
+                b.Property<int>("AuthorId")
+                    .HasColumnType("INTEGER");
 
-                    b.Property<int>("ChannelId")
-                        .HasColumnType("INTEGER");
+                b.Property<int>("ChannelId")
+                    .HasColumnType("INTEGER");
 
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("TEXT");
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("TEXT");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("TEXT");
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.HasIndex("AuthorId");
+                b.HasIndex("AuthorId");
 
-                    b.HasIndex("ChannelId");
+                b.HasIndex("ChannelId");
 
-                    b.ToTable("Messages");
+                b.ToTable("Messages");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            AuthorId = 1,
-                            ChannelId = 1,
-                            Content = "Welcome to the CSMS workspace. Use this channel for general collaboration.",
-                            CreatedAt = new DateTimeOffset(new DateTime(2026, 4, 29, 9, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
-                        },
-                        new
-                        {
-                            Id = 2,
-                            AuthorId = 2,
-                            ChannelId = 1,
-                            Content = "Seeded member message for local persistence testing.",
-                            CreatedAt = new DateTimeOffset(new DateTime(2026, 4, 29, 9, 5, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
-                        },
-                        new
-                        {
-                            Id = 3,
-                            AuthorId = 1,
-                            ChannelId = 2,
-                            Content = "Sprint 4 persistence baseline data is ready for development.",
-                            CreatedAt = new DateTimeOffset(new DateTime(2026, 4, 29, 9, 10, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
-                        });
-                });
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        AuthorId = 1,
+                        ChannelId = 1,
+                        Content = "Welcome to the CSMS workspace. Use this channel for general collaboration.",
+                        CreatedAt = new DateTimeOffset(new DateTime(2026, 4, 29, 9, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                    },
+                    new
+                    {
+                        Id = 2,
+                        AuthorId = 2,
+                        ChannelId = 1,
+                        Content = "Seeded member message for local persistence testing.",
+                        CreatedAt = new DateTimeOffset(new DateTime(2026, 4, 29, 9, 5, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                    },
+                    new
+                    {
+                        Id = 3,
+                        AuthorId = 1,
+                        ChannelId = 2,
+                        Content = "Sprint 4 persistence baseline data is ready for development.",
+                        CreatedAt = new DateTimeOffset(new DateTime(2026, 4, 29, 9, 10, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                    });
+            });
 
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.User", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
 
-                    b.Property<string>("PasswordHash")
-                        .IsRequired()
-                        .HasMaxLength(512)
-                        .HasColumnType("TEXT");
+                b.Property<string>("PasswordHash")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("TEXT");
 
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("TEXT");
 
-                    b.Property<string>("Username")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("TEXT");
+                b.Property<string>("Username")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
 
-                    b.HasKey("Id");
+                b.HasKey("Id");
 
-                    b.HasIndex("Username")
-                        .IsUnique();
+                b.HasIndex("Username")
+                    .IsUnique();
 
-                    b.ToTable("Users");
+                b.ToTable("Users");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            PasswordHash = "PBKDF2-SHA256$100000$mZpBGX/fvpFGxXO0qPP2fA==$+A+7PEAaEFNyLI0IB9TaByZg2Ywrzk1hi48gMCTOP2E=",
-                            Role = "Admin",
-                            Username = "admin"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            PasswordHash = "PBKDF2-SHA256$100000$2ouL1siv9U6X0QMAEg2YyQ==$QBSh8yqSeJDjPJOFqnh9Z12PwMMkU9AfLbEWVtb/m1E=",
-                            Role = "Member",
-                            Username = "member"
-                        });
-                });
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        PasswordHash = "PBKDF2-SHA256$100000$mZpBGX/fvpFGxXO0qPP2fA==$+A+7PEAaEFNyLI0IB9TaByZg2Ywrzk1hi48gMCTOP2E=",
+                        Role = "Admin",
+                        Username = "admin"
+                    },
+                    new
+                    {
+                        Id = 2,
+                        PasswordHash = "PBKDF2-SHA256$100000$2ouL1siv9U6X0QMAEg2YyQ==$QBSh8yqSeJDjPJOFqnh9Z12PwMMkU9AfLbEWVtb/m1E=",
+                        Role = "Member",
+                        Username = "member"
+                    },
+                    new
+                    {
+                        Id = 3,
+                        PasswordHash = "PBKDF2-SHA256$100000$9o/xF8q8hKULT1ARDI7zJQ==$rnIU59+CNdQu8z6ZGlXnZeDj7V1omoPpepsTiNQQEpg=",
+                        Role = "Member",
+                        Username = "workspace-admin"
+                    },
+                    new
+                    {
+                        Id = 4,
+                        PasswordHash = "PBKDF2-SHA256$100000$z0/YSH4OsWmRMtDTHDqBVw==$NMpNq/4ukAtPbSqaNQ9d3FsCP7lkMtK+Zh0ObtRiY2o=",
+                        Role = "Member",
+                        Username = "coder"
+                    });
+            });
+
+            modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Workspace", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("Workspaces");
+
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        Name = "Default Workspace"
+                    });
+            });
+
+            modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.WorkspaceMembership", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("WorkspaceId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId", "WorkspaceId")
+                    .IsUnique();
+
+                b.HasIndex("WorkspaceId");
+
+                b.ToTable("WorkspaceMemberships");
+
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        Role = "Owner",
+                        UserId = 1,
+                        WorkspaceId = 1
+                    },
+                    new
+                    {
+                        Id = 2,
+                        Role = "Admin",
+                        UserId = 3,
+                        WorkspaceId = 1
+                    },
+                    new
+                    {
+                        Id = 3,
+                        Role = "Coder",
+                        UserId = 4,
+                        WorkspaceId = 1
+                    },
+                    new
+                    {
+                        Id = 4,
+                        Role = "Member",
+                        UserId = 2,
+                        WorkspaceId = 1
+                    });
+            });
 
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Message", b =>
-                {
-                    b.HasOne("CollaborativeSWManagementSystem.Data.Entities.User", "Author")
-                        .WithMany("Messages")
-                        .HasForeignKey("AuthorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+            {
+                b.HasOne("CollaborativeSWManagementSystem.Data.Entities.User", "Author")
+                    .WithMany("Messages")
+                    .HasForeignKey("AuthorId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.HasOne("CollaborativeSWManagementSystem.Data.Entities.Channel", "Channel")
-                        .WithMany("Messages")
-                        .HasForeignKey("ChannelId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                b.HasOne("CollaborativeSWManagementSystem.Data.Entities.Channel", "Channel")
+                    .WithMany("Messages")
+                    .HasForeignKey("ChannelId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.Navigation("Author");
+                b.Navigation("Author");
 
-                    b.Navigation("Channel");
-                });
+                b.Navigation("Channel");
+            });
+
+            modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.WorkspaceMembership", b =>
+            {
+                b.HasOne("CollaborativeSWManagementSystem.Data.Entities.User", "User")
+                    .WithMany("WorkspaceMemberships")
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("CollaborativeSWManagementSystem.Data.Entities.Workspace", "Workspace")
+                    .WithMany("WorkspaceMemberships")
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+
+                b.Navigation("Workspace");
+            });
 
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Channel", b =>
-                {
-                    b.Navigation("Messages");
-                });
+            {
+                b.Navigation("Messages");
+            });
 
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.User", b =>
-                {
-                    b.Navigation("Messages");
-                });
+            {
+                b.Navigation("Messages");
+
+                b.Navigation("WorkspaceMemberships");
+            });
+
+            modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Workspace", b =>
+            {
+                b.Navigation("WorkspaceMemberships");
+            });
 #pragma warning restore 612, 618
         }
     }

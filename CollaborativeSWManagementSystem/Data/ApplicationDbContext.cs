@@ -1,6 +1,7 @@
 ﻿using CollaborativeSWManagementSystem.Data.Entities;
 using ChannelConstraints = CollaborativeSWManagementSystem.Models.ChannelConstraints;
 using MessageConstraints = CollaborativeSWManagementSystem.Models.MessageConstraints;
+using WorkspaceRole = CollaborativeSWManagementSystem.Models.WorkspaceRole;
 using Microsoft.EntityFrameworkCore;
 
 namespace CollaborativeSWManagementSystem.Data
@@ -58,6 +59,20 @@ namespace CollaborativeSWManagementSystem.Data
                     Id = 2,
                     Username = "member",
                     PasswordHash = "PBKDF2-SHA256$100000$2ouL1siv9U6X0QMAEg2YyQ==$QBSh8yqSeJDjPJOFqnh9Z12PwMMkU9AfLbEWVtb/m1E=",
+                    Role = "Member"
+                },
+                new
+                {
+                    Id = 3,
+                    Username = "workspace-admin",
+                    PasswordHash = "PBKDF2-SHA256$100000$9o/xF8q8hKULT1ARDI7zJQ==$rnIU59+CNdQu8z6ZGlXnZeDj7V1omoPpepsTiNQQEpg=",
+                    Role = "Member"
+                },
+                new
+                {
+                    Id = 4,
+                    Username = "coder",
+                    PasswordHash = "PBKDF2-SHA256$100000$z0/YSH4OsWmRMtDTHDqBVw==$NMpNq/4ukAtPbSqaNQ9d3FsCP7lkMtK+Zh0ObtRiY2o=",
                     Role = "Member"
                 });
             });
@@ -141,6 +156,13 @@ namespace CollaborativeSWManagementSystem.Data
                 entity.Property(workspace => workspace.Name)
                     .IsRequired()
                     .HasMaxLength(100);
+
+                entity.HasData(
+                new
+                {
+                    Id = 1,
+                    Name = "Default Workspace"
+                });
             });
 
             modelBuilder.Entity<WorkspaceMembership>(entity =>
@@ -164,6 +186,36 @@ namespace CollaborativeSWManagementSystem.Data
                     .WithMany(workspace => workspace.WorkspaceMemberships)
                     .HasForeignKey(membership => membership.WorkspaceId)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasData(
+                new
+                {
+                    Id = 1,
+                    UserId = 1,
+                    WorkspaceId = 1,
+                    Role = WorkspaceRole.Owner
+                },
+                new
+                {
+                    Id = 2,
+                    UserId = 3,
+                    WorkspaceId = 1,
+                    Role = WorkspaceRole.Admin
+                },
+                new
+                {
+                    Id = 3,
+                    UserId = 4,
+                    WorkspaceId = 1,
+                    Role = WorkspaceRole.Coder
+                },
+                new
+                {
+                    Id = 4,
+                    UserId = 2,
+                    WorkspaceId = 1,
+                    Role = WorkspaceRole.Member
+                });
             });
         }
     }
