@@ -95,9 +95,9 @@ namespace CollaborativeSWManagementSystem.Controllers
             var username = model.Username?.Trim() ?? string.Empty;
             var password = model.Password ?? string.Empty;
 
-            var isAuthenticated = _authenticationService.VerifyCredentials(username, password);
+            var authenticatedUser = _authenticationService.Authenticate(username, password);
 
-            if (!isAuthenticated)
+            if (authenticatedUser is null)
             {
                 ViewData["LoginValidationMessage"] = "Invalid username or password.";
 
@@ -109,8 +109,8 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             _userSessionService.SetAuthenticatedUser(HttpContext, new AuthenticatedUserSession
             {
-                Username = username,
-                Role = string.Empty
+                Username = authenticatedUser.Username,
+                Role = authenticatedUser.Role
             });
 
             var pendingReturnUrl = HttpContext.Session.GetString(PendingReturnUrlSessionKey);

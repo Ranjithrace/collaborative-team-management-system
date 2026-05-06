@@ -1,5 +1,4 @@
-﻿using System;
-using CollaborativeSWManagementSystem.Data;
+﻿using CollaborativeSWManagementSystem.Data;
 using CollaborativeSWManagementSystem.Models.Auth;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,27 +7,33 @@ namespace CollaborativeSWManagementSystem.Services
     public class AuthenticationService : IAuthenticationService
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IPasswordHashService _passwordHashService;
 
-        public AuthenticationService(ApplicationDbContext dbContext)
+        public AuthenticationService(
+            ApplicationDbContext dbContext,
+            IPasswordHashService passwordHashService)
         {
             _dbContext = dbContext;
+            _passwordHashService = passwordHashService;
         }
 
-        public bool VerifyCredentials(string username, string password)
+        public AuthenticationUserRecord? Authenticate(string username, string password)
         {
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password))
             {
-                return false;
+                return null;
             }
 
             var userRecord = FindUserByUsername(username);
 
             if (userRecord is null)
             {
-                return false;
+                return null;
             }
 
-            return string.Equals(userRecord.Password, password, StringComparison.Ordinal);
+            var isPasswordValid = _passwordHashService.VerifyPassword(userRecord.PasswordHash, password);
+
+            return isPasswordValid ? userRecord : null;
         }
 
         public AuthenticationUserRecord? GetUserByUsername(string username)
@@ -51,7 +56,7 @@ namespace CollaborativeSWManagementSystem.Services
                 .Select(user => new AuthenticationUserRecord
                 {
                     Username = user.Username,
-                    Password = user.PasswordHash,
+                    PasswordHash = user.PasswordHash,
                     Role = user.Role
                 })
                 .FirstOrDefault();
