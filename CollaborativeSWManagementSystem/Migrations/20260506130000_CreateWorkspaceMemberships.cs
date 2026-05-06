@@ -78,11 +78,10 @@ namespace CollaborativeSWManagementSystem.Migrations
                 columnTypes: new[] { "INTEGER", "TEXT", "TEXT", "TEXT" },
                 values: new object[,]
                 {
-                    { 3, "PBKDF2-SHA256$100000$84R8/PrpMXtmFixsyVgvDQ==$DKcqPtcVy8Fot+Bo2EWtKkiYU+EmDp/NesstfUjETzc=", "Owner", "workspace-owner" },
-                    { 4, "PBKDF2-SHA256$100000$VfCr9t/8Ge8enN/lDclAfQ==$PuIOrtZzEq6IDS93K4nzqAmkY+pX8vi8ZrlA2Da7CMA=", "Admin", "workspace-admin" },
-                    { 5, "PBKDF2-SHA256$100000$MPiqNuwx8Nwh3k+joVct/g==$pF2jaQxWika2UZgG4cxUzRBQzrP57zTToSCYFf163Gc=", "Coder", "workspace-coder" },
-                    { 6, "PBKDF2-SHA256$100000$d+CkSp3PMsyiiOUF2efYIQ==$H+bUvoKR/y+HjaJdrjeFO9lY6qT8g3Lbt/l+JjodVWM=", "Member", "workspace-member" },
-                    { 7, "PBKDF2-SHA256$100000$u3tw49zBjdsdscF/CzRfSQ==$Nd/qN04gM4U9MVv6WXRPXZpBnlxN5FNRQxRwzvQSc/M=", "Admin", "admin-demo" }
+                    { 3, "PBKDF2-SHA256$100000$84R8/PrpMXtmFixsyVgvDQ==$DKcqPtcVy8Fot+Bo2EWtKkiYU+EmDp/NesstfUjETzc=", "Member", "workspace-owner" },
+                    { 4, "PBKDF2-SHA256$100000$VfCr9t/8Ge8enN/lDclAfQ==$PuIOrtZzEq6IDS93K4nzqAmkY+pX8vi8ZrlA2Da7CMA=", "Member", "workspace-admin" },
+                    { 5, "PBKDF2-SHA256$100000$MPiqNuwx8Nwh3k+joVct/g==$pF2jaQxWika2UZgG4cxUzRBQzrP57zTToSCYFf163Gc=", "Member", "workspace-coder" },
+                    { 6, "PBKDF2-SHA256$100000$d+CkSp3PMsyiiOUF2efYIQ==$H+bUvoKR/y+HjaJdrjeFO9lY6qT8g3Lbt/l+JjodVWM=", "Member", "workspace-member" }
                 });
 
             migrationBuilder.InsertData(
@@ -102,8 +101,7 @@ namespace CollaborativeSWManagementSystem.Migrations
                     { 3, "Owner", 3, 1 },
                     { 4, "Admin", 4, 1 },
                     { 5, "Coder", 5, 1 },
-                    { 6, "Member", 6, 1 },
-                    { 7, "Admin", 7, 1 }
+                    { 6, "Member", 6, 1 }
                 });
 
             migrationBuilder.CreateIndex(
@@ -145,11 +143,6 @@ namespace CollaborativeSWManagementSystem.Migrations
                 table: "Users",
                 keyColumn: "Id",
                 keyValue: 6);
-
-            migrationBuilder.DeleteData(
-                table: "Users",
-                keyColumn: "Id",
-                keyValue: 7);
 
             migrationBuilder.Sql(
                 """

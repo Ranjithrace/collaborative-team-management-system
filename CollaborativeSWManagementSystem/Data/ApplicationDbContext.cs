@@ -66,21 +66,21 @@ namespace CollaborativeSWManagementSystem.Data
                     Id = 3,
                     Username = "workspace-owner",
                     PasswordHash = "PBKDF2-SHA256$100000$84R8/PrpMXtmFixsyVgvDQ==$DKcqPtcVy8Fot+Bo2EWtKkiYU+EmDp/NesstfUjETzc=",
-                    Role = "Owner"
+                    Role = "Member"
                 },
                 new
                 {
                     Id = 4,
                     Username = "workspace-admin",
                     PasswordHash = "PBKDF2-SHA256$100000$VfCr9t/8Ge8enN/lDclAfQ==$PuIOrtZzEq6IDS93K4nzqAmkY+pX8vi8ZrlA2Da7CMA=",
-                    Role = "Admin"
+                    Role = "Member"
                 },
                 new
                 {
                     Id = 5,
                     Username = "workspace-coder",
                     PasswordHash = "PBKDF2-SHA256$100000$MPiqNuwx8Nwh3k+joVct/g==$pF2jaQxWika2UZgG4cxUzRBQzrP57zTToSCYFf163Gc=",
-                    Role = "Coder"
+                    Role = "Member"
                 },
                 new
                 {
@@ -88,13 +88,6 @@ namespace CollaborativeSWManagementSystem.Data
                     Username = "workspace-member",
                     PasswordHash = "PBKDF2-SHA256$100000$d+CkSp3PMsyiiOUF2efYIQ==$H+bUvoKR/y+HjaJdrjeFO9lY6qT8g3Lbt/l+JjodVWM=",
                     Role = "Member"
-                },
-                new
-                {
-                    Id = 7,
-                    Username = "admin-demo",
-                    PasswordHash = "PBKDF2-SHA256$100000$u3tw49zBjdsdscF/CzRfSQ==$Nd/qN04gM4U9MVv6WXRPXZpBnlxN5FNRQxRwzvQSc/M=",
-                    Role = "Admin"
                 });
             });
 
@@ -250,13 +243,6 @@ namespace CollaborativeSWManagementSystem.Data
                     UserId = 6,
                     WorkspaceId = 1,
                     Role = WorkspaceRole.Member
-                },
-                new
-                {
-                    Id = 7,
-                    UserId = 7,
-                    WorkspaceId = 1,
-                    Role = WorkspaceRole.Admin
                 });
             });
         }
