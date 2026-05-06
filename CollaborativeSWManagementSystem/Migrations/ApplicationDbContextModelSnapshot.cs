@@ -135,30 +135,51 @@ namespace CollaborativeSWManagementSystem.Migrations
                     new
                     {
                         Id = 1,
-                        PasswordHash = "PBKDF2-SHA256$100000$mZpBGX/fvpFGxXO0qPP2fA==$+A+7PEAaEFNyLI0IB9TaByZg2Ywrzk1hi48gMCTOP2E=",
+                        PasswordHash = "PBKDF2-SHA256$100000$xsdovIvIJQ2S6jSwO9EYgQ==$dPsSf1p9Few6kfpvCQmCQgeE36LSxpbfwL0qJ5nfYSY=",
                         Role = "Admin",
                         Username = "admin"
                     },
                     new
                     {
                         Id = 2,
-                        PasswordHash = "PBKDF2-SHA256$100000$2ouL1siv9U6X0QMAEg2YyQ==$QBSh8yqSeJDjPJOFqnh9Z12PwMMkU9AfLbEWVtb/m1E=",
+                        PasswordHash = "PBKDF2-SHA256$100000$Wl2VA8oBQqRT9BABr2A8dg==$JSPqELlHaZVAPT8NGaK+TvaOXRT0lMPObwausZrefdo=",
                         Role = "Member",
                         Username = "member"
                     },
                     new
                     {
                         Id = 3,
-                        PasswordHash = "PBKDF2-SHA256$100000$9o/xF8q8hKULT1ARDI7zJQ==$rnIU59+CNdQu8z6ZGlXnZeDj7V1omoPpepsTiNQQEpg=",
-                        Role = "Member",
-                        Username = "workspace-admin"
+                        PasswordHash = "PBKDF2-SHA256$100000$84R8/PrpMXtmFixsyVgvDQ==$DKcqPtcVy8Fot+Bo2EWtKkiYU+EmDp/NesstfUjETzc=",
+                        Role = "Owner",
+                        Username = "workspace-owner"
                     },
                     new
                     {
                         Id = 4,
-                        PasswordHash = "PBKDF2-SHA256$100000$z0/YSH4OsWmRMtDTHDqBVw==$NMpNq/4ukAtPbSqaNQ9d3FsCP7lkMtK+Zh0ObtRiY2o=",
+                        PasswordHash = "PBKDF2-SHA256$100000$VfCr9t/8Ge8enN/lDclAfQ==$PuIOrtZzEq6IDS93K4nzqAmkY+pX8vi8ZrlA2Da7CMA=",
+                        Role = "Admin",
+                        Username = "workspace-admin"
+                    },
+                    new
+                    {
+                        Id = 5,
+                        PasswordHash = "PBKDF2-SHA256$100000$MPiqNuwx8Nwh3k+joVct/g==$pF2jaQxWika2UZgG4cxUzRBQzrP57zTToSCYFf163Gc=",
+                        Role = "Coder",
+                        Username = "workspace-coder"
+                    },
+                    new
+                    {
+                        Id = 6,
+                        PasswordHash = "PBKDF2-SHA256$100000$d+CkSp3PMsyiiOUF2efYIQ==$H+bUvoKR/y+HjaJdrjeFO9lY6qT8g3Lbt/l+JjodVWM=",
                         Role = "Member",
-                        Username = "coder"
+                        Username = "workspace-member"
+                    },
+                    new
+                    {
+                        Id = 7,
+                        PasswordHash = "PBKDF2-SHA256$100000$u3tw49zBjdsdscF/CzRfSQ==$Nd/qN04gM4U9MVv6WXRPXZpBnlxN5FNRQxRwzvQSc/M=",
+                        Role = "Admin",
+                        Username = "admin-demo"
                     });
             });
 
@@ -222,22 +243,43 @@ namespace CollaborativeSWManagementSystem.Migrations
                     new
                     {
                         Id = 2,
-                        Role = "Admin",
-                        UserId = 3,
+                        Role = "Member",
+                        UserId = 2,
                         WorkspaceId = 1
                     },
                     new
                     {
                         Id = 3,
-                        Role = "Coder",
-                        UserId = 4,
+                        Role = "Owner",
+                        UserId = 3,
                         WorkspaceId = 1
                     },
                     new
                     {
                         Id = 4,
+                        Role = "Admin",
+                        UserId = 4,
+                        WorkspaceId = 1
+                    },
+                    new
+                    {
+                        Id = 5,
+                        Role = "Coder",
+                        UserId = 5,
+                        WorkspaceId = 1
+                    },
+                    new
+                    {
+                        Id = 6,
                         Role = "Member",
-                        UserId = 2,
+                        UserId = 6,
+                        WorkspaceId = 1
+                    },
+                    new
+                    {
+                        Id = 7,
+                        Role = "Admin",
+                        UserId = 7,
                         WorkspaceId = 1
                     });
             });
