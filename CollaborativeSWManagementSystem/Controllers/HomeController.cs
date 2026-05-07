@@ -115,6 +115,54 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpGet]
+        public IActionResult WorkspaceAccessRequest()
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+
+            if (authenticatedUser is null)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            var authenticatedUserId = ResolveAuthenticatedUserId(authenticatedUser);
+
+            if (authenticatedUserId is null)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            var joinedWorkspaceIds = _dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Where(membership => membership.UserId == authenticatedUserId.Value)
+                .Select(membership => membership.WorkspaceId)
+                .ToList();
+
+            var requestableWorkspaces = _dbContext.Workspaces
+                .AsNoTracking()
+                .Where(workspace => !joinedWorkspaceIds.Contains(workspace.Id))
+                .OrderBy(workspace => workspace.Name)
+                .Select(workspace => new WorkspaceAccessRequestOptionViewModel
+                {
+                    WorkspaceId = workspace.Id,
+                    WorkspaceName = workspace.Name
+                })
+                .ToList();
+
+            var viewModel = new WorkspaceAccessRequestViewModel
+            {
+                RequestableWorkspaces = requestableWorkspaces
+            };
+
+            return View(viewModel);
+        }
+
+        [HttpGet]
         public IActionResult LoadOlderMessages(int channelId, int loadedCount, int take = InitialMessagePageSize)
         {
             var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();

@@ -1,0 +1,173 @@
+﻿@model CollaborativeSWManagementSystem.Models.ViewModels.WorkspaceAccessRequestViewModel
+
+@{
+    ViewData["Title"] = "Request Workspace Access";
+    var hasRequestableWorkspaces = Model.RequestableWorkspaces.Any();
+}
+
+<style>
+    body {
+        margin: 0;
+        background: #f4f6f8;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .request-shell {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        box-sizing: border-box;
+    }
+
+    .request-card {
+        width: 100%;
+        max-width: 520px;
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        padding: 32px 28px;
+    }
+
+    .request-title {
+        margin: 0 0 8px;
+        font-size: 28px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .request-subtitle {
+        margin: 0 0 24px;
+        font-size: 14px;
+        color: #6b7280;
+        line-height: 1.5;
+    }
+
+    .request-form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .request-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .request-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .request-select {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 15px;
+        font-family: "Segoe UI", Arial, sans-serif;
+        color: #111827;
+        background: #ffffff;
+        outline: none;
+    }
+
+        .request-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+    .request-empty-state {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        color: #6b7280;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .request-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 6px;
+    }
+
+    .request-button,
+    .request-secondary-button {
+        border: none;
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        text-align: center;
+        flex: 1;
+    }
+
+    .request-button {
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+        .request-button:hover {
+            background: #1d4ed8;
+        }
+
+        .request-button:disabled {
+            background: #93c5fd;
+            cursor: not-allowed;
+        }
+
+    .request-secondary-button {
+        background: #e5e7eb;
+        color: #111827;
+    }
+
+        .request-secondary-button:hover {
+            background: #d1d5db;
+        }
+</style>
+
+<div class="request-shell">
+    <div class="request-card">
+        <h1 class="request-title">Request workspace access</h1>
+        <p class="request-subtitle">
+            Choose a workspace you want to request access to.
+        </p>
+
+        <form class="request-form">
+            @if (hasRequestableWorkspaces)
+            {
+                <div class="request-field">
+                    <label asp-for="SelectedWorkspaceId" class="request-label">Workspace</label>
+                    <select asp-for="SelectedWorkspaceId" class="request-select">
+                        <option value="">Select a workspace</option>
+                        @foreach (var workspace in Model.RequestableWorkspaces)
+                        {
+                            <option value="@workspace.WorkspaceId">@workspace.WorkspaceName</option>
+                        }
+                    </select>
+                </div>
+            }
+            else
+            {
+                <div class="request-empty-state">
+                    There are currently no additional workspaces available to request.
+                </div>
+            }
+
+            <div class="request-actions">
+                <button type="button" class="request-button" @(hasRequestableWorkspaces ? null : "disabled")>
+                    Request access
+                </button>
+
+                <a asp-action="Index" class="request-secondary-button">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
