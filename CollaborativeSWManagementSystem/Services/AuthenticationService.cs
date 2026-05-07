@@ -55,6 +55,7 @@ namespace CollaborativeSWManagementSystem.Services
                 .Where(user => EF.Functions.Collate(user.Username, "NOCASE") == normalizedUsername)
                 .Select(user => new AuthenticationUserRecord
                 {
+                    Id = user.Id,
                     Username = user.Username,
                     PasswordHash = user.PasswordHash,
                     Role = user.Role

@@ -52,27 +52,8 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return unauthenticatedRedirect;
             }
 
-            var workspace = _workspaceService.GetDefaultWorkspace();
+            var viewModel = BuildIndexViewModel(channelId);
 
-            var selectedChannel = workspace.Channels
-                .FirstOrDefault(channel => channel.Id == channelId)
-                ?? workspace.Channels.FirstOrDefault();
-
-            var messageResult = selectedChannel is null
-                ? new PagedMessagesResult()
-                : _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
-
-            var viewModel = new HomeIndexViewModel
-            {
-                Workspace = workspace,
-                SelectedChannel = selectedChannel,
-                Messages = messageResult.Messages,
-                LoadedMessageCount = messageResult.LoadedCount,
-                HasOlderMessages = messageResult.HasOlderMessages,
-                PageSize = InitialMessagePageSize
-            };
-
-            viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? 0;
             return View(viewModel);
         }
 
@@ -109,6 +90,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             _userSessionService.SetAuthenticatedUser(HttpContext, new AuthenticatedUserSession
             {
+                UserId = authenticatedUser.Id,
                 Username = authenticatedUser.Username,
                 Role = authenticatedUser.Role
             });
@@ -198,28 +180,12 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             if (!ModelState.IsValid)
             {
-                var workspace = _workspaceService.GetDefaultWorkspace();
-
-                var selectedChannel = workspace.Channels
-                    .FirstOrDefault(c => c.Id == channelId);
-
                 var pageSize = model.PageSize > 0 ? model.PageSize : InitialMessagePageSize;
                 var loadedCount = model.LoadedMessageCount > 0
                     ? model.LoadedMessageCount
                     : pageSize;
 
-                var messageResult = selectedChannel is null
-                    ? new PagedMessagesResult()
-                    : _messageService.GetLatestMessages(channelId, loadedCount);
-
-                model.Workspace = workspace;
-                model.SelectedChannel = selectedChannel;
-                model.Messages = messageResult.Messages;
-                model.LoadedMessageCount = messageResult.LoadedCount;
-                model.HasOlderMessages = messageResult.HasOlderMessages;
-                model.PageSize = pageSize;
-
-                model.SendMessage.ChannelId = channelId;
+                PopulateIndexViewModel(model, channelId, loadedCount, pageSize);
                 model.SendMessage.Message = message;
 
                 return View("Index", model);
@@ -232,28 +198,12 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             if (!messageWasSaved)
             {
-                var workspace = _workspaceService.GetDefaultWorkspace();
-
-                var selectedChannel = workspace.Channels
-                    .FirstOrDefault(c => c.Id == channelId);
-
                 var pageSize = model.PageSize > 0 ? model.PageSize : InitialMessagePageSize;
                 var loadedCount = model.LoadedMessageCount > 0
                     ? model.LoadedMessageCount
                     : pageSize;
 
-                var messageResult = selectedChannel is null
-                    ? new PagedMessagesResult()
-                    : _messageService.GetLatestMessages(channelId, loadedCount);
-
-                model.Workspace = workspace;
-                model.SelectedChannel = selectedChannel;
-                model.Messages = messageResult.Messages;
-                model.LoadedMessageCount = messageResult.LoadedCount;
-                model.HasOlderMessages = messageResult.HasOlderMessages;
-                model.PageSize = pageSize;
-
-                model.SendMessage.ChannelId = channelId;
+                PopulateIndexViewModel(model, channelId, loadedCount, pageSize);
                 model.SendMessage.Message = message;
 
                 ModelState.AddModelError(
@@ -278,27 +228,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             if (string.IsNullOrWhiteSpace(channelName))
             {
-                var workspace = _workspaceService.GetDefaultWorkspace();
-
-                var selectedChannel = workspace.Channels
-                    .FirstOrDefault(channel => channel.Id == currentChannelId)
-                    ?? workspace.Channels.FirstOrDefault();
-
-                var messageResult = selectedChannel is null
-                    ? new PagedMessagesResult()
-                    : _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
-
-                var viewModel = new HomeIndexViewModel
-                {
-                    Workspace = workspace,
-                    SelectedChannel = selectedChannel,
-                    Messages = messageResult.Messages,
-                    LoadedMessageCount = messageResult.LoadedCount,
-                    HasOlderMessages = messageResult.HasOlderMessages,
-                    PageSize = InitialMessagePageSize
-                };
-
-                viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? 0;
+                var viewModel = BuildIndexViewModel(currentChannelId);
 
                 ViewData["CreateChannelValidationMessage"] = "Channel name is required.";
                 ViewData["ShowCreateChannelForm"] = true;
@@ -311,27 +241,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             if (trimmedChannelName.Length > MaxChannelNameLength)
             {
-                var workspaceForMaxLengthValidation = _workspaceService.GetDefaultWorkspace();
-
-                var selectedChannel = workspaceForMaxLengthValidation.Channels
-                    .FirstOrDefault(channel => channel.Id == currentChannelId)
-                    ?? workspaceForMaxLengthValidation.Channels.FirstOrDefault();
-
-                var messageResult = selectedChannel is null
-                    ? new PagedMessagesResult()
-                    : _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
-
-                var viewModel = new HomeIndexViewModel
-                {
-                    Workspace = workspaceForMaxLengthValidation,
-                    SelectedChannel = selectedChannel,
-                    Messages = messageResult.Messages,
-                    LoadedMessageCount = messageResult.LoadedCount,
-                    HasOlderMessages = messageResult.HasOlderMessages,
-                    PageSize = InitialMessagePageSize
-                };
-
-                viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? 0;
+                var viewModel = BuildIndexViewModel(currentChannelId);
 
                 ViewData["CreateChannelValidationMessage"] =
                     $"Channel name cannot exceed {MaxChannelNameLength} characters.";
@@ -343,32 +253,14 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             var normalizedSubmittedName = NormalizeChannelNameForComparison(trimmedChannelName);
 
-            var workspaceForDuplicateCheck = _workspaceService.GetDefaultWorkspace();
+            var workspaceForDuplicateCheck = GetSelectedWorkspaceForAuthenticatedUser();
 
             var duplicateChannelExists = workspaceForDuplicateCheck.Channels.Any(existingChannel =>
                 NormalizeChannelNameForComparison(existingChannel.Name) == normalizedSubmittedName);
 
             if (duplicateChannelExists)
             {
-                var selectedChannel = workspaceForDuplicateCheck.Channels
-                    .FirstOrDefault(channel => channel.Id == currentChannelId)
-                    ?? workspaceForDuplicateCheck.Channels.FirstOrDefault();
-
-                var messageResult = selectedChannel is null
-                    ? new PagedMessagesResult()
-                    : _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
-
-                var viewModel = new HomeIndexViewModel
-                {
-                    Workspace = workspaceForDuplicateCheck,
-                    SelectedChannel = selectedChannel,
-                    Messages = messageResult.Messages,
-                    LoadedMessageCount = messageResult.LoadedCount,
-                    HasOlderMessages = messageResult.HasOlderMessages,
-                    PageSize = InitialMessagePageSize
-                };
-
-                viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? 0;
+                var viewModel = BuildIndexViewModel(currentChannelId);
 
                 ViewData["CreateChannelValidationMessage"] = "Channel name already exists.";
                 ViewData["ShowCreateChannelForm"] = true;
@@ -403,7 +295,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return RedirectToAction(nameof(Index), new { channelId });
             }
 
-            var workspace = _workspaceService.GetDefaultWorkspace();
+            var workspace = GetSelectedWorkspaceForAuthenticatedUser();
 
             var selectedChannel = workspace.Channels
                 .FirstOrDefault(channel => channel.Id == channelId);
@@ -437,19 +329,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             if (validationMessage is not null)
             {
-                var messageResult = _messageService.GetLatestMessages(selectedChannel.Id, InitialMessagePageSize);
-
-                var viewModel = new HomeIndexViewModel
-                {
-                    Workspace = workspace,
-                    SelectedChannel = selectedChannel,
-                    Messages = messageResult.Messages,
-                    LoadedMessageCount = messageResult.LoadedCount,
-                    HasOlderMessages = messageResult.HasOlderMessages,
-                    PageSize = InitialMessagePageSize
-                };
-
-                viewModel.SendMessage.ChannelId = selectedChannel.Id;
+                var viewModel = BuildIndexViewModel(channelId);
 
                 ViewData["ShowRenameChannelForm"] = true;
                 ViewData["RenameChannelName"] = channelName ?? string.Empty;
@@ -490,6 +370,94 @@ namespace CollaborativeSWManagementSystem.Controllers
             return RedirectToAction("Index", new { channelId = renamedChannel.Id });
         }
 
+        private HomeIndexViewModel BuildIndexViewModel(int? channelId)
+        {
+            var viewModel = new HomeIndexViewModel();
+
+            PopulateIndexViewModel(
+                viewModel,
+                channelId,
+                InitialMessagePageSize,
+                InitialMessagePageSize);
+
+            return viewModel;
+        }
+
+        private void PopulateIndexViewModel(
+            HomeIndexViewModel viewModel,
+            int? channelId,
+            int loadedCount,
+            int pageSize)
+        {
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+            var workspace = workspaceSelectionContext.SelectedWorkspace ?? new Workspace
+            {
+                Id = 0,
+                Name = "No workspace available"
+            };
+
+            var selectedChannel = workspace.Channels
+                .FirstOrDefault(channel => channel.Id == channelId)
+                ?? workspace.Channels.FirstOrDefault();
+
+            var messageResult = selectedChannel is null
+                ? new PagedMessagesResult()
+                : _messageService.GetLatestMessages(selectedChannel.Id, loadedCount);
+
+            viewModel.Workspace = workspace;
+            viewModel.AvailableWorkspaces = workspaceSelectionContext.AvailableWorkspaces;
+            viewModel.SelectedWorkspaceId = workspaceSelectionContext.SelectedWorkspace?.Id;
+            viewModel.SelectedWorkspaceRole = workspaceSelectionContext.SelectedWorkspaceRole;
+            viewModel.SelectedChannel = selectedChannel;
+            viewModel.Messages = messageResult.Messages;
+            viewModel.LoadedMessageCount = messageResult.LoadedCount;
+            viewModel.HasOlderMessages = messageResult.HasOlderMessages;
+            viewModel.PageSize = pageSize;
+            viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? channelId ?? 0;
+        }
+
+        private Workspace GetSelectedWorkspaceForAuthenticatedUser()
+        {
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+
+            return workspaceSelectionContext.SelectedWorkspace ?? new Workspace
+            {
+                Id = 0,
+                Name = "No workspace available"
+            };
+        }
+
+        private WorkspaceSelectionContext GetAuthenticatedWorkspaceSelectionContext()
+        {
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+
+            if (authenticatedUser is null)
+            {
+                return new WorkspaceSelectionContext();
+            }
+
+            var authenticatedUserId = ResolveAuthenticatedUserId(authenticatedUser);
+
+            return authenticatedUserId is null
+                ? new WorkspaceSelectionContext()
+                : _workspaceService.GetWorkspaceSelectionContextForUser(authenticatedUserId.Value);
+        }
+
+        private int? ResolveAuthenticatedUserId(AuthenticatedUserSession authenticatedUser)
+        {
+            if (authenticatedUser.UserId > 0)
+            {
+                return authenticatedUser.UserId;
+            }
+
+            if (string.IsNullOrWhiteSpace(authenticatedUser.Username))
+            {
+                return null;
+            }
+
+            return _authenticationService.GetUserByUsername(authenticatedUser.Username)?.Id;
+        }
+
         private static string NormalizeChannelNameForComparison(string name)
         {
             return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
@@ -515,6 +483,18 @@ namespace CollaborativeSWManagementSystem.Controllers
             if (string.Equals(authenticatedUser.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
+            }
+
+            var authenticatedUserId = ResolveAuthenticatedUserId(authenticatedUser);
+
+            if (authenticatedUserId is not null)
+            {
+                var persistedUserById = _dbContext.Users
+                    .AsNoTracking()
+                    .FirstOrDefault(user => user.Id == authenticatedUserId.Value);
+
+                return persistedUserById is not null
+                    && string.Equals(persistedUserById.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase);
             }
 
             var normalizedUsername = authenticatedUser.Username.Trim();
