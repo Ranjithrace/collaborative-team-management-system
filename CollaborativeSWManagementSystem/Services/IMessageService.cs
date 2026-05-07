@@ -4,10 +4,10 @@ namespace CollaborativeSWManagementSystem.Services
 {
     public interface IMessageService
     {
-        PagedMessagesResult GetLatestMessages(int channelId, int take);
+        PagedMessagesResult GetLatestMessages(int workspaceId, int channelId, int take);
 
-        PagedMessagesResult GetOlderMessages(int channelId, int loadedCount, int take);
+        PagedMessagesResult GetOlderMessages(int workspaceId, int channelId, int loadedCount, int take);
 
-        bool AddMessage(int channelId, string text, string authorUsername);
+        bool AddMessage(int workspaceId, int channelId, string text, string authorUsername);
     }
 }

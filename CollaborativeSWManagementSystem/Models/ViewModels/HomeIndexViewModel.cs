@@ -28,7 +28,5 @@ namespace CollaborativeSWManagementSystem.Models.ViewModels
         public bool HasSelectedChannel => SelectedChannel is not null;
 
         public SendMessageViewModel SendMessage { get; set; } = new();
-
-        public AdminCreateUserViewModel AdminCreateUser { get; set; } = new();
     }
 }

@@ -1,5 +1,4 @@
-﻿using CollaborativeSWManagementSystem.Models;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace CollaborativeSWManagementSystem.Data.Entities
 {
@@ -7,7 +6,11 @@ namespace CollaborativeSWManagementSystem.Data.Entities
     {
         public int Id { get; set; }
 
+        public int WorkspaceId { get; set; }
+
         public string Name { get; set; } = string.Empty;
+
+        public Workspace Workspace { get; set; } = null!;
 
         public ICollection<Message> Messages { get; set; } = new List<Message>();
     }
