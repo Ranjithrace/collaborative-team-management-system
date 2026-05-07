@@ -7,6 +7,14 @@ namespace CollaborativeSWManagementSystem.Models.ViewModels
     {
         public Workspace Workspace { get; set; } = new();
 
+        public List<Workspace> AvailableWorkspaces { get; set; } = new();
+
+        public int? SelectedWorkspaceId { get; set; }
+
+        public WorkspaceRole? SelectedWorkspaceRole { get; set; }
+
+        public bool HasAvailableWorkspaces => AvailableWorkspaces.Count > 0;
+
         public Channel? SelectedChannel { get; set; }
 
         public List<Message> Messages { get; set; } = new();
