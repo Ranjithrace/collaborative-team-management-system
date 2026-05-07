@@ -145,6 +145,24 @@ Planned for later sprints or later project expansion, not the current Sprint 5 f
 - IDE: Visual Studio
 - Repository: GitHub
 
+## Branch Naming Rule
+Use one branch per ticket in the following format:
+
+`surname/type/ticket-id/short-description`
+
+Where:
+- `surname` = your surname
+- `type` = `task` or `story`
+- `ticket-id` = Jira ticket key (for example `CSMS-116`)
+- `short-description` = short hyphenated description/title of the work
+
+### Examples
+- `rackauskas/task/CSMS-116/update-readme-sprint-5-status`
+- `ryzhenkov/story/CSMS-102/render-workspace-switcher`
+- `loda/task/CSMS-119/create-workspace-membership-migration`
+- `rajagopalan/story/CSMS-107/hash-stored-passwords`
+- `mshvidobadze/story/CSMS-111/switch-selected-workspace`
+
 ## Basic Run Instructions
 1. Clone the repository.
 2. Open the solution in Visual Studio.
@@ -167,38 +185,6 @@ If `dotnet ef` is not available locally, install it first:
 ```bash
 dotnet tool install --global dotnet-ef
 ```
-
-## Branch Naming Rule
-Use one branch per ticket in the following format:
-
-`surname/type/ticket-id/short-description`
-
-Where:
-- `surname` = your surname
-- `type` = `task` or `story`
-- `ticket-id` = Jira ticket key (for example `CSMS-116`)
-- `short-description` = short hyphenated description/title of the work
-
-### Examples
-- `rackauskas/task/CSMS-116/update-readme-sprint-5-status`
-- `ryzhenkov/story/CSMS-102/render-workspace-switcher`
-- `loda/task/CSMS-119/create-workspace-membership-migration`
-- `rajagopalan/story/CSMS-107/hash-stored-passwords`
-- `mshvidobadze/story/CSMS-111/switch-selected-workspace`
-
-## Team Workflow
-- Each person is responsible for creating and/or updating their own Jira tickets.
-- Every coding ticket should be implemented on its own fresh Git branch.
-- When the work is ready, it should be pushed to GitHub and submitted through a pull request.
-- Pull requests to `main` require review before merging.
-- Review conversations must be resolved before merging.
-- If new commits are pushed to a pull request, stale approvals are dismissed and the pull request must be reviewed again.
-- Before a coding ticket is marked done, the related code must be reviewed by at least two teammates and merged into `main`.
-- Jira tickets should be updated when work starts and when it is finished.
-- Ticket descriptions and acceptance criteria should be written clearly and in enough detail so expectations are understandable for teammates.
-- Ticket scope should be checked against the full current sprint ticket list to reduce overlap with neighboring tickets.
-- Merged task/story branches may be deleted after merge.
-- Backup branches are created only when needed for safety or larger milestones.
 
 ## Database Setup
 
@@ -250,6 +236,20 @@ After the Sprint 5 workspace membership seed data is applied, the local/demo use
 | `workspace-member` | `WorkspaceMember123!` | Member | Member |
 
 The global role is kept for existing authentication/session compatibility. Sprint 5 workspace behavior should use workspace membership roles where applicable.
+
+## Team Workflow
+- Each person is responsible for creating and/or updating their own Jira tickets.
+- Every coding ticket should be implemented on its own fresh Git branch.
+- When the work is ready, it should be pushed to GitHub and submitted through a pull request.
+- Pull requests to `main` require review before merging.
+- Review conversations must be resolved before merging.
+- If new commits are pushed to a pull request, stale approvals are dismissed and the pull request must be reviewed again.
+- Before a coding ticket is marked done, the related code must be reviewed by at least two teammates and merged into `main`.
+- Jira tickets should be updated when work starts and when it is finished.
+- Ticket descriptions and acceptance criteria should be written clearly and in enough detail so expectations are understandable for teammates.
+- Ticket scope should be checked against the full current sprint ticket list to reduce overlap with neighboring tickets.
+- Merged task/story branches may be deleted after merge.
+- Backup branches are created only when needed for safety or larger milestones.
 
 ## Code Ownership
 A `CODEOWNERS` file is configured for the repository so code owner review can be enforced for pull requests when needed.
