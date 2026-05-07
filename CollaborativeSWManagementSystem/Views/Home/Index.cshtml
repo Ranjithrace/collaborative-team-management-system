@@ -1,4 +1,5 @@
 ﻿@model CollaborativeSWManagementSystem.Models.ViewModels.HomeIndexViewModel
+@using CollaborativeSWManagementSystem.Models
 @inject CollaborativeSWManagementSystem.Services.IUserSessionService UserSessionService
 @inject CollaborativeSWManagementSystem.Services.IAuthenticationService AuthenticationService
 
@@ -12,6 +13,9 @@
 
     var isAdminUser = string.Equals(currentUserRecord?.Role, "Admin", StringComparison.OrdinalIgnoreCase);
     var channelManagementAccessDeniedMessage = TempData["ChannelManagementAccessDeniedMessage"] as string;
+
+    var canRenderAdminCreateUserForm =
+    Model.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
 }
 
 <style>
@@ -497,6 +501,113 @@
             background: #1d4ed8;
         }
 
+
+    .admin-create-user-section {
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .admin-create-user-toggle-button {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 14px;
+        background: rgba(37, 99, 235, 0.92);
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+    }
+
+        .admin-create-user-toggle-button:hover {
+            background: #1d4ed8;
+        }
+
+    .admin-create-user-form {
+        display: none;
+        margin-top: 12px;
+        padding: 14px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .admin-create-user-form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #e2e8f0;
+    }
+
+    .admin-create-user-form-input,
+    .admin-create-user-form-select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.10);
+        color: #f8fafc;
+        font-size: 14px;
+        font-family: "Segoe UI", Arial, sans-serif;
+        outline: none;
+    }
+
+        .admin-create-user-form-select option {
+            color: #111827;
+        }
+
+        .admin-create-user-form-input::placeholder {
+            color: #cbd5e1;
+        }
+
+        .admin-create-user-form-input:focus,
+        .admin-create-user-form-select:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
+        }
+
+    .admin-create-user-form-help {
+        margin: -4px 0 12px;
+        color: #cbd5e1;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .admin-create-user-form-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .admin-create-user-form-create-button,
+    .admin-create-user-form-cancel-button {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .admin-create-user-form-create-button {
+        background: rgba(255, 255, 255, 0.12);
+        color: #cbd5e1;
+        cursor: not-allowed;
+        opacity: 0.75;
+    }
+
+    .admin-create-user-form-cancel-button {
+        background: rgba(255, 255, 255, 0.12);
+        color: #f8fafc;
+        cursor: pointer;
+    }
+
+        .admin-create-user-form-cancel-button:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
     @@media (max-width: 900px) {
         .app-shell {
             flex-direction: column;
@@ -586,6 +697,70 @@
                 </li>
             }
         </ul>
+
+        @if (canRenderAdminCreateUserForm)
+        {
+            <section class="admin-create-user-section" aria-label="Admin create user">
+                <button type="button"
+                        class="admin-create-user-toggle-button"
+                        id="showAdminCreateUserFormButton">
+                    + Create User
+                </button>
+
+                <form class="admin-create-user-form"
+                      id="adminCreateUserForm"
+                      autocomplete="off">
+                    <label class="admin-create-user-form-label" for="adminCreateUserUsername">
+                        Username
+                    </label>
+                    <input class="admin-create-user-form-input"
+                           id="adminCreateUserUsername"
+                           name="AdminCreateUser.Username"
+                           type="text"
+                           placeholder="Enter username" />
+
+                    <label class="admin-create-user-form-label" for="adminCreateUserInitialPassword">
+                        Initial password
+                    </label>
+                    <input class="admin-create-user-form-input"
+                           id="adminCreateUserInitialPassword"
+                           name="AdminCreateUser.InitialPassword"
+                           type="password"
+                           placeholder="Enter initial password" />
+
+                    <label class="admin-create-user-form-label" for="adminCreateUserWorkspaceRole">
+                        Workspace role for selected workspace
+                    </label>
+                    <select class="admin-create-user-form-select"
+                            id="adminCreateUserWorkspaceRole"
+                            name="AdminCreateUser.WorkspaceRole">
+                        @foreach (var role in Enum.GetValues<WorkspaceRole>())
+                        {
+                            <option value="@role">@role</option>
+                        }
+                    </select>
+
+                    <p class="admin-create-user-form-help">
+                        This role applies only to the currently selected workspace.
+                    </p>
+
+                    <div class="admin-create-user-form-actions">
+                        <button type="button"
+                                class="admin-create-user-form-create-button"
+                                disabled
+                                title="User creation submit behavior is handled by a later ticket.">
+                            Create User
+                        </button>
+
+                        <button type="button"
+                                class="admin-create-user-form-cancel-button"
+                                id="cancelAdminCreateUserFormButton">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </section>
+        }
     </aside>
 
     <main class="chat-area">
@@ -755,6 +930,7 @@
 @section Scripts {
 
     <partial name="_ValidationScriptsPartial" />
+
     <script>
         const maxMessageLength = @MessageConstraints.MaxMessageLength;
 
@@ -816,6 +992,7 @@
             if (!form || !input) return;
 
             input.value = "";
+
             if (validation) {
                 validation.textContent = "";
             }
@@ -845,7 +1022,6 @@
             }
         });
     </script>
-
 
     <script>
         function onRenameChannelClick() {
@@ -913,13 +1089,16 @@
 
                 if (contentType.includes("application/json")) {
                     const result = await response.json();
+
                     if (result.success) {
                         const headerTitle = document.getElementById("selectedChannelTitle");
+
                         if (headerTitle) {
                             headerTitle.textContent = "# " + result.newName;
                         }
 
                         const sidebarChannelLink = document.getElementById("channel-link-" + result.channelId);
+
                         if (sidebarChannelLink) {
                             sidebarChannelLink.textContent = "# " + result.newName;
                         }
@@ -943,7 +1122,48 @@
         });
     </script>
 
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const showAdminCreateUserFormButton = document.getElementById("showAdminCreateUserFormButton");
+            const adminCreateUserForm = document.getElementById("adminCreateUserForm");
+            const cancelAdminCreateUserFormButton = document.getElementById("cancelAdminCreateUserFormButton");
+            const adminCreateUserUsername = document.getElementById("adminCreateUserUsername");
+            const adminCreateUserInitialPassword = document.getElementById("adminCreateUserInitialPassword");
+            const adminCreateUserWorkspaceRole = document.getElementById("adminCreateUserWorkspaceRole");
 
+            if (!showAdminCreateUserFormButton || !adminCreateUserForm || !cancelAdminCreateUserFormButton) {
+                return;
+            }
+
+            showAdminCreateUserFormButton.addEventListener("click", function () {
+                adminCreateUserForm.style.display = "block";
+                adminCreateUserForm.setAttribute("aria-hidden", "false");
+                showAdminCreateUserFormButton.style.display = "none";
+
+                if (adminCreateUserUsername) {
+                    adminCreateUserUsername.focus();
+                }
+            });
+
+            cancelAdminCreateUserFormButton.addEventListener("click", function () {
+                adminCreateUserForm.style.display = "none";
+                adminCreateUserForm.setAttribute("aria-hidden", "true");
+                showAdminCreateUserFormButton.style.display = "block";
+
+                if (adminCreateUserUsername) {
+                    adminCreateUserUsername.value = "";
+                }
+
+                if (adminCreateUserInitialPassword) {
+                    adminCreateUserInitialPassword.value = "";
+                }
+
+                if (adminCreateUserWorkspaceRole) {
+                    adminCreateUserWorkspaceRole.value = "Member";
+                }
+            });
+        });
+    </script>
 
     <script>
         (function () {
