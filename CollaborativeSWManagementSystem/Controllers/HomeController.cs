@@ -156,6 +156,48 @@ namespace CollaborativeSWManagementSystem.Controllers
             return View();
         }
 
+        [HttpGet]
+        public IActionResult WorkspaceAccessRequest()
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+            var authenticatedUserId = authenticatedUser is null
+                ? null
+                : ResolveAuthenticatedUserId(authenticatedUser);
+
+            if (authenticatedUserId is null)
+            {
+                return View(new WorkspaceAccessRequestViewModel());
+            }
+
+            var joinedWorkspaceIds = _dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Where(membership => membership.UserId == authenticatedUserId.Value)
+                .Select(membership => membership.WorkspaceId)
+                .ToList();
+
+            var requestableWorkspaces = _dbContext.Workspaces
+                .AsNoTracking()
+                .Where(workspace => !joinedWorkspaceIds.Contains(workspace.Id))
+                .OrderBy(workspace => workspace.Name)
+                .Select(workspace => new WorkspaceAccessRequestOptionViewModel
+                {
+                    WorkspaceId = workspace.Id,
+                    WorkspaceName = workspace.Name
+                })
+                .ToList();
+
+            return View(new WorkspaceAccessRequestViewModel
+            {
+                RequestableWorkspaces = requestableWorkspaces
+            });
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
@@ -429,10 +471,10 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         private void PopulateIndexViewModel(
-    HomeIndexViewModel viewModel,
-    int? channelId,
-    int loadedCount,
-    int pageSize)
+            HomeIndexViewModel viewModel,
+            int? channelId,
+            int loadedCount,
+            int pageSize)
         {
             var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
             var workspace = workspaceSelectionContext.SelectedWorkspace ?? new Workspace
