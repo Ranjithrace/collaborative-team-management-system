@@ -16,6 +16,9 @@
 
     var canRenderAdminCreateUserForm =
     Model.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
+
+    var canRenderDeleteChannelAction =
+        Model.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
 }
 
 <style>
@@ -241,6 +244,93 @@
             outline: 3px solid rgba(37, 99, 235, 0.18);
             outline-offset: 2px;
         }
+
+    .delete-channel-button-inline {
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        padding: 6px 12px;
+        background: #ffffff;
+        color: #b91c1c;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.2;
+        cursor: pointer;
+    }
+
+        .delete-channel-button-inline:hover {
+            background: #fef2f2;
+        }
+
+        .delete-channel-button-inline:focus-visible {
+            outline: 3px solid rgba(220, 38, 38, 0.18);
+            outline-offset: 2px;
+        }
+
+    .delete-channel-confirmation {
+        display: none;
+        margin-top: 18px;
+        padding: 18px;
+        border: 1px solid #fecaca;
+        border-radius: 14px;
+        background: #fef2f2;
+        max-width: 520px;
+        color: #7f1d1d;
+    }
+
+    .delete-channel-confirmation-title {
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 800;
+        color: #991b1b;
+    }
+
+    .delete-channel-confirmation-text {
+        margin: 0 0 14px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .delete-channel-confirmation-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .delete-channel-confirm-button,
+    .delete-channel-cancel-button {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .delete-channel-confirm-button {
+        background: #dc2626;
+        color: #ffffff;
+    }
+
+        .delete-channel-confirm-button:hover {
+            background: #b91c1c;
+        }
+
+    .delete-channel-cancel-button {
+        background: #e5e7eb;
+        color: #111827;
+    }
+
+        .delete-channel-cancel-button:hover {
+            background: #d1d5db;
+        }
+
+    .delete-channel-confirmation-note {
+        min-height: 20px;
+        margin: 12px 0 0;
+        font-size: 13px;
+        line-height: 1.4;
+        color: #991b1b;
+    }
 
     .chat-subtitle {
         margin-top: 6px;
@@ -786,9 +876,61 @@
                             Rename channel
                         </button>
                     }
+
+                    @if (canRenderDeleteChannelAction)
+                    {
+                        <button type="button"
+                                id="deleteChannelActionButton"
+                                class="delete-channel-button-inline"
+                                aria-label="Delete channel @Model.SelectedChannel.Name"
+                                aria-controls="deleteChannelConfirmation"
+                                onclick="onDeleteChannelClick();">
+                            Delete channel
+                        </button>
+                    }
                 </div>
 
                 <div class="chat-subtitle">Latest messages are loaded first. Scroll upward to load older messages.</div>
+
+                @if (canRenderDeleteChannelAction)
+                {
+                    <section id="deleteChannelConfirmation"
+                             class="delete-channel-confirmation"
+                             aria-hidden="true"
+                             aria-label="Delete channel confirmation">
+                        <h2 class="delete-channel-confirmation-title">Delete channel?</h2>
+                        <p class="delete-channel-confirmation-text">
+                            You are preparing to delete
+                            <strong id="deleteChannelName"># @Model.SelectedChannel.Name</strong>.
+                            Confirming here will not delete anything yet because the actual delete submit flow is handled by a later ticket.
+                        </p>
+
+                        <input type="hidden"
+                               id="deleteChannelId"
+                               name="channelId"
+                               value="@Model.SelectedChannel.Id" />
+
+                        <div class="delete-channel-confirmation-actions">
+                            <button type="button"
+                                    id="confirmDeleteChannelButton"
+                                    class="delete-channel-confirm-button"
+                                    onclick="onConfirmDeleteChannelClick();">
+                                Confirm delete
+                            </button>
+
+                            <button type="button"
+                                    id="cancelDeleteChannelButton"
+                                    class="delete-channel-cancel-button"
+                                    onclick="onCancelDeleteChannel();">
+                                Cancel
+                            </button>
+                        </div>
+
+                        <p id="deleteChannelConfirmationNote"
+                           class="delete-channel-confirmation-note"
+                           aria-live="polite"></p>
+                    </section>
+                }
 
                 @if (isAdminUser)
                 {
@@ -1021,6 +1163,60 @@
                 input.focus();
             }
         });
+    </script>
+
+    <script>
+        function onDeleteChannelClick() {
+            const confirmation = document.getElementById("deleteChannelConfirmation");
+            const note = document.getElementById("deleteChannelConfirmationNote");
+            const confirmButton = document.getElementById("confirmDeleteChannelButton");
+
+            if (!confirmation) {
+                return;
+            }
+
+            if (note) {
+                note.textContent = "";
+            }
+
+            confirmation.style.display = "block";
+            confirmation.setAttribute("aria-hidden", "false");
+
+            if (confirmButton) {
+                confirmButton.focus();
+            }
+        }
+
+        function onCancelDeleteChannel() {
+            const confirmation = document.getElementById("deleteChannelConfirmation");
+            const note = document.getElementById("deleteChannelConfirmationNote");
+            const deleteButton = document.getElementById("deleteChannelActionButton");
+
+            if (!confirmation) {
+                return;
+            }
+
+            if (note) {
+                note.textContent = "";
+            }
+
+            confirmation.style.display = "none";
+            confirmation.setAttribute("aria-hidden", "true");
+
+            if (deleteButton) {
+                deleteButton.focus();
+            }
+        }
+
+        function onConfirmDeleteChannelClick() {
+            const note = document.getElementById("deleteChannelConfirmationNote");
+
+            if (!note) {
+                return;
+            }
+
+            note.textContent = "Delete submit behavior is handled by a later ticket. No channel was deleted.";
+        }
     </script>
 
     <script>
