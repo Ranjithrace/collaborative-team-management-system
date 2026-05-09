@@ -8,8 +8,8 @@ namespace CollaborativeSWManagementSystem.Services
 
         WorkspaceSelectionContext GetWorkspaceSelectionContextForUser(int userId);
 
-        Channel AddChannel(string name);
+        Channel AddChannel(int workspaceId, string name);
 
-        Channel RenameChannel(int channelId, string newName);
+        Channel RenameChannel(int workspaceId, int channelId, string newName);
     }
 }

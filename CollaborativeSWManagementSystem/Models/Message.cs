@@ -6,6 +6,8 @@ namespace CollaborativeSWManagementSystem.Models
     {
         public int Id { get; set; }
 
+        public int WorkspaceId { get; set; }
+
         public int ChannelId { get; set; }
 
         public string Author { get; set; } = string.Empty;

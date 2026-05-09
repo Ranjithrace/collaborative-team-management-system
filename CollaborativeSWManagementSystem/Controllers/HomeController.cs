@@ -6,7 +6,6 @@ using CollaborativeSWManagementSystem.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace CollaborativeSWManagementSystem.Controllers
@@ -115,54 +114,6 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpGet]
-        public IActionResult WorkspaceAccessRequest()
-        {
-            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
-            if (unauthenticatedRedirect is not null)
-            {
-                return unauthenticatedRedirect;
-            }
-
-            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
-
-            if (authenticatedUser is null)
-            {
-                return RedirectToAction(nameof(Login));
-            }
-
-            var authenticatedUserId = ResolveAuthenticatedUserId(authenticatedUser);
-
-            if (authenticatedUserId is null)
-            {
-                return RedirectToAction(nameof(Login));
-            }
-
-            var joinedWorkspaceIds = _dbContext.WorkspaceMemberships
-                .AsNoTracking()
-                .Where(membership => membership.UserId == authenticatedUserId.Value)
-                .Select(membership => membership.WorkspaceId)
-                .ToList();
-
-            var requestableWorkspaces = _dbContext.Workspaces
-                .AsNoTracking()
-                .Where(workspace => !joinedWorkspaceIds.Contains(workspace.Id))
-                .OrderBy(workspace => workspace.Name)
-                .Select(workspace => new WorkspaceAccessRequestOptionViewModel
-                {
-                    WorkspaceId = workspace.Id,
-                    WorkspaceName = workspace.Name
-                })
-                .ToList();
-
-            var viewModel = new WorkspaceAccessRequestViewModel
-            {
-                RequestableWorkspaces = requestableWorkspaces
-            };
-
-            return View(viewModel);
-        }
-
-        [HttpGet]
         public IActionResult LoadOlderMessages(int channelId, int loadedCount, int take = InitialMessagePageSize)
         {
             var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
@@ -171,7 +122,16 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return unauthenticatedRedirect;
             }
 
-            var result = _messageService.GetOlderMessages(channelId, loadedCount, take);
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+            var selectedWorkspaceId = workspaceSelectionContext.SelectedWorkspace?.Id;
+
+            var result = selectedWorkspaceId is null
+                ? new PagedMessagesResult()
+                : _messageService.GetOlderMessages(
+                    selectedWorkspaceId.Value,
+                    channelId,
+                    loadedCount,
+                    take);
 
             var payload = result.Messages.Select(message => new
             {
@@ -196,6 +156,48 @@ namespace CollaborativeSWManagementSystem.Controllers
             return View();
         }
 
+        [HttpGet]
+        public IActionResult WorkspaceAccessRequest()
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+            var authenticatedUserId = authenticatedUser is null
+                ? null
+                : ResolveAuthenticatedUserId(authenticatedUser);
+
+            if (authenticatedUserId is null)
+            {
+                return View(new WorkspaceAccessRequestViewModel());
+            }
+
+            var joinedWorkspaceIds = _dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Where(membership => membership.UserId == authenticatedUserId.Value)
+                .Select(membership => membership.WorkspaceId)
+                .ToList();
+
+            var requestableWorkspaces = _dbContext.Workspaces
+                .AsNoTracking()
+                .Where(workspace => !joinedWorkspaceIds.Contains(workspace.Id))
+                .OrderBy(workspace => workspace.Name)
+                .Select(workspace => new WorkspaceAccessRequestOptionViewModel
+                {
+                    WorkspaceId = workspace.Id,
+                    WorkspaceName = workspace.Name
+                })
+                .ToList();
+
+            return View(new WorkspaceAccessRequestViewModel
+            {
+                RequestableWorkspaces = requestableWorkspaces
+            });
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
@@ -215,6 +217,24 @@ namespace CollaborativeSWManagementSystem.Controllers
             if (authenticatedUser is null || string.IsNullOrWhiteSpace(authenticatedUser.Username))
             {
                 return RedirectToAction(nameof(Index), new { channelId });
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+            var selectedWorkspaceId = workspaceSelectionContext.SelectedWorkspace?.Id;
+
+            if (selectedWorkspaceId is null)
+            {
+                PopulateIndexViewModel(
+                    model,
+                    channelId,
+                    InitialMessagePageSize,
+                    InitialMessagePageSize);
+
+                ModelState.AddModelError(
+                    $"{nameof(model.SendMessage)}.{nameof(model.SendMessage.Message)}",
+                    "Message could not be saved because no workspace is selected.");
+
+                return View("Index", model);
             }
 
             var message = model.SendMessage.Message ?? string.Empty;
@@ -240,6 +260,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             }
 
             var messageWasSaved = _messageService.AddMessage(
+                selectedWorkspaceId.Value,
                 channelId,
                 message,
                 authenticatedUser.Username);
@@ -274,6 +295,20 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
             }
 
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+            var selectedWorkspace = workspaceSelectionContext.SelectedWorkspace;
+
+            if (selectedWorkspace is null)
+            {
+                var viewModel = BuildIndexViewModel(currentChannelId);
+
+                ViewData["CreateChannelValidationMessage"] = "A workspace is required before a channel can be created.";
+                ViewData["ShowCreateChannelForm"] = true;
+                ViewData["CreateChannelName"] = channelName ?? string.Empty;
+
+                return View("Index", viewModel);
+            }
+
             if (string.IsNullOrWhiteSpace(channelName))
             {
                 var viewModel = BuildIndexViewModel(currentChannelId);
@@ -301,9 +336,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             var normalizedSubmittedName = NormalizeChannelNameForComparison(trimmedChannelName);
 
-            var workspaceForDuplicateCheck = GetSelectedWorkspaceForAuthenticatedUser();
-
-            var duplicateChannelExists = workspaceForDuplicateCheck.Channels.Any(existingChannel =>
+            var duplicateChannelExists = selectedWorkspace.Channels.Any(existingChannel =>
                 NormalizeChannelNameForComparison(existingChannel.Name) == normalizedSubmittedName);
 
             if (duplicateChannelExists)
@@ -317,7 +350,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return View("Index", viewModel);
             }
 
-            var newChannel = _workspaceService.AddChannel(trimmedChannelName);
+            var newChannel = _workspaceService.AddChannel(selectedWorkspace.Id, trimmedChannelName);
 
             return RedirectToAction("Index", new { channelId = newChannel.Id });
         }
@@ -343,7 +376,13 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return RedirectToAction(nameof(Index), new { channelId });
             }
 
-            var workspace = GetSelectedWorkspaceForAuthenticatedUser();
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+            var workspace = workspaceSelectionContext.SelectedWorkspace;
+
+            if (workspace is null)
+            {
+                return RedirectToAction("Index");
+            }
 
             var selectedChannel = workspace.Channels
                 .FirstOrDefault(channel => channel.Id == channelId);
@@ -390,7 +429,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             try
             {
-                renamedChannel = _workspaceService.RenameChannel(channelId, trimmedChannelName);
+                renamedChannel = _workspaceService.RenameChannel(workspace.Id, channelId, trimmedChannelName);
             }
             catch (InvalidOperationException)
             {
@@ -448,9 +487,9 @@ namespace CollaborativeSWManagementSystem.Controllers
                 .FirstOrDefault(channel => channel.Id == channelId)
                 ?? workspace.Channels.FirstOrDefault();
 
-            var messageResult = selectedChannel is null
+            var messageResult = selectedChannel is null || workspace.Id <= 0
                 ? new PagedMessagesResult()
-                : _messageService.GetLatestMessages(selectedChannel.Id, loadedCount);
+                : _messageService.GetLatestMessages(workspace.Id, selectedChannel.Id, loadedCount);
 
             viewModel.Workspace = workspace;
             viewModel.AvailableWorkspaces = workspaceSelectionContext.AvailableWorkspaces;
@@ -462,17 +501,8 @@ namespace CollaborativeSWManagementSystem.Controllers
             viewModel.HasOlderMessages = messageResult.HasOlderMessages;
             viewModel.PageSize = pageSize;
             viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? channelId ?? 0;
-        }
 
-        private Workspace GetSelectedWorkspaceForAuthenticatedUser()
-        {
-            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
-
-            return workspaceSelectionContext.SelectedWorkspace ?? new Workspace
-            {
-                Id = 0,
-                Name = "No workspace available"
-            };
+            ViewData["SelectedWorkspaceRole"] = workspaceSelectionContext.SelectedWorkspaceRole?.ToString();
         }
 
         private WorkspaceSelectionContext GetAuthenticatedWorkspaceSelectionContext()

@@ -7,10 +7,16 @@
         ? null
         : AuthenticationService.GetUserByUsername(authenticatedUser.Username);
 
+    var selectedWorkspaceRole = ViewData["SelectedWorkspaceRole"]?.ToString();
+    var displayedRole = !string.IsNullOrWhiteSpace(selectedWorkspaceRole)
+        ? selectedWorkspaceRole
+        : currentUserRecord?.Role;
+
     if (authenticatedUser is not null && currentUserRecord is not null)
     {
         UserSessionService.SetAuthenticatedUser(Context, new CollaborativeSWManagementSystem.Models.Auth.AuthenticatedUserSession
         {
+            UserId = currentUserRecord.Id,
             Username = currentUserRecord.Username,
             Role = currentUserRecord.Role
         });
@@ -69,7 +75,7 @@
     {
         <div class="app-topbar">
             <span class="auth-username">@currentUserRecord.Username</span>
-            <span class="auth-role">Role: @currentUserRecord.Role</span>
+            <span class="auth-role">Role: @displayedRole</span>
 
             <form asp-controller="Home" asp-action="Logout" method="post" style="margin: 0;">
                 <button type="submit" class="logout-button">Log out</button>

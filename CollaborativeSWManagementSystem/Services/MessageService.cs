@@ -15,9 +15,9 @@ namespace CollaborativeSWManagementSystem.Services
             _dbContext = dbContext;
         }
 
-        public PagedMessagesResult GetLatestMessages(int channelId, int take)
+        public PagedMessagesResult GetLatestMessages(int workspaceId, int channelId, int take)
         {
-            var messages = GetChannelMessages(channelId);
+            var messages = GetChannelMessages(workspaceId, channelId);
 
             var startIndex = Math.Max(0, messages.Count - take);
             var latestMessages = messages
@@ -33,9 +33,9 @@ namespace CollaborativeSWManagementSystem.Services
             };
         }
 
-        public PagedMessagesResult GetOlderMessages(int channelId, int loadedCount, int take)
+        public PagedMessagesResult GetOlderMessages(int workspaceId, int channelId, int loadedCount, int take)
         {
-            var messages = GetChannelMessages(channelId);
+            var messages = GetChannelMessages(workspaceId, channelId);
 
             var remainingOlderCount = Math.Max(0, messages.Count - loadedCount);
             var countToLoad = Math.Min(take, remainingOlderCount);
@@ -56,8 +56,13 @@ namespace CollaborativeSWManagementSystem.Services
             };
         }
 
-        public bool AddMessage(int channelId, string text, string authorUsername)
+        public bool AddMessage(int workspaceId, int channelId, string text, string authorUsername)
         {
+            if (workspaceId <= 0)
+            {
+                return false;
+            }
+
             if (string.IsNullOrWhiteSpace(text))
             {
                 return false;
@@ -68,11 +73,13 @@ namespace CollaborativeSWManagementSystem.Services
                 return false;
             }
 
-            var channelExists = _dbContext.Channels
+            var channelExistsInWorkspace = _dbContext.Channels
                 .AsNoTracking()
-                .Any(channel => channel.Id == channelId);
+                .Any(channel =>
+                    channel.Id == channelId &&
+                    channel.WorkspaceId == workspaceId);
 
-            if (!channelExists)
+            if (!channelExistsInWorkspace)
             {
                 return false;
             }
@@ -91,6 +98,7 @@ namespace CollaborativeSWManagementSystem.Services
 
             var message = new DbMessage
             {
+                WorkspaceId = workspaceId,
                 ChannelId = channelId,
                 AuthorId = author.Id,
                 Content = text,
@@ -103,18 +111,28 @@ namespace CollaborativeSWManagementSystem.Services
             return true;
         }
 
-        private List<UiMessage> GetChannelMessages(int channelId)
+        private List<UiMessage> GetChannelMessages(int workspaceId, int channelId)
         {
+            if (workspaceId <= 0)
+            {
+                return new List<UiMessage>();
+            }
+
             return _dbContext.Messages
                 .AsNoTracking()
                 .Include(message => message.Author)
-                .Where(message => message.ChannelId == channelId)
+                .Include(message => message.Channel)
+                .Where(message =>
+                    message.WorkspaceId == workspaceId &&
+                    message.ChannelId == channelId &&
+                    message.Channel.WorkspaceId == workspaceId)
                 .ToList()
                 .OrderBy(message => message.CreatedAt)
                 .ThenBy(message => message.Id)
                 .Select(message => new UiMessage
                 {
                     Id = message.Id,
+                    WorkspaceId = message.WorkspaceId,
                     ChannelId = message.ChannelId,
                     Author = message.Author.Username,
                     Rank = MapAuthorRank(message.Author.Role),

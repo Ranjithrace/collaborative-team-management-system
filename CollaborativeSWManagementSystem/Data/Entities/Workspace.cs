@@ -8,6 +8,10 @@ namespace CollaborativeSWManagementSystem.Data.Entities
 
         public string Name { get; set; } = string.Empty;
 
+        public ICollection<Channel> Channels { get; set; } = new List<Channel>();
+
+        public ICollection<Message> Messages { get; set; } = new List<Message>();
+
         public ICollection<WorkspaceMembership> WorkspaceMemberships { get; set; } = new List<WorkspaceMembership>();
     }
 }

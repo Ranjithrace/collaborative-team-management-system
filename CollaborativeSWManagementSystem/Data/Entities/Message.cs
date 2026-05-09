@@ -6,6 +6,8 @@ namespace CollaborativeSWManagementSystem.Data.Entities
     {
         public int Id { get; set; }
 
+        public int WorkspaceId { get; set; }
+
         public int ChannelId { get; set; }
 
         public int AuthorId { get; set; }
@@ -13,6 +15,8 @@ namespace CollaborativeSWManagementSystem.Data.Entities
         public string Content { get; set; } = string.Empty;
 
         public DateTimeOffset CreatedAt { get; set; }
+
+        public Workspace Workspace { get; set; } = null!;
 
         public Channel Channel { get; set; } = null!;
 
