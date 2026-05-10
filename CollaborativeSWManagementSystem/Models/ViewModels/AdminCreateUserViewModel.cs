@@ -6,6 +6,6 @@
 
         public string InitialPassword { get; set; } = string.Empty;
 
-        public Models.WorkspaceRole? WorkspaceRole { get; set; } = Models.WorkspaceRole.Member;
+        public WorkspaceRole? WorkspaceRole { get; set; }
     }
 }
