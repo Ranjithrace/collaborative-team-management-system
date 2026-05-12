@@ -1,26 +1,21 @@
 ﻿@model CollaborativeSWManagementSystem.Models.ViewModels.HomeIndexViewModel
 @using CollaborativeSWManagementSystem.Models
-@inject CollaborativeSWManagementSystem.Services.IUserSessionService UserSessionService
-@inject CollaborativeSWManagementSystem.Services.IAuthenticationService AuthenticationService
 
 @{
     ViewData["Title"] = "Collaborative SW Management System";
 
-    var authenticatedUser = UserSessionService.GetAuthenticatedUser(Context);
-    var currentUserRecord = authenticatedUser is null
-        ? null
-        : AuthenticationService.GetUserByUsername(authenticatedUser.Username);
-
-    var isAdminUser = string.Equals(currentUserRecord?.Role, "Admin", StringComparison.OrdinalIgnoreCase);
     var channelManagementAccessDeniedMessage = TempData["ChannelManagementAccessDeniedMessage"] as string;
-    var adminCreateUserSuccessMessage = TempData["AdminCreateUserSuccessMessage"] as string;
+
     var adminCreateUserAccessDeniedMessage = TempData["AdminCreateUserAccessDeniedMessage"] as string;
+    var adminCreateUserSuccessMessage = TempData["AdminCreateUserSuccessMessage"] as string;
+    var adminCreateUserValidationMessage = ViewData["AdminCreateUserValidationMessage"] as string;
 
-    var canRenderAdminCreateUserForm =
-    Model.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
-
-    var canRenderDeleteChannelAction =
+    var canManageChannelsInSelectedWorkspace =
         Model.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
+
+    var canRenderAdminCreateUserForm = canManageChannelsInSelectedWorkspace;
+
+    var canRenderDeleteChannelAction = canManageChannelsInSelectedWorkspace;
 }
 
 <style>
@@ -749,7 +744,7 @@
 
         <div class="channel-heading">Channels</div>
 
-        @if (isAdminUser)
+        @if (canManageChannelsInSelectedWorkspace)
         {
             <ul class="channel-list">
                 <li>
@@ -926,7 +921,7 @@
                 <div class="chat-title-row">
                     <h1 id="selectedChannelTitle" class="chat-title"># @Model.SelectedChannel.Name</h1>
 
-                    @if (isAdminUser)
+                    @if (canManageChannelsInSelectedWorkspace)
                     {
                         <button type="button"
                                 class="rename-channel-button-inline"
@@ -991,7 +986,7 @@
                     </section>
                 }
 
-                @if (isAdminUser)
+                @if (canManageChannelsInSelectedWorkspace)
                 {
                     <form id="renameChannelForm"
                           method="post"

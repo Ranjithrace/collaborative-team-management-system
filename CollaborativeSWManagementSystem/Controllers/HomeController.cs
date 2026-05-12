@@ -18,9 +18,9 @@ namespace CollaborativeSWManagementSystem.Controllers
         private const int MaxMessageLength = MessageConstraints.MaxMessageLength;
         private const int MaxChannelNameLength = ChannelConstraints.MaxChannelNameLength;
         private const string PendingReturnUrlSessionKey = "PendingReturnUrl";
-        private const string AdminRoleName = "Admin";
+
         private const string ChannelManagementAccessDeniedMessage =
-            "You do not have permission to manage channels. Only Admin users can create or rename channels.";
+    "You do not have permission to manage channels in the selected workspace. Only workspace Owners and Admins can create, rename, or delete channels.";
         private const string AdminCreateUserAccessDeniedMessage =
             "You do not have permission to create users in the selected workspace.";
 
@@ -295,7 +295,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult CreateChannel(string channelName, int? currentChannelId)
         {
-            if (!HasAuthenticatedAdminUser())
+            if (!CanManageChannelsInSelectedWorkspace())
             {
                 SetChannelManagementAccessDeniedFeedbackForAuthenticatedUser();
 
@@ -475,7 +475,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult RenameChannel(int channelId, string channelName)
         {
-            if (!HasAuthenticatedAdminUser())
+            if (!CanManageChannelsInSelectedWorkspace())
             {
                 if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
                 {
@@ -666,40 +666,12 @@ namespace CollaborativeSWManagementSystem.Controllers
             }
         }
 
-        private bool HasAuthenticatedAdminUser()
+        private bool CanManageChannelsInSelectedWorkspace()
         {
-            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
 
-            if (authenticatedUser is null || string.IsNullOrWhiteSpace(authenticatedUser.Username))
-            {
-                return false;
-            }
-
-            if (string.Equals(authenticatedUser.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            var authenticatedUserId = ResolveAuthenticatedUserId(authenticatedUser);
-
-            if (authenticatedUserId is not null)
-            {
-                var persistedUserById = _dbContext.Users
-                    .AsNoTracking()
-                    .FirstOrDefault(user => user.Id == authenticatedUserId.Value);
-
-                return persistedUserById is not null
-                    && string.Equals(persistedUserById.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase);
-            }
-
-            var normalizedUsername = authenticatedUser.Username.Trim();
-
-            var persistedUser = _dbContext.Users
-                .AsNoTracking()
-                .FirstOrDefault(user => EF.Functions.Collate(user.Username, "NOCASE") == normalizedUsername);
-
-            return persistedUser is not null
-                && string.Equals(persistedUser.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase);
+            return workspaceSelectionContext.SelectedWorkspace is not null
+                && workspaceSelectionContext.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
         }
 
         private IActionResult? RedirectUnauthenticatedUserToLogin()
