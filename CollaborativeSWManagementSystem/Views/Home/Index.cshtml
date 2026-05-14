@@ -822,7 +822,7 @@
         <div class="workspace-title">@Model.Workspace.Name</div>
         <div class="workspace-subtitle">Team collaboration workspace</div>
 
-        <section class="create-workspace-section" aria-label="Create workspace">
+        <<section class="create-workspace-section" aria-label="Create workspace">
             <button type="button"
                     class="create-workspace-toggle-button"
                     id="showCreateWorkspaceFormButton">
@@ -1638,7 +1638,7 @@
             });
         })();
 
-            document.addEventListener("DOMContentLoaded", function () {
+                    document.addEventListener("DOMContentLoaded", function () {
             const showCreateWorkspaceFormButton = document.getElementById("showCreateWorkspaceFormButton");
             const createWorkspaceForm = document.getElementById("createWorkspaceForm");
             const createWorkspaceName = document.getElementById("createWorkspaceName");
@@ -1667,7 +1667,7 @@
             }
 
             createWorkspaceForm.addEventListener("submit", function (event) {
-                event.preventDefault();
+                event.preventDefault(); // prevent submit for this ticket
             });
 
             showCreateWorkspaceFormButton.addEventListener("click", showCreateWorkspaceForm);
@@ -1675,7 +1675,7 @@
 
             if (createWorkspaceButton) {
                 createWorkspaceButton.addEventListener("click", function (event) {
-                    event.preventDefault();
+                    event.preventDefault(); // prevent submit for this ticket
                 });
             }
         });
