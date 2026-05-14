@@ -822,7 +822,7 @@
         <div class="workspace-title">@Model.Workspace.Name</div>
         <div class="workspace-subtitle">Team collaboration workspace</div>
 
-        <<section class="create-workspace-section" aria-label="Create workspace">
+        <section class="create-workspace-section" aria-label="Create workspace">
             <button type="button"
                     class="create-workspace-toggle-button"
                     id="showCreateWorkspaceFormButton">
@@ -832,7 +832,8 @@
             <form class="create-workspace-form"
                   id="createWorkspaceForm"
                   autocomplete="off"
-                  aria-hidden="true">
+                  aria-hidden="true"
+                  style="display:none;">
                 <label class="create-workspace-form-label" for="createWorkspaceName">
                     Workspace name
                 </label>
@@ -1637,48 +1638,25 @@
                 }
             });
         })();
+    </script>
 
-                    document.addEventListener("DOMContentLoaded", function () {
-            const showCreateWorkspaceFormButton = document.getElementById("showCreateWorkspaceFormButton");
-            const createWorkspaceForm = document.getElementById("createWorkspaceForm");
-            const createWorkspaceName = document.getElementById("createWorkspaceName");
-            const createWorkspaceButton = document.getElementById("createWorkspaceButton");
-            const cancelCreateWorkspaceFormButton = document.getElementById("cancelCreateWorkspaceFormButton");
+    <script>
+        const showBtn = document.getElementById('showCreateWorkspaceFormButton');
+        const cancelBtn = document.getElementById('cancelCreateWorkspaceFormButton');
+        const form = document.getElementById('createWorkspaceForm');
 
-            if (!showCreateWorkspaceFormButton || !createWorkspaceForm || !cancelCreateWorkspaceFormButton) {
-                return;
-            }
-
-            function showCreateWorkspaceForm() {
-                createWorkspaceForm.style.display = "block";
-                createWorkspaceForm.setAttribute("aria-hidden", "false");
-                showCreateWorkspaceFormButton.style.display = "none";
-
-                if (createWorkspaceName) {
-                    createWorkspaceName.focus();
-                }
-            }
-
-            function resetAndHideCreateWorkspaceForm() {
-                createWorkspaceForm.reset();
-                createWorkspaceForm.style.display = "none";
-                createWorkspaceForm.setAttribute("aria-hidden", "true");
-                showCreateWorkspaceFormButton.style.display = "block";
-            }
-
-            createWorkspaceForm.addEventListener("submit", function (event) {
-                event.preventDefault(); // prevent submit for this ticket
-            });
-
-            showCreateWorkspaceFormButton.addEventListener("click", showCreateWorkspaceForm);
-            cancelCreateWorkspaceFormButton.addEventListener("click", resetAndHideCreateWorkspaceForm);
-
-            if (createWorkspaceButton) {
-                createWorkspaceButton.addEventListener("click", function (event) {
-                    event.preventDefault(); // prevent submit for this ticket
-                });
-            }
+        showBtn.addEventListener('click', () => {
+            form.style.display = 'block';
+            form.setAttribute('aria-hidden', 'false');
         });
+
+        cancelBtn.addEventListener('click', () => {
+            form.reset();
+            form.style.display = 'none';
+            form.setAttribute('aria-hidden', 'true');
+        });
+
+        form.addEventListener('submit', e => e.preventDefault());
     </script>
 }
 
