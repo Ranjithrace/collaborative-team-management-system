@@ -1,21 +1,24 @@
 ﻿@model CollaborativeSWManagementSystem.Models.ViewModels.HomeIndexViewModel
 @using CollaborativeSWManagementSystem.Models
+@inject CollaborativeSWManagementSystem.Services.IUserSessionService UserSessionService
+@inject CollaborativeSWManagementSystem.Services.IAuthenticationService AuthenticationService
 
 @{
     ViewData["Title"] = "Collaborative SW Management System";
 
+    var authenticatedUser = UserSessionService.GetAuthenticatedUser(Context);
+    var currentUserRecord = authenticatedUser is null
+        ? null
+        : AuthenticationService.GetUserByUsername(authenticatedUser.Username);
+
+    var isAdminUser = string.Equals(currentUserRecord?.Role, "Admin", StringComparison.OrdinalIgnoreCase);
     var channelManagementAccessDeniedMessage = TempData["ChannelManagementAccessDeniedMessage"] as string;
 
-    var adminCreateUserAccessDeniedMessage = TempData["AdminCreateUserAccessDeniedMessage"] as string;
-    var adminCreateUserSuccessMessage = TempData["AdminCreateUserSuccessMessage"] as string;
-    var adminCreateUserValidationMessage = ViewData["AdminCreateUserValidationMessage"] as string;
+    var canRenderAdminCreateUserForm =
+    Model.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
 
-    var canManageChannelsInSelectedWorkspace =
+    var canRenderDeleteChannelAction =
         Model.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
-
-    var canRenderAdminCreateUserForm = canManageChannelsInSelectedWorkspace;
-
-    var canRenderDeleteChannelAction = canManageChannelsInSelectedWorkspace;
 }
 
 <style>
@@ -43,7 +46,6 @@
         padding: 24px 18px;
         display: flex;
         flex-direction: column;
-        overflow-y: auto;
     }
 
     .workspace-title {
@@ -659,26 +661,6 @@
             box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
         }
 
-    .admin-create-user-feedback {
-        margin-bottom: 12px;
-        padding: 10px 12px;
-        border-radius: 10px;
-        font-size: 13px;
-        line-height: 1.4;
-    }
-
-    .admin-create-user-feedback-success {
-        border: 1px solid rgba(134, 239, 172, 0.35);
-        background: rgba(22, 163, 74, 0.16);
-        color: #bbf7d0;
-    }
-
-    .admin-create-user-feedback-error {
-        border: 1px solid rgba(252, 165, 165, 0.35);
-        background: rgba(220, 38, 38, 0.16);
-        color: #fecaca;
-    }
-
     .admin-create-user-form-help {
         margin: -4px 0 12px;
         color: #cbd5e1;
@@ -701,14 +683,11 @@
     }
 
     .admin-create-user-form-create-button {
-        background: #2563eb;
-        color: #ffffff;
-        cursor: pointer;
+        background: rgba(255, 255, 255, 0.12);
+        color: #cbd5e1;
+        cursor: not-allowed;
+        opacity: 0.75;
     }
-
-        .admin-create-user-form-create-button:hover {
-            background: #1d4ed8;
-        }
 
     .admin-create-user-form-cancel-button {
         background: rgba(255, 255, 255, 0.12);
@@ -735,6 +714,107 @@
             min-height: 500px;
         }
     }
+
+
+
+    .create-workspace-section {
+        margin-bottom: 22px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .create-workspace-toggle-button {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        background: #2563eb;
+        color: #ffffff;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+        .create-workspace-toggle-button:hover {
+            background: #1d4ed8;
+        }
+
+    .create-workspace-form {
+        display: none;
+        margin-top: 12px;
+        padding: 14px;
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.55);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .create-workspace-form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #e2e8f0;
+    }
+
+    .create-workspace-form-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        background: rgba(255, 255, 255, 0.95);
+        color: #0f172a;
+        font-size: 14px;
+        margin-bottom: 10px;
+        outline: none;
+    }
+
+        .create-workspace-form-input::placeholder {
+            color: #cbd5e1;
+        }
+
+        .create-workspace-form-input:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
+        }
+
+    .create-workspace-form-help {
+        margin: 0 0 12px;
+        color: #cbd5e1;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .create-workspace-form-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .create-workspace-form-create-button,
+    .create-workspace-form-cancel-button {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .create-workspace-form-create-button {
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+        .create-workspace-form-create-button:hover {
+            background: #1d4ed8;
+        }
+
+    .create-workspace-form-cancel-button {
+        background: rgba(255, 255, 255, 0.12);
+        color: #f8fafc;
+    }
+
+        .create-workspace-form-cancel-button:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
 </style>
 
 <div class="app-shell">
@@ -742,9 +822,52 @@
         <div class="workspace-title">@Model.Workspace.Name</div>
         <div class="workspace-subtitle">Team collaboration workspace</div>
 
+        <section class="create-workspace-section" aria-label="Create workspace">
+            <button type="button"
+                    class="create-workspace-toggle-button"
+                    id="showCreateWorkspaceFormButton">
+                + Create Workspace
+            </button>
+
+            <form class="create-workspace-form"
+                  id="createWorkspaceForm"
+                  autocomplete="off"
+                  aria-hidden="true">
+                <label class="create-workspace-form-label" for="createWorkspaceName">
+                    Workspace name
+                </label>
+
+                <input class="create-workspace-form-input"
+                       id="createWorkspaceName"
+                       name="workspaceName"
+                       type="text"
+                       placeholder="Enter workspace name" />
+
+                <p class="create-workspace-form-help">
+                    This Sprint 5 screen only renders the create-workspace form. The workspace will not be saved yet.
+                </p>
+
+                <div class="create-workspace-form-actions">
+                    <button type="button"
+                            class="create-workspace-form-create-button"
+                            id="createWorkspaceButton">
+                        Create Workspace
+                    </button>
+
+                    <button type="button"
+                            class="create-workspace-form-cancel-button"
+                            id="cancelCreateWorkspaceFormButton">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </section>
+
+
+
         <div class="channel-heading">Channels</div>
 
-        @if (canManageChannelsInSelectedWorkspace)
+        @if (isAdminUser)
         {
             <ul class="channel-list">
                 <li>
@@ -820,33 +943,7 @@
 
                 <form class="admin-create-user-form"
                       id="adminCreateUserForm"
-                      method="post"
-                      asp-action="CreateUser"
                       autocomplete="off">
-
-                    <input type="hidden" name="currentChannelId" value="@Model.SelectedChannel?.Id" />
-
-                    @if (!string.IsNullOrWhiteSpace(adminCreateUserSuccessMessage))
-                    {
-                        <div class="admin-create-user-feedback admin-create-user-feedback-success" role="status">
-                            @adminCreateUserSuccessMessage
-                        </div>
-                    }
-
-                    @if (!string.IsNullOrWhiteSpace(adminCreateUserAccessDeniedMessage))
-                    {
-                        <div class="admin-create-user-feedback admin-create-user-feedback-error" role="alert">
-                            @adminCreateUserAccessDeniedMessage
-                        </div>
-                    }
-
-                    @if (!string.IsNullOrWhiteSpace(ViewData["AdminCreateUserValidationMessage"] as string))
-                    {
-                        <div class="admin-create-user-feedback admin-create-user-feedback-error" role="alert">
-                            @(ViewData["AdminCreateUserValidationMessage"] as string)
-                        </div>
-                    }
-
                     <label class="admin-create-user-form-label" for="adminCreateUserUsername">
                         Username
                     </label>
@@ -854,8 +951,7 @@
                            id="adminCreateUserUsername"
                            name="AdminCreateUser.Username"
                            type="text"
-                           placeholder="Enter username"
-                           value="@Model.AdminCreateUser.Username" />
+                           placeholder="Enter username" />
 
                     <label class="admin-create-user-form-label" for="adminCreateUserInitialPassword">
                         Initial password
@@ -872,17 +968,9 @@
                     <select class="admin-create-user-form-select"
                             id="adminCreateUserWorkspaceRole"
                             name="AdminCreateUser.WorkspaceRole">
-                        <option value="">Select workspace role</option>
                         @foreach (var role in Enum.GetValues<WorkspaceRole>())
                         {
-                            if (Model.AdminCreateUser.WorkspaceRole == role)
-                            {
-                                <option value="@role" selected>@role</option>
-                            }
-                            else
-                            {
-                                <option value="@role">@role</option>
-                            }
+                            <option value="@role">@role</option>
                         }
                     </select>
 
@@ -891,8 +979,10 @@
                     </p>
 
                     <div class="admin-create-user-form-actions">
-                        <button type="submit"
-                                class="admin-create-user-form-create-button">
+                        <button type="button"
+                                class="admin-create-user-form-create-button"
+                                disabled
+                                title="User creation submit behavior is handled by a later ticket.">
                             Create User
                         </button>
 
@@ -921,7 +1011,7 @@
                 <div class="chat-title-row">
                     <h1 id="selectedChannelTitle" class="chat-title"># @Model.SelectedChannel.Name</h1>
 
-                    @if (canManageChannelsInSelectedWorkspace)
+                    @if (isAdminUser)
                     {
                         <button type="button"
                                 class="rename-channel-button-inline"
@@ -986,7 +1076,7 @@
                     </section>
                 }
 
-                @if (canManageChannelsInSelectedWorkspace)
+                @if (isAdminUser)
                 {
                     <form id="renameChannelForm"
                           method="post"
@@ -1380,18 +1470,10 @@
             const adminCreateUserUsername = document.getElementById("adminCreateUserUsername");
             const adminCreateUserInitialPassword = document.getElementById("adminCreateUserInitialPassword");
             const adminCreateUserWorkspaceRole = document.getElementById("adminCreateUserWorkspaceRole");
-                const shouldShowAdminCreateUserForm =
-        '@(((ViewData["ShowAdminCreateUserForm"] as bool?) == true || !string.IsNullOrWhiteSpace(adminCreateUserSuccessMessage) || !string.IsNullOrWhiteSpace(adminCreateUserAccessDeniedMessage)) ? "true" : "false")' === "true";
 
             if (!showAdminCreateUserFormButton || !adminCreateUserForm || !cancelAdminCreateUserFormButton) {
                 return;
             }
-
-                    if (shouldShowAdminCreateUserForm) {
-            adminCreateUserForm.style.display = "block";
-            adminCreateUserForm.setAttribute("aria-hidden", "false");
-            showAdminCreateUserFormButton.style.display = "none";
-        }
 
             showAdminCreateUserFormButton.addEventListener("click", function () {
                 adminCreateUserForm.style.display = "block";
@@ -1417,7 +1499,7 @@
                 }
 
                 if (adminCreateUserWorkspaceRole) {
-                    adminCreateUserWorkspaceRole.value = "";
+                    adminCreateUserWorkspaceRole.value = "Member";
                 }
             });
         });
@@ -1555,5 +1637,48 @@
                 }
             });
         })();
+
+            document.addEventListener("DOMContentLoaded", function () {
+            const showCreateWorkspaceFormButton = document.getElementById("showCreateWorkspaceFormButton");
+            const createWorkspaceForm = document.getElementById("createWorkspaceForm");
+            const createWorkspaceName = document.getElementById("createWorkspaceName");
+            const createWorkspaceButton = document.getElementById("createWorkspaceButton");
+            const cancelCreateWorkspaceFormButton = document.getElementById("cancelCreateWorkspaceFormButton");
+
+            if (!showCreateWorkspaceFormButton || !createWorkspaceForm || !cancelCreateWorkspaceFormButton) {
+                return;
+            }
+
+            function showCreateWorkspaceForm() {
+                createWorkspaceForm.style.display = "block";
+                createWorkspaceForm.setAttribute("aria-hidden", "false");
+                showCreateWorkspaceFormButton.style.display = "none";
+
+                if (createWorkspaceName) {
+                    createWorkspaceName.focus();
+                }
+            }
+
+            function resetAndHideCreateWorkspaceForm() {
+                createWorkspaceForm.reset();
+                createWorkspaceForm.style.display = "none";
+                createWorkspaceForm.setAttribute("aria-hidden", "true");
+                showCreateWorkspaceFormButton.style.display = "block";
+            }
+
+            createWorkspaceForm.addEventListener("submit", function (event) {
+                event.preventDefault();
+            });
+
+            showCreateWorkspaceFormButton.addEventListener("click", showCreateWorkspaceForm);
+            cancelCreateWorkspaceFormButton.addEventListener("click", resetAndHideCreateWorkspaceForm);
+
+            if (createWorkspaceButton) {
+                createWorkspaceButton.addEventListener("click", function (event) {
+                    event.preventDefault();
+                });
+            }
+        });
     </script>
 }
+
