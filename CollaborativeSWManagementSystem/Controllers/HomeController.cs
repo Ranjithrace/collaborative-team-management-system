@@ -574,6 +574,73 @@ namespace CollaborativeSWManagementSystem.Controllers
             return RedirectToAction("Index", new { channelId = renamedChannel.Id });
         }
 
+        [HttpPost]
+        public IActionResult DeleteChannel(int channelId, int? currentChannelId)
+        {
+            if (!CanManageChannelsInSelectedWorkspace())
+            {
+                SetChannelManagementAccessDeniedFeedbackForAuthenticatedUser();
+
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId ?? channelId });
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+            var selectedWorkspace = workspaceSelectionContext.SelectedWorkspace;
+
+            if (selectedWorkspace is null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            var channelToDelete = _dbContext.Channels
+                .FirstOrDefault(channel =>
+                    channel.Id == channelId &&
+                    channel.WorkspaceId == selectedWorkspace.Id);
+
+            if (channelToDelete is null)
+            {
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
+            }
+
+            var shouldKeepCurrentChannel =
+                currentChannelId.HasValue &&
+                currentChannelId.Value != channelId &&
+                _dbContext.Channels
+                    .AsNoTracking()
+                    .Any(channel =>
+                        channel.Id == currentChannelId.Value &&
+                        channel.WorkspaceId == selectedWorkspace.Id);
+
+            try
+            {
+                _dbContext.Channels.Remove(channelToDelete);
+                _dbContext.SaveChanges();
+            }
+            catch (DbUpdateException)
+            {
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId ?? channelId });
+            }
+
+            if (shouldKeepCurrentChannel)
+            {
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId.Value });
+            }
+
+            var fallbackChannelId = _dbContext.Channels
+                .AsNoTracking()
+                .Where(channel => channel.WorkspaceId == selectedWorkspace.Id)
+                .OrderBy(channel => channel.Id)
+                .Select(channel => (int?)channel.Id)
+                .FirstOrDefault();
+
+            if (fallbackChannelId is null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            return RedirectToAction(nameof(Index), new { channelId = fallbackChannelId.Value });
+        }
+
         private HomeIndexViewModel BuildIndexViewModel(int? channelId)
         {
             var viewModel = new HomeIndexViewModel();
