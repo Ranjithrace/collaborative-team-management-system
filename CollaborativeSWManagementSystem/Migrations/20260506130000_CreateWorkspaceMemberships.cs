@@ -88,7 +88,11 @@ namespace CollaborativeSWManagementSystem.Migrations
                 table: "Workspaces",
                 columns: new[] { "Id", "Name" },
                 columnTypes: new[] { "INTEGER", "TEXT" },
-                values: new object[] { 1, "Default Workspace" });
+                values: new object[,]
+                {
+                    { 1, "Default Workspace" },
+                    { 2, "Game Dev Workspace" }
+                });
 
             migrationBuilder.InsertData(
                 table: "WorkspaceMemberships",

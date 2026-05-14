@@ -175,27 +175,101 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return View(new WorkspaceAccessRequestViewModel());
             }
 
-            var joinedWorkspaceIds = _dbContext.WorkspaceMemberships
-                .AsNoTracking()
-                .Where(membership => membership.UserId == authenticatedUserId.Value)
-                .Select(membership => membership.WorkspaceId)
-                .ToList();
+            var viewModel = BuildWorkspaceAccessRequestViewModel(authenticatedUserId.Value);
 
-            var requestableWorkspaces = _dbContext.Workspaces
-                .AsNoTracking()
-                .Where(workspace => !joinedWorkspaceIds.Contains(workspace.Id))
-                .OrderBy(workspace => workspace.Name)
-                .Select(workspace => new WorkspaceAccessRequestOptionViewModel
-                {
-                    WorkspaceId = workspace.Id,
-                    WorkspaceName = workspace.Name
-                })
-                .ToList();
+            return View(viewModel);
+        }
 
-            return View(new WorkspaceAccessRequestViewModel
+        [HttpPost]
+        public IActionResult SubmitWorkspaceAccessRequest(WorkspaceAccessRequestViewModel model)
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
             {
-                RequestableWorkspaces = requestableWorkspaces
-            });
+                return unauthenticatedRedirect;
+            }
+
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+            var authenticatedUserId = authenticatedUser is null
+                ? null
+                : ResolveAuthenticatedUserId(authenticatedUser);
+
+            if (authenticatedUserId is null)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            if (model.SelectedWorkspaceId is null || model.SelectedWorkspaceId.Value <= 0)
+            {
+                ViewData["WorkspaceAccessRequestValidationMessage"] = "Please select a workspace.";
+
+                return View(
+                    "WorkspaceAccessRequest",
+                    BuildWorkspaceAccessRequestViewModel(authenticatedUserId.Value));
+            }
+
+            var selectedWorkspaceId = model.SelectedWorkspaceId.Value;
+
+            var workspaceExists = _dbContext.Workspaces
+                .AsNoTracking()
+                .Any(workspace => workspace.Id == selectedWorkspaceId);
+
+            if (!workspaceExists)
+            {
+                ViewData["WorkspaceAccessRequestValidationMessage"] = "The selected workspace is not available.";
+
+                return View(
+                    "WorkspaceAccessRequest",
+                    BuildWorkspaceAccessRequestViewModel(authenticatedUserId.Value));
+            }
+
+            var alreadyMember = _dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Any(membership =>
+                    membership.UserId == authenticatedUserId.Value &&
+                    membership.WorkspaceId == selectedWorkspaceId);
+
+            if (alreadyMember)
+            {
+                ViewData["WorkspaceAccessRequestValidationMessage"] = "You are already a member of the selected workspace.";
+
+                return View(
+                    "WorkspaceAccessRequest",
+                    BuildWorkspaceAccessRequestViewModel(authenticatedUserId.Value));
+            }
+
+            var pendingRequestExists = _dbContext.WorkspaceAccessRequests
+                .AsNoTracking()
+                .Any(request =>
+                    request.UserId == authenticatedUserId.Value &&
+                    request.WorkspaceId == selectedWorkspaceId &&
+                    request.Status == WorkspaceAccessRequestStatus.Pending);
+
+            if (pendingRequestExists)
+            {
+                ViewData["WorkspaceAccessRequestValidationMessage"] =
+                    "A pending access request already exists for the selected workspace.";
+
+                return View(
+                    "WorkspaceAccessRequest",
+                    BuildWorkspaceAccessRequestViewModel(authenticatedUserId.Value));
+            }
+
+            var accessRequest = new Data.Entities.WorkspaceAccessRequest
+            {
+                UserId = authenticatedUserId.Value,
+                WorkspaceId = selectedWorkspaceId,
+                Status = WorkspaceAccessRequestStatus.Pending,
+                RequestedAt = DateTimeOffset.UtcNow
+            };
+
+            _dbContext.WorkspaceAccessRequests.Add(accessRequest);
+            _dbContext.SaveChanges();
+
+            TempData["WorkspaceAccessRequestStatusMessage"] =
+                "Workspace access request submitted. Status: Pending.";
+
+            return RedirectToAction(nameof(WorkspaceAccessRequest));
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -468,6 +542,43 @@ namespace CollaborativeSWManagementSystem.Controllers
                 InitialMessagePageSize);
 
             return viewModel;
+        }
+        private WorkspaceAccessRequestViewModel BuildWorkspaceAccessRequestViewModel(
+        int authenticatedUserId,
+        int? selectedWorkspaceId = null)
+        {
+            var joinedWorkspaceIds = _dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Where(membership => membership.UserId == authenticatedUserId)
+                .Select(membership => membership.WorkspaceId)
+                .ToList();
+
+            var pendingWorkspaceIds = _dbContext.WorkspaceAccessRequests
+                .AsNoTracking()
+                .Where(request =>
+                    request.UserId == authenticatedUserId &&
+                    request.Status == WorkspaceAccessRequestStatus.Pending)
+                .Select(request => request.WorkspaceId)
+                .ToList();
+
+            var requestableWorkspaces = _dbContext.Workspaces
+                .AsNoTracking()
+                .Where(workspace =>
+                    !joinedWorkspaceIds.Contains(workspace.Id) &&
+                    !pendingWorkspaceIds.Contains(workspace.Id))
+                .OrderBy(workspace => workspace.Name)
+                .Select(workspace => new WorkspaceAccessRequestOptionViewModel
+                {
+                    WorkspaceId = workspace.Id,
+                    WorkspaceName = workspace.Name
+                })
+                .ToList();
+
+            return new WorkspaceAccessRequestViewModel
+            {
+                SelectedWorkspaceId = selectedWorkspaceId,
+                RequestableWorkspaces = requestableWorkspaces
+            };
         }
 
         private void PopulateIndexViewModel(
