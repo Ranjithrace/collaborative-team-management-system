@@ -742,6 +742,48 @@
         <div class="workspace-title">@Model.Workspace.Name</div>
         <div class="workspace-subtitle">Team collaboration workspace</div>
 
+        <section class="create-workspace-section" aria-label="Create workspace">
+            <button type="button"
+                    class="create-workspace-toggle-button"
+                    id="showCreateWorkspaceFormButton">
+                + Create Workspace
+            </button>
+
+            <form class="create-workspace-form"
+                  id="createWorkspaceForm"
+                  autocomplete="off"
+                  aria-hidden="true"
+                  style="display:none;">
+                <label class="create-workspace-form-label" for="createWorkspaceName">
+                    Workspace name
+                </label>
+
+                <input class="create-workspace-form-input"
+                       id="createWorkspaceName"
+                       name="workspaceName"
+                       type="text"
+                       placeholder="Enter workspace name" />
+
+                <p class="create-workspace-form-help">
+                    This Sprint 5 screen only renders the create-workspace form. The workspace will not be saved yet.
+                </p>
+
+                <div class="create-workspace-form-actions">
+                    <button type="button"
+                            class="create-workspace-form-create-button"
+                            id="createWorkspaceButton">
+                        Create Workspace
+                    </button>
+
+                    <button type="button"
+                            class="create-workspace-form-cancel-button"
+                            id="cancelCreateWorkspaceFormButton">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </section>
+
         <div class="channel-heading">Channels</div>
 
         @if (canManageChannelsInSelectedWorkspace)
@@ -1556,4 +1598,31 @@
             });
         })();
     </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const showBtn = document.getElementById('showCreateWorkspaceFormButton');
+            const cancelBtn = document.getElementById('cancelCreateWorkspaceFormButton');
+            const form = document.getElementById('createWorkspaceForm');
+
+            if (!showBtn || !cancelBtn || !form) return;
+
+            // Show form
+            showBtn.addEventListener('click', () => {
+                form.style.display = 'block';
+                form.setAttribute('aria-hidden', 'false');
+            });
+
+            // Cancel: reset & hide form
+            cancelBtn.addEventListener('click', () => {
+                form.reset();
+                form.style.display = 'none';
+                form.setAttribute('aria-hidden', 'true');
+            });
+
+            // Prevent accidental submit
+            form.addEventListener('submit', e => e.preventDefault());
+        });
+    </script>
+
 }
