@@ -3,6 +3,8 @@ using CollaborativeSWManagementSystem.Models;
 using CollaborativeSWManagementSystem.Models.Auth;
 using CollaborativeSWManagementSystem.Models.ViewModels;
 using CollaborativeSWManagementSystem.Services;
+using DbUser = CollaborativeSWManagementSystem.Data.Entities.User;
+using DbWorkspaceMembership = CollaborativeSWManagementSystem.Data.Entities.WorkspaceMembership;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
@@ -16,9 +18,11 @@ namespace CollaborativeSWManagementSystem.Controllers
         private const int MaxMessageLength = MessageConstraints.MaxMessageLength;
         private const int MaxChannelNameLength = ChannelConstraints.MaxChannelNameLength;
         private const string PendingReturnUrlSessionKey = "PendingReturnUrl";
-        private const string AdminRoleName = "Admin";
+
         private const string ChannelManagementAccessDeniedMessage =
-            "You do not have permission to manage channels. Only Admin users can create or rename channels.";
+    "You do not have permission to manage channels in the selected workspace. Only workspace Owners and Admins can create, rename, or delete channels.";
+        private const string AdminCreateUserAccessDeniedMessage =
+            "You do not have permission to create users in the selected workspace.";
 
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
@@ -26,20 +30,23 @@ namespace CollaborativeSWManagementSystem.Controllers
         private readonly IAuthenticationService _authenticationService;
         private readonly IUserSessionService _userSessionService;
         private readonly ApplicationDbContext _dbContext;
+        private readonly IPasswordHashService _passwordHashService;
 
         public HomeController(
-             ILogger<HomeController> logger,
-             IWorkspaceService workspaceService,
-             IMessageService messageService,
-             IAuthenticationService authenticationService,
-             IUserSessionService userSessionService,
-             ApplicationDbContext dbContext)
+          ILogger<HomeController> logger,
+          IWorkspaceService workspaceService,
+          IMessageService messageService,
+          IAuthenticationService authenticationService,
+          IUserSessionService userSessionService,
+          IPasswordHashService passwordHashService,
+          ApplicationDbContext dbContext)
         {
             _logger = logger;
             _workspaceService = workspaceService;
             _messageService = messageService;
             _authenticationService = authenticationService;
             _userSessionService = userSessionService;
+            _passwordHashService = passwordHashService;
             _dbContext = dbContext;
         }
 
@@ -362,7 +369,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         [HttpPost]
         public IActionResult CreateChannel(string channelName, int? currentChannelId)
         {
-            if (!HasAuthenticatedAdminUser())
+            if (!CanManageChannelsInSelectedWorkspace())
             {
                 SetChannelManagementAccessDeniedFeedbackForAuthenticatedUser();
 
@@ -430,9 +437,119 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CreateUser(HomeIndexViewModel model, int? currentChannelId)
+        {
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+            var selectedWorkspace = workspaceSelectionContext.SelectedWorkspace;
+            var selectedWorkspaceRole = workspaceSelectionContext.SelectedWorkspaceRole;
+
+            if (selectedWorkspace is null || selectedWorkspaceRole is not (WorkspaceRole.Owner or WorkspaceRole.Admin))
+            {
+                TempData["AdminCreateUserAccessDeniedMessage"] = AdminCreateUserAccessDeniedMessage;
+
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
+            }
+
+            var submittedUsername = model.AdminCreateUser.Username?.Trim() ?? string.Empty;
+            var submittedPassword = model.AdminCreateUser.InitialPassword ?? string.Empty;
+            var submittedRole = model.AdminCreateUser.WorkspaceRole;
+
+            string? validationMessage = null;
+
+            if (string.IsNullOrWhiteSpace(submittedUsername))
+            {
+                validationMessage = "Username is required.";
+            }
+            else if (string.IsNullOrWhiteSpace(submittedPassword))
+            {
+                validationMessage = "Initial password is required.";
+            }
+            else if (submittedRole is null)
+            {
+                validationMessage = "Workspace role must be selected.";
+            }
+            else
+            {
+                var duplicateUsernameExists = _dbContext.Users
+                    .AsNoTracking()
+                    .Any(user => EF.Functions.Collate(user.Username, "NOCASE") == submittedUsername);
+
+                if (duplicateUsernameExists)
+                {
+                    validationMessage = "Username is already in use.";
+                }
+            }
+
+            if (validationMessage is not null)
+            {
+                var viewModel = BuildIndexViewModel(currentChannelId);
+
+                viewModel.AdminCreateUser.Username = submittedUsername;
+                viewModel.AdminCreateUser.InitialPassword = string.Empty;
+                viewModel.AdminCreateUser.WorkspaceRole = submittedRole;
+
+                ViewData["ShowAdminCreateUserForm"] = true;
+                ViewData["AdminCreateUserValidationMessage"] = validationMessage;
+
+                return View("Index", viewModel);
+            }
+
+            using var transaction = _dbContext.Database.BeginTransaction();
+
+            try
+            {
+                var passwordHash = _passwordHashService.HashPassword(submittedPassword);
+
+                var newUser = new DbUser
+                {
+                    Username = submittedUsername,
+                    PasswordHash = passwordHash,
+                    Role = "Member"
+                };
+
+                _dbContext.Users.Add(newUser);
+                _dbContext.SaveChanges();
+
+                var membership = new DbWorkspaceMembership
+                {
+                    UserId = newUser.Id,
+                    WorkspaceId = selectedWorkspace.Id,
+                    Role = submittedRole.Value
+                };
+
+                _dbContext.WorkspaceMemberships.Add(membership);
+                _dbContext.SaveChanges();
+
+                transaction.Commit();
+
+                TempData["AdminCreateUserSuccessMessage"] =
+                    $"User '{submittedUsername}' was created and added to the selected workspace.";
+
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
+            }
+            catch
+            {
+                transaction.Rollback();
+
+                var viewModel = BuildIndexViewModel(currentChannelId);
+
+                viewModel.AdminCreateUser.Username = submittedUsername;
+                viewModel.AdminCreateUser.InitialPassword = string.Empty;
+                viewModel.AdminCreateUser.WorkspaceRole = submittedRole;
+
+                ViewData["ShowAdminCreateUserForm"] = true;
+                ViewData["AdminCreateUserValidationMessage"] =
+                    "User could not be created and was not added to the workspace. Please try again.";
+
+                return View("Index", viewModel);
+            }
+        }
+
+        [HttpPost]
         public IActionResult RenameChannel(int channelId, string channelName)
         {
-            if (!HasAuthenticatedAdminUser())
+            if (!CanManageChannelsInSelectedWorkspace())
             {
                 if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
                 {
@@ -660,40 +777,12 @@ namespace CollaborativeSWManagementSystem.Controllers
             }
         }
 
-        private bool HasAuthenticatedAdminUser()
+        private bool CanManageChannelsInSelectedWorkspace()
         {
-            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
 
-            if (authenticatedUser is null || string.IsNullOrWhiteSpace(authenticatedUser.Username))
-            {
-                return false;
-            }
-
-            if (string.Equals(authenticatedUser.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            var authenticatedUserId = ResolveAuthenticatedUserId(authenticatedUser);
-
-            if (authenticatedUserId is not null)
-            {
-                var persistedUserById = _dbContext.Users
-                    .AsNoTracking()
-                    .FirstOrDefault(user => user.Id == authenticatedUserId.Value);
-
-                return persistedUserById is not null
-                    && string.Equals(persistedUserById.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase);
-            }
-
-            var normalizedUsername = authenticatedUser.Username.Trim();
-
-            var persistedUser = _dbContext.Users
-                .AsNoTracking()
-                .FirstOrDefault(user => EF.Functions.Collate(user.Username, "NOCASE") == normalizedUsername);
-
-            return persistedUser is not null
-                && string.Equals(persistedUser.Role, AdminRoleName, StringComparison.OrdinalIgnoreCase);
+            return workspaceSelectionContext.SelectedWorkspace is not null
+                && workspaceSelectionContext.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
         }
 
         private IActionResult? RedirectUnauthenticatedUserToLogin()
