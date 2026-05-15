@@ -995,22 +995,28 @@
                              aria-hidden="true"
                              aria-label="Delete channel confirmation">
                         <h2 class="delete-channel-confirmation-title">Delete channel?</h2>
+
                         <p class="delete-channel-confirmation-text">
-                            You are preparing to delete
+                            You are about to delete
                             <strong id="deleteChannelName"># @Model.SelectedChannel.Name</strong>.
-                            Confirming here will not delete anything yet because the actual delete submit flow is handled by a later ticket.
+                            This will remove the channel from the currently selected workspace.
                         </p>
 
-                        <input type="hidden"
-                               id="deleteChannelId"
-                               name="channelId"
-                               value="@Model.SelectedChannel.Id" />
+                        <form method="post"
+                              asp-action="DeleteChannel"
+                              class="delete-channel-confirmation-actions">
+                            <input type="hidden"
+                                   id="deleteChannelId"
+                                   name="channelId"
+                                   value="@Model.SelectedChannel.Id" />
 
-                        <div class="delete-channel-confirmation-actions">
-                            <button type="button"
+                            <input type="hidden"
+                                   name="currentChannelId"
+                                   value="@Model.SelectedChannel.Id" />
+
+                            <button type="submit"
                                     id="confirmDeleteChannelButton"
-                                    class="delete-channel-confirm-button"
-                                    onclick="onConfirmDeleteChannelClick();">
+                                    class="delete-channel-confirm-button">
                                 Confirm delete
                             </button>
 
@@ -1020,7 +1026,7 @@
                                     onclick="onCancelDeleteChannel();">
                                 Cancel
                             </button>
-                        </div>
+                        </form>
 
                         <p id="deleteChannelConfirmationNote"
                            class="delete-channel-confirmation-note"
@@ -1304,15 +1310,6 @@
             }
         }
 
-        function onConfirmDeleteChannelClick() {
-            const note = document.getElementById("deleteChannelConfirmationNote");
-
-            if (!note) {
-                return;
-            }
-
-            note.textContent = "Delete submit behavior is handled by a later ticket. No channel was deleted.";
-        }
     </script>
 
     <script>
