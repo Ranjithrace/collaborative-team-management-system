@@ -2,6 +2,7 @@
 using ChannelConstraints = CollaborativeSWManagementSystem.Models.ChannelConstraints;
 using MessageConstraints = CollaborativeSWManagementSystem.Models.MessageConstraints;
 using WorkspaceRole = CollaborativeSWManagementSystem.Models.WorkspaceRole;
+using WorkspaceAccessRequestStatus = CollaborativeSWManagementSystem.Models.WorkspaceAccessRequestStatus;
 using Microsoft.EntityFrameworkCore;
 
 namespace CollaborativeSWManagementSystem.Data
@@ -22,6 +23,8 @@ namespace CollaborativeSWManagementSystem.Data
         public DbSet<Workspace> Workspaces => Set<Workspace>();
 
         public DbSet<WorkspaceMembership> WorkspaceMemberships => Set<WorkspaceMembership>();
+
+        public DbSet<WorkspaceAccessRequest> WorkspaceAccessRequests => Set<WorkspaceAccessRequest>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -76,6 +79,31 @@ namespace CollaborativeSWManagementSystem.Data
                 entity.HasOne(membership => membership.Workspace)
                     .WithMany(workspace => workspace.WorkspaceMemberships)
                     .HasForeignKey(membership => membership.WorkspaceId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<WorkspaceAccessRequest>(entity =>
+            {
+                entity.HasKey(request => request.Id);
+
+                entity.Property(request => request.Status)
+                    .HasConversion<string>()
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.Property(request => request.RequestedAt)
+                    .IsRequired();
+
+                entity.HasIndex(request => new { request.UserId, request.WorkspaceId, request.Status });
+
+                entity.HasOne(request => request.User)
+                    .WithMany(user => user.WorkspaceAccessRequests)
+                    .HasForeignKey(request => request.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(request => request.Workspace)
+                    .WithMany(workspace => workspace.WorkspaceAccessRequests)
+                    .HasForeignKey(request => request.WorkspaceId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
 

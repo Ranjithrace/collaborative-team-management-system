@@ -118,6 +118,35 @@ namespace CollaborativeSWManagementSystem.Migrations
                     b.ToTable("Workspaces");
                 });
 
+            modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.WorkspaceAccessRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkspaceId");
+
+                    b.HasIndex("UserId", "WorkspaceId", "Status");
+
+                    b.ToTable("WorkspaceAccessRequests");
+                });
+
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.WorkspaceMembership", b =>
                 {
                     b.Property<int>("Id")
@@ -183,6 +212,25 @@ namespace CollaborativeSWManagementSystem.Migrations
                     b.Navigation("Workspace");
                 });
 
+            modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.WorkspaceAccessRequest", b =>
+                {
+                    b.HasOne("CollaborativeSWManagementSystem.Data.Entities.User", "User")
+                        .WithMany("WorkspaceAccessRequests")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CollaborativeSWManagementSystem.Data.Entities.Workspace", "Workspace")
+                        .WithMany("WorkspaceAccessRequests")
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("Workspace");
+                });
+
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.WorkspaceMembership", b =>
                 {
                     b.HasOne("CollaborativeSWManagementSystem.Data.Entities.User", "User")
@@ -211,6 +259,8 @@ namespace CollaborativeSWManagementSystem.Migrations
                 {
                     b.Navigation("Messages");
 
+                    b.Navigation("WorkspaceAccessRequests");
+
                     b.Navigation("WorkspaceMemberships");
                 });
 
@@ -219,6 +269,8 @@ namespace CollaborativeSWManagementSystem.Migrations
                     b.Navigation("Channels");
 
                     b.Navigation("Messages");
+
+                    b.Navigation("WorkspaceAccessRequests");
 
                     b.Navigation("WorkspaceMemberships");
                 });

@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Request Workspace Access";
     var hasRequestableWorkspaces = Model.RequestableWorkspaces.Any();
+    var validationMessage = ViewData["WorkspaceAccessRequestValidationMessage"] as string;
+    var statusMessage = TempData["WorkspaceAccessRequestStatusMessage"] as string;
 }
 
 <style>
@@ -50,6 +52,33 @@
         gap: 18px;
     }
 
+    .request-validation-message,
+    .request-status-message,
+    .request-empty-state {
+        padding: 12px 14px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .request-validation-message {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+    }
+
+    .request-status-message {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1d4ed8;
+    }
+
+    .request-empty-state {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        color: #6b7280;
+    }
+
     .request-field {
         display: flex;
         flex-direction: column;
@@ -79,16 +108,6 @@
             border-color: #2563eb;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
-
-    .request-empty-state {
-        padding: 12px 14px;
-        border-radius: 12px;
-        background: #f9fafb;
-        border: 1px solid #e5e7eb;
-        color: #6b7280;
-        font-size: 14px;
-        line-height: 1.4;
-    }
 
     .request-actions {
         display: flex;
@@ -140,7 +159,21 @@
             Choose a workspace you want to request access to.
         </p>
 
-        <form class="request-form">
+        <form asp-action="SubmitWorkspaceAccessRequest" method="post" class="request-form">
+            @if (!string.IsNullOrWhiteSpace(validationMessage))
+            {
+                <div class="request-validation-message">
+                    @validationMessage
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(statusMessage))
+            {
+                <div class="request-status-message">
+                    @statusMessage
+                </div>
+            }
+
             @if (hasRequestableWorkspaces)
             {
                 <div class="request-field">
@@ -162,7 +195,7 @@
             }
 
             <div class="request-actions">
-                <button type="button" class="request-button" @(hasRequestableWorkspaces ? null : "disabled")>
+                <button type="submit" class="request-button" @(hasRequestableWorkspaces ? null : "disabled")>
                     Request access
                 </button>
 
