@@ -815,6 +815,75 @@ namespace CollaborativeSWManagementSystem.Controllers
                 ? new WorkspaceSelectionContext()
                 : _workspaceService.GetWorkspaceSelectionContextForUser(authenticatedUserId.Value);
         }
+        private static bool CanManageSelectedWorkspaceMemberships(WorkspaceRole? selectedWorkspaceRole)
+        {
+            return selectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
+        }
+
+        [HttpGet]
+        public IActionResult AdminMembershipManagement()
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+
+            if (workspaceSelectionContext.SelectedWorkspace is null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (!CanManageSelectedWorkspaceMemberships(workspaceSelectionContext.SelectedWorkspaceRole))
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            var selectedWorkspaceId = workspaceSelectionContext.SelectedWorkspace.Id;
+
+            var members = _dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Include(membership => membership.User)
+                .Where(membership => membership.WorkspaceId == selectedWorkspaceId)
+                .OrderBy(membership => membership.User.Username)
+                .Select(membership => new AdminMembershipMemberViewModel
+                {
+                    UserId = membership.UserId,
+                    Username = membership.User.Username,
+                    Role = membership.Role
+                })
+                .ToList();
+
+            var pendingRequests = _dbContext.WorkspaceAccessRequests
+                 .AsNoTracking()
+                 .Include(request => request.User)
+                 .Where(request =>
+                     request.WorkspaceId == selectedWorkspaceId &&
+                     request.Status == WorkspaceAccessRequestStatus.Pending)
+                 .AsEnumerable()
+                 .OrderBy(request => request.RequestedAt)
+                 .Select(request => new AdminMembershipPendingRequestViewModel
+                 {
+                     RequestId = request.Id,
+                     UserId = request.UserId,
+                     Username = request.User.Username,
+                     RequestedAt = request.RequestedAt
+                 })
+                 .ToList();
+
+            var viewModel = new AdminMembershipManagementViewModel
+            {
+                WorkspaceId = selectedWorkspaceId,
+                WorkspaceName = workspaceSelectionContext.SelectedWorkspace.Name,
+                SelectedWorkspaceRole = workspaceSelectionContext.SelectedWorkspaceRole,
+                Members = members,
+                PendingRequests = pendingRequests
+            };
+
+            return View(viewModel);
+        }
 
         private int? ResolveAuthenticatedUserId(AuthenticatedUserSession authenticatedUser)
         {

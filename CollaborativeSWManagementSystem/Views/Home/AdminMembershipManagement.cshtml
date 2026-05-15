@@ -1,0 +1,208 @@
+@model CollaborativeSWManagementSystem.Models.ViewModels.AdminMembershipManagementViewModel
+
+@{
+    ViewData["Title"] = "Workspace Membership Management";
+}
+
+<style>
+    body {
+        margin: 0;
+        background: #f4f6f8;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .membership-shell {
+        min-height: 100vh;
+        padding: 32px;
+        box-sizing: border-box;
+    }
+
+    .membership-page {
+        max-width: 980px;
+        margin: 0 auto;
+    }
+
+    .membership-header {
+        margin-bottom: 24px;
+    }
+
+    .membership-title {
+        margin: 0 0 8px;
+        font-size: 30px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .membership-subtitle {
+        margin: 0;
+        color: #6b7280;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .membership-section {
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .membership-section-title {
+        margin: 0 0 16px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .membership-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .membership-table th,
+        .membership-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .membership-table th {
+            color: #374151;
+            font-weight: 700;
+            background: #f9fafb;
+        }
+
+        .membership-table td {
+            color: #111827;
+        }
+
+    .membership-empty-state {
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    .membership-note {
+        margin-top: 12px;
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .membership-actions {
+        margin-top: 20px;
+    }
+
+    .membership-secondary-button {
+        display: inline-block;
+        border-radius: 12px;
+        padding: 12px 18px;
+        background: #e5e7eb;
+        color: #111827;
+        text-decoration: none;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+        .membership-secondary-button:hover {
+            background: #d1d5db;
+            color: #111827;
+            text-decoration: none;
+        }
+</style>
+
+<div class="membership-shell">
+    <div class="membership-page">
+        <header class="membership-header">
+            <h1 class="membership-title">Workspace membership management</h1>
+            <p class="membership-subtitle">
+                Selected workspace: <strong>@Model.WorkspaceName</strong>
+                @if (Model.SelectedWorkspaceRole is not null)
+                {
+                    <span> · Your role: <strong>@Model.SelectedWorkspaceRole</strong></span>
+                }
+            </p>
+        </header>
+
+        <section class="membership-section">
+            <h2 class="membership-section-title">Current members</h2>
+
+            @if (Model.Members.Any())
+            {
+                <table class="membership-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Workspace role</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var member in Model.Members)
+                        {
+                            <tr>
+                                <td>@member.Username</td>
+                                <td>@member.Role</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="membership-empty-state">
+                    There are no members in this workspace.
+                </div>
+            }
+
+            <p class="membership-note">
+                Removing members and updating roles are handled by a later ticket.
+            </p>
+        </section>
+
+        <section class="membership-section">
+            <h2 class="membership-section-title">Pending access requests</h2>
+
+            @if (Model.PendingRequests.Any())
+            {
+                <table class="membership-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Requested at</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var request in Model.PendingRequests)
+                        {
+                            <tr>
+                                <td>@request.Username</td>
+                                <td>@request.RequestedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                                <td>Pending</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="membership-empty-state">
+                    There are no pending access requests for this workspace.
+                </div>
+            }
+
+            <p class="membership-note">
+                Approving or rejecting requests is handled by a later ticket.
+            </p>
+        </section>
+
+        <div class="membership-actions">
+            <a asp-action="Index" class="membership-secondary-button">Back to workspace</a>
+        </div>
+    </div>
+</div>
