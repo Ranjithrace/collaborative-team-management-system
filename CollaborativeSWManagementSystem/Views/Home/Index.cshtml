@@ -851,6 +851,19 @@
             }
         </ul>
 
+        @if (Model.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin)
+        {
+            <ul class="channel-list" aria-label="Workspace administration">
+                <li>
+                    <a asp-controller="Home"
+                       asp-action="AdminMembershipManagement"
+                       class="channel-link">
+                        Membership management
+                    </a>
+                </li>
+            </ul>
+        }
+
         @if (canRenderAdminCreateUserForm)
         {
             <section class="admin-create-user-section" aria-label="Admin create user">

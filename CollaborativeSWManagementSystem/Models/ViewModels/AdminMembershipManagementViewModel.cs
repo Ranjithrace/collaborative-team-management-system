@@ -1,0 +1,39 @@
+﻿using System;
+using System.Collections.Generic;
+using CollaborativeSWManagementSystem.Models;
+
+namespace CollaborativeSWManagementSystem.Models.ViewModels
+{
+    public class AdminMembershipManagementViewModel
+    {
+        public int WorkspaceId { get; set; }
+
+        public string WorkspaceName { get; set; } = string.Empty;
+
+        public WorkspaceRole? SelectedWorkspaceRole { get; set; }
+
+        public List<AdminMembershipMemberViewModel> Members { get; set; } = new();
+
+        public List<AdminMembershipPendingRequestViewModel> PendingRequests { get; set; } = new();
+    }
+
+    public class AdminMembershipMemberViewModel
+    {
+        public int UserId { get; set; }
+
+        public string Username { get; set; } = string.Empty;
+
+        public WorkspaceRole Role { get; set; }
+    }
+
+    public class AdminMembershipPendingRequestViewModel
+    {
+        public int RequestId { get; set; }
+
+        public int UserId { get; set; }
+
+        public string Username { get; set; } = string.Empty;
+
+        public DateTimeOffset RequestedAt { get; set; }
+    }
+}
