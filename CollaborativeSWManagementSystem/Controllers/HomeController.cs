@@ -238,17 +238,17 @@ namespace CollaborativeSWManagementSystem.Controllers
                     BuildWorkspaceAccessRequestViewModel(authenticatedUserId.Value));
             }
 
-            var pendingRequestExists = _dbContext.WorkspaceAccessRequests
+            var activeOrPendingRequestExists = _dbContext.WorkspaceAccessRequests
                 .AsNoTracking()
                 .Any(request =>
                     request.UserId == authenticatedUserId.Value &&
                     request.WorkspaceId == selectedWorkspaceId &&
-                    request.Status == WorkspaceAccessRequestStatus.Pending);
+                    request.Status != WorkspaceAccessRequestStatus.Rejected);
 
-            if (pendingRequestExists)
+            if (activeOrPendingRequestExists)
             {
                 ViewData["WorkspaceAccessRequestValidationMessage"] =
-                    "A pending access request already exists for the selected workspace.";
+                    "An active or pending access request already exists for the selected workspace.";
 
                 return View(
                     "WorkspaceAccessRequest",
@@ -557,7 +557,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 .AsNoTracking()
                 .Where(request =>
                     request.UserId == authenticatedUserId &&
-                    request.Status == WorkspaceAccessRequestStatus.Pending)
+                    request.Status != WorkspaceAccessRequestStatus.Rejected)
                 .Select(request => request.WorkspaceId)
                 .ToList();
 
