@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Workspace Membership Management";
+    var statusMessage = TempData["WorkspaceMembershipManagementStatusMessage"] as string;
 }
 
 <style>
@@ -38,6 +39,16 @@
         color: #6b7280;
         font-size: 15px;
         line-height: 1.5;
+    }
+
+    .membership-status-message {
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1d4ed8;
+        font-size: 14px;
+        margin-bottom: 24px;
     }
 
     .membership-section {
@@ -94,6 +105,44 @@
         line-height: 1.4;
     }
 
+    .membership-request-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .membership-inline-form {
+        margin: 0;
+    }
+
+    .membership-approve-button,
+    .membership-reject-button {
+        border: none;
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .membership-approve-button {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+        .membership-approve-button:hover {
+            background: #bbf7d0;
+        }
+
+    .membership-reject-button {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+        .membership-reject-button:hover {
+            background: #fecaca;
+        }
+
     .membership-actions {
         margin-top: 20px;
     }
@@ -128,6 +177,13 @@
                 }
             </p>
         </header>
+
+        @if (!string.IsNullOrWhiteSpace(statusMessage))
+        {
+            <div class="membership-status-message">
+                @statusMessage
+            </div>
+        }
 
         <section class="membership-section">
             <h2 class="membership-section-title">Current members</h2>
@@ -175,6 +231,7 @@
                             <th>Username</th>
                             <th>Requested at</th>
                             <th>Status</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -184,6 +241,27 @@
                                 <td>@request.Username</td>
                                 <td>@request.RequestedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
                                 <td>Pending</td>
+                                <td>
+                                    <div class="membership-request-actions">
+                                        <form asp-action="ApproveWorkspaceAccessRequest"
+                                              method="post"
+                                              class="membership-inline-form">
+                                            <input type="hidden" name="requestId" value="@request.RequestId" />
+                                            <button type="submit" class="membership-approve-button">
+                                                Approve
+                                            </button>
+                                        </form>
+
+                                        <form asp-action="RejectWorkspaceAccessRequest"
+                                              method="post"
+                                              class="membership-inline-form">
+                                            <input type="hidden" name="requestId" value="@request.RequestId" />
+                                            <button type="submit" class="membership-reject-button">
+                                                Reject
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -197,7 +275,7 @@
             }
 
             <p class="membership-note">
-                Approving or rejecting requests is handled by a later ticket.
+                Approving or rejecting requests is handled by this Sprint 5 request-action flow.
             </p>
         </section>
 
