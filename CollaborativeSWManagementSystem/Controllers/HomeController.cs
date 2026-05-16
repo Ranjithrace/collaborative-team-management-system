@@ -885,6 +885,129 @@ namespace CollaborativeSWManagementSystem.Controllers
             return View(viewModel);
         }
 
+        [HttpPost]
+        public IActionResult ApproveWorkspaceAccessRequest(int requestId)
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+
+            if (workspaceSelectionContext.SelectedWorkspace is null ||
+                !CanManageSelectedWorkspaceMemberships(workspaceSelectionContext.SelectedWorkspaceRole))
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "You do not have permission to manage workspace access requests.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            var selectedWorkspaceId = workspaceSelectionContext.SelectedWorkspace.Id;
+
+            var accessRequest = _dbContext.WorkspaceAccessRequests
+                .FirstOrDefault(request =>
+                    request.Id == requestId &&
+                    request.WorkspaceId == selectedWorkspaceId);
+
+            if (accessRequest is null)
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Workspace access request was not found.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            if (accessRequest.Status != WorkspaceAccessRequestStatus.Pending)
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Workspace access request has already been processed.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            var membershipExists = _dbContext.WorkspaceMemberships
+                .Any(membership =>
+                    membership.UserId == accessRequest.UserId &&
+                    membership.WorkspaceId == selectedWorkspaceId);
+
+            if (!membershipExists)
+            {
+                _dbContext.WorkspaceMemberships.Add(new Data.Entities.WorkspaceMembership
+                {
+                    UserId = accessRequest.UserId,
+                    WorkspaceId = selectedWorkspaceId,
+                    Role = WorkspaceRole.Member
+                });
+            }
+
+            accessRequest.Status = WorkspaceAccessRequestStatus.Approved;
+
+            _dbContext.SaveChanges();
+
+            TempData["WorkspaceMembershipManagementStatusMessage"] = membershipExists
+                ? "Workspace access request approved. The user was already a workspace member."
+                : "Workspace access request approved. The user was added as a workspace Member.";
+
+            return RedirectToAction(nameof(AdminMembershipManagement));
+        }
+
+        [HttpPost]
+        public IActionResult RejectWorkspaceAccessRequest(int requestId)
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+
+            if (workspaceSelectionContext.SelectedWorkspace is null ||
+                !CanManageSelectedWorkspaceMemberships(workspaceSelectionContext.SelectedWorkspaceRole))
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "You do not have permission to manage workspace access requests.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            var selectedWorkspaceId = workspaceSelectionContext.SelectedWorkspace.Id;
+
+            var accessRequest = _dbContext.WorkspaceAccessRequests
+                .FirstOrDefault(request =>
+                    request.Id == requestId &&
+                    request.WorkspaceId == selectedWorkspaceId);
+
+            if (accessRequest is null)
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Workspace access request was not found.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            if (accessRequest.Status != WorkspaceAccessRequestStatus.Pending)
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Workspace access request has already been processed.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            accessRequest.Status = WorkspaceAccessRequestStatus.Rejected;
+
+            _dbContext.SaveChanges();
+
+            TempData["WorkspaceMembershipManagementStatusMessage"] =
+                "Workspace access request rejected. No workspace membership was created.";
+
+            return RedirectToAction(nameof(AdminMembershipManagement));
+        }
+        
+
         private int? ResolveAuthenticatedUserId(AuthenticatedUserSession authenticatedUser)
         {
             if (authenticatedUser.UserId > 0)
