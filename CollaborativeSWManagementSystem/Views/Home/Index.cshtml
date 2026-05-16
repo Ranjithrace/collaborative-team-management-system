@@ -16,6 +16,12 @@
     var canRenderAdminCreateUserForm = canManageChannelsInSelectedWorkspace;
 
     var canRenderDeleteChannelAction = canManageChannelsInSelectedWorkspace;
+
+    var createWorkspaceSuccessMessage = TempData["CreateWorkspaceSuccessMessage"] as string;
+    var createWorkspaceValidationMessage = TempData["CreateWorkspaceValidationMessage"] as string;
+    var shouldShowCreateWorkspaceForm =
+        !string.IsNullOrWhiteSpace(createWorkspaceValidationMessage) ||
+        !string.IsNullOrWhiteSpace(createWorkspaceSuccessMessage);
 }
 
 <style>
@@ -751,9 +757,12 @@
 
             <form class="create-workspace-form"
                   id="createWorkspaceForm"
+                  method="post"
+                  asp-action="CreateWorkspace"
                   autocomplete="off"
-                  aria-hidden="true"
-                  style="display:none;">
+                  aria-hidden="@(!shouldShowCreateWorkspaceForm)"
+                  style="display:@(shouldShowCreateWorkspaceForm ? "block" : "none");">
+                @Html.AntiForgeryToken()
                 <label class="create-workspace-form-label" for="createWorkspaceName">
                     Workspace name
                 </label>
@@ -763,13 +772,22 @@
                        name="workspaceName"
                        type="text"
                        placeholder="Enter workspace name" />
+                @if (!string.IsNullOrWhiteSpace(createWorkspaceValidationMessage))
+                {
+                    <p class="create-workspace-form-validation">@createWorkspaceValidationMessage</p>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(createWorkspaceSuccessMessage))
+                {
+                    <p class="create-workspace-form-success">@createWorkspaceSuccessMessage</p>
+                }
 
                 <p class="create-workspace-form-help">
-                    This Sprint 5 screen only renders the create-workspace form. The workspace will not be saved yet.
+                    Creates a persisted workspace and adds you as the workspace Owner.
                 </p>
 
                 <div class="create-workspace-form-actions">
-                    <button type="button"
+                    <button type="submit"
                             class="create-workspace-form-create-button"
                             id="createWorkspaceButton">
                         Create Workspace
@@ -1617,21 +1635,17 @@
 
             if (!showBtn || !cancelBtn || !form) return;
 
-            // Show form
             showBtn.addEventListener('click', () => {
                 form.style.display = 'block';
                 form.setAttribute('aria-hidden', 'false');
             });
 
-            // Cancel: reset & hide form
             cancelBtn.addEventListener('click', () => {
                 form.reset();
                 form.style.display = 'none';
                 form.setAttribute('aria-hidden', 'true');
             });
 
-            // Prevent accidental submit
-            form.addEventListener('submit', e => e.preventDefault());
         });
     </script>
 

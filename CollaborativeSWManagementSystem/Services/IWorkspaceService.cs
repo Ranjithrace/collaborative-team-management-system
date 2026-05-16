@@ -6,7 +6,9 @@ namespace CollaborativeSWManagementSystem.Services
     {
         Workspace GetDefaultWorkspace();
 
-        WorkspaceSelectionContext GetWorkspaceSelectionContextForUser(int userId);
+        WorkspaceSelectionContext GetWorkspaceSelectionContextForUser(int userId, int? preferredWorkspaceId = null);
+
+        Workspace CreateWorkspaceForUser(int userId, string workspaceName);
 
         Channel AddChannel(int workspaceId, string name);
 

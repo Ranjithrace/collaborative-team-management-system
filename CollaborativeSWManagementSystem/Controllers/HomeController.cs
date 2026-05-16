@@ -18,11 +18,13 @@ namespace CollaborativeSWManagementSystem.Controllers
         private const int MaxMessageLength = MessageConstraints.MaxMessageLength;
         private const int MaxChannelNameLength = ChannelConstraints.MaxChannelNameLength;
         private const string PendingReturnUrlSessionKey = "PendingReturnUrl";
+        private const string SelectedWorkspaceIdSessionKey = "SelectedWorkspaceId";
 
         private const string ChannelManagementAccessDeniedMessage =
-    "You do not have permission to manage channels in the selected workspace. Only workspace Owners and Admins can create, rename, or delete channels.";
+            "You do not have permission to manage channels in the selected workspace. Only workspace Owners and Admins can create, rename, or delete channels.";
         private const string AdminCreateUserAccessDeniedMessage =
             "You do not have permission to create users in the selected workspace.";
+
 
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
@@ -100,6 +102,8 @@ namespace CollaborativeSWManagementSystem.Controllers
                 Username = authenticatedUser.Username,
                 Role = authenticatedUser.Role
             });
+            
+            HttpContext.Session.Remove(SelectedWorkspaceIdSessionKey);
 
             var pendingReturnUrl = HttpContext.Session.GetString(PendingReturnUrlSessionKey);
 
@@ -116,8 +120,51 @@ namespace CollaborativeSWManagementSystem.Controllers
         public IActionResult Logout()
         {
             _userSessionService.ClearAuthenticatedUser(HttpContext);
+            HttpContext.Session.Remove(SelectedWorkspaceIdSessionKey);
 
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CreateWorkspace(string workspaceName)
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+            var authenticatedUserId = authenticatedUser is null
+                ? null
+                : ResolveAuthenticatedUserId(authenticatedUser);
+
+            if (authenticatedUserId is null)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            try
+            {
+                var createdWorkspace = _workspaceService.CreateWorkspaceForUser(
+                    authenticatedUserId.Value,
+                    workspaceName);
+
+                HttpContext.Session.SetInt32(SelectedWorkspaceIdSessionKey, createdWorkspace.Id);
+
+                TempData["CreateWorkspaceSuccessMessage"] =
+                    $"Workspace '{createdWorkspace.Name}' was created.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch
+            {
+                TempData["CreateWorkspaceValidationMessage"] =
+                    "Workspace could not be created. Please check the workspace name and try again.";
+
+                return RedirectToAction(nameof(Index));
+            }
         }
 
         [HttpGet]
@@ -811,10 +858,28 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             var authenticatedUserId = ResolveAuthenticatedUserId(authenticatedUser);
 
-            return authenticatedUserId is null
-                ? new WorkspaceSelectionContext()
-                : _workspaceService.GetWorkspaceSelectionContextForUser(authenticatedUserId.Value);
+            if (authenticatedUserId is null)
+            {
+                return new WorkspaceSelectionContext();
+            }
+
+            var selectedWorkspaceId = HttpContext.Session.GetInt32(SelectedWorkspaceIdSessionKey);
+            var workspaceSelectionContext = _workspaceService.GetWorkspaceSelectionContextForUser(
+                authenticatedUserId.Value,
+                selectedWorkspaceId);
+
+            if (workspaceSelectionContext.SelectedWorkspace is null)
+            {
+                HttpContext.Session.Remove(SelectedWorkspaceIdSessionKey);
+            }
+            else if (selectedWorkspaceId != workspaceSelectionContext.SelectedWorkspace.Id)
+            {
+                HttpContext.Session.SetInt32(SelectedWorkspaceIdSessionKey, workspaceSelectionContext.SelectedWorkspace.Id);
+            }
+
+            return workspaceSelectionContext;
         }
+
         private static bool CanManageSelectedWorkspaceMemberships(WorkspaceRole? selectedWorkspaceRole)
         {
             return selectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
