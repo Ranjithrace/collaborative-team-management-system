@@ -16,6 +16,12 @@
     var canRenderAdminCreateUserForm = canManageChannelsInSelectedWorkspace;
 
     var canRenderDeleteChannelAction = canManageChannelsInSelectedWorkspace;
+
+    var createWorkspaceSuccessMessage = TempData["CreateWorkspaceSuccessMessage"] as string;
+    var createWorkspaceValidationMessage = TempData["CreateWorkspaceValidationMessage"] as string;
+    var shouldShowCreateWorkspaceForm =
+        !string.IsNullOrWhiteSpace(createWorkspaceValidationMessage) ||
+        !string.IsNullOrWhiteSpace(createWorkspaceSuccessMessage);
 }
 
 <style>
@@ -744,39 +750,57 @@
 
         <section class="create-workspace-section" aria-label="Create workspace">
             <button type="button"
-                    class="create-workspace-toggle-button"
+                    class="admin-create-user-toggle-button create-workspace-toggle-button"
                     id="showCreateWorkspaceFormButton">
                 + Create Workspace
             </button>
 
-            <form class="create-workspace-form"
+            <form class="create-workspace-form create-channel-form"
                   id="createWorkspaceForm"
+                  method="post"
+                  asp-action="CreateWorkspace"
                   autocomplete="off"
-                  aria-hidden="true"
-                  style="display:none;">
-                <label class="create-workspace-form-label" for="createWorkspaceName">
+                  aria-hidden="@(!shouldShowCreateWorkspaceForm)"
+                  style="display:@(shouldShowCreateWorkspaceForm ? "block" : "none");">
+                @Html.AntiForgeryToken()
+
+                <label class="create-channel-form-label" for="createWorkspaceName">
                     Workspace name
                 </label>
 
-                <input class="create-workspace-form-input"
+                <input class="create-channel-form-input"
                        id="createWorkspaceName"
                        name="workspaceName"
                        type="text"
                        placeholder="Enter workspace name" />
 
+                @if (!string.IsNullOrWhiteSpace(createWorkspaceValidationMessage))
+                {
+                    <p class="create-channel-form-validation create-workspace-form-validation">
+                        @createWorkspaceValidationMessage
+                    </p>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(createWorkspaceSuccessMessage))
+                {
+                    <p class="create-workspace-form-success">
+                        @createWorkspaceSuccessMessage
+                    </p>
+                }
+
                 <p class="create-workspace-form-help">
-                    This Sprint 5 screen only renders the create-workspace form. The workspace will not be saved yet.
+                    Creates a persisted workspace and adds you as the workspace Owner.
                 </p>
 
-                <div class="create-workspace-form-actions">
-                    <button type="button"
-                            class="create-workspace-form-create-button"
+                <div class="create-channel-form-actions create-workspace-form-actions">
+                    <button type="submit"
+                            class="create-channel-form-create-button create-workspace-form-create-button"
                             id="createWorkspaceButton">
-                        Create Workspace
+                        Create
                     </button>
 
                     <button type="button"
-                            class="create-workspace-form-cancel-button"
+                            class="create-channel-form-cancel-button create-workspace-form-cancel-button"
                             id="cancelCreateWorkspaceFormButton">
                         Cancel
                     </button>
@@ -1617,21 +1641,17 @@
 
             if (!showBtn || !cancelBtn || !form) return;
 
-            // Show form
             showBtn.addEventListener('click', () => {
                 form.style.display = 'block';
                 form.setAttribute('aria-hidden', 'false');
             });
 
-            // Cancel: reset & hide form
             cancelBtn.addEventListener('click', () => {
                 form.reset();
                 form.style.display = 'none';
                 form.setAttribute('aria-hidden', 'true');
             });
 
-            // Prevent accidental submit
-            form.addEventListener('submit', e => e.preventDefault());
         });
     </script>
 

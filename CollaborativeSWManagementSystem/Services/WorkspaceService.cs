@@ -2,6 +2,8 @@
 using CollaborativeSWManagementSystem.Models;
 using Microsoft.EntityFrameworkCore;
 using ChannelEntity = CollaborativeSWManagementSystem.Data.Entities.Channel;
+using WorkspaceEntity = CollaborativeSWManagementSystem.Data.Entities.Workspace;
+using WorkspaceMembershipEntity = CollaborativeSWManagementSystem.Data.Entities.WorkspaceMembership;
 
 namespace CollaborativeSWManagementSystem.Services
 {
@@ -24,7 +26,7 @@ namespace CollaborativeSWManagementSystem.Services
             };
         }
 
-        public WorkspaceSelectionContext GetWorkspaceSelectionContextForUser(int userId)
+        public WorkspaceSelectionContext GetWorkspaceSelectionContextForUser(int userId, int? preferredWorkspaceId = null)
         {
             if (userId <= 0)
             {
@@ -52,7 +54,10 @@ namespace CollaborativeSWManagementSystem.Services
                 })
                 .ToList();
 
-            var selectedMembership = memberships.FirstOrDefault();
+            var selectedMembership = preferredWorkspaceId is null
+                ? memberships.FirstOrDefault()
+                : memberships.FirstOrDefault(membership => membership.WorkspaceId == preferredWorkspaceId.Value)
+                    ?? memberships.FirstOrDefault();
 
             if (selectedMembership is null)
             {
@@ -73,6 +78,57 @@ namespace CollaborativeSWManagementSystem.Services
                 },
                 SelectedWorkspaceRole = selectedMembership.Role
             };
+        }
+
+        public Workspace CreateWorkspaceForUser(int userId, string workspaceName)
+        {
+            if (userId <= 0)
+            {
+                throw new InvalidOperationException("An authenticated user is required to create a workspace.");
+            }
+
+            var trimmedWorkspaceName = workspaceName?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(trimmedWorkspaceName))
+            {
+                throw new InvalidOperationException("Workspace name is required.");
+            }
+
+            using var transaction = _dbContext.Database.BeginTransaction();
+
+            try
+            {
+                var workspaceEntity = new WorkspaceEntity
+                {
+                    Name = trimmedWorkspaceName
+                };
+
+                _dbContext.Workspaces.Add(workspaceEntity);
+                _dbContext.SaveChanges();
+
+                var membershipEntity = new WorkspaceMembershipEntity
+                {
+                    UserId = userId,
+                    WorkspaceId = workspaceEntity.Id,
+                    Role = WorkspaceRole.Owner
+                };
+
+                _dbContext.WorkspaceMemberships.Add(membershipEntity);
+                _dbContext.SaveChanges();
+
+                transaction.Commit();
+
+                return new Workspace
+                {
+                    Id = workspaceEntity.Id,
+                    Name = workspaceEntity.Name
+                };
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
         }
 
         public Channel AddChannel(int workspaceId, string name)
