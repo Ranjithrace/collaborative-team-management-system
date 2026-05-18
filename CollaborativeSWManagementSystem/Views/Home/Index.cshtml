@@ -750,7 +750,12 @@
     <aside class="sidebar">
         <div class="workspace-title">@Model.Workspace.Name</div>
         <div class="workspace-subtitle">Team collaboration workspace</div>
-
+        @if (!string.IsNullOrWhiteSpace(createWorkspaceSuccessMessage))
+        {
+            <p class="create-workspace-form-success" role="status">
+                @createWorkspaceSuccessMessage
+            </p>
+        }
         <section class="create-workspace-section" aria-label="Create workspace">
             <button type="button"
                     class="admin-create-user-toggle-button create-workspace-toggle-button"
@@ -789,11 +794,6 @@
                     @if (!string.IsNullOrWhiteSpace(createWorkspaceFailureMessage))
                     {
                         <p class="create-workspace-form-validation">@createWorkspaceFailureMessage</p>
-                    }
-
-                    @if (!string.IsNullOrWhiteSpace(createWorkspaceSuccessMessage))
-                    {
-                        <p class="create-workspace-form-success">@createWorkspaceSuccessMessage</p>
                     }
                 </div>
 
