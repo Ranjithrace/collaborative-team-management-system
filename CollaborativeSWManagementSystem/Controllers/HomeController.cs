@@ -906,6 +906,15 @@ namespace CollaborativeSWManagementSystem.Controllers
         {
             return selectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
         }
+        private bool WouldLeaveWorkspaceWithoutOwner(int workspaceId, int membershipId)
+        {
+            return !_dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Any(membership =>
+                    membership.WorkspaceId == workspaceId &&
+                    membership.Role == WorkspaceRole.Owner &&
+                    membership.Id != membershipId);
+        }
 
         [HttpGet]
         public IActionResult AdminMembershipManagement()
@@ -937,9 +946,25 @@ namespace CollaborativeSWManagementSystem.Controllers
                 .OrderBy(membership => membership.User.Username)
                 .Select(membership => new AdminMembershipMemberViewModel
                 {
+                    MembershipId = membership.Id,
                     UserId = membership.UserId,
                     Username = membership.User.Username,
                     Role = membership.Role
+                })
+                .ToList();
+
+            var currentMemberUserIds = members
+                .Select(member => member.UserId)
+                .ToList();
+
+            var addableUsers = _dbContext.Users
+                .AsNoTracking()
+                .Where(user => !currentMemberUserIds.Contains(user.Id))
+                .OrderBy(user => user.Username)
+                .Select(user => new AddableWorkspaceUserViewModel
+                {
+                    UserId = user.Id,
+                    Username = user.Username
                 })
                 .ToList();
 
@@ -966,10 +991,208 @@ namespace CollaborativeSWManagementSystem.Controllers
                 WorkspaceName = workspaceSelectionContext.SelectedWorkspace.Name,
                 SelectedWorkspaceRole = workspaceSelectionContext.SelectedWorkspaceRole,
                 Members = members,
+                AddableUsers = addableUsers,
                 PendingRequests = pendingRequests
             };
 
             return View(viewModel);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult AddWorkspaceMember(int userId, WorkspaceRole workspaceRole)
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+
+            if (workspaceSelectionContext.SelectedWorkspace is null ||
+                !CanManageSelectedWorkspaceMemberships(workspaceSelectionContext.SelectedWorkspaceRole))
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "You do not have permission to manage workspace members.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            var selectedWorkspaceId = workspaceSelectionContext.SelectedWorkspace.Id;
+
+            if (userId <= 0)
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Please select a user to add.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            if (!Enum.IsDefined(typeof(WorkspaceRole), workspaceRole))
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Please select a valid workspace role.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            var userExists = _dbContext.Users
+                .AsNoTracking()
+                .Any(user => user.Id == userId);
+
+            if (!userExists)
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Selected user was not found.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            var membershipExists = _dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Any(membership =>
+                    membership.UserId == userId &&
+                    membership.WorkspaceId == selectedWorkspaceId);
+
+            if (membershipExists)
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Selected user is already a member of this workspace.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            _dbContext.WorkspaceMemberships.Add(new DbWorkspaceMembership
+            {
+                UserId = userId,
+                WorkspaceId = selectedWorkspaceId,
+                Role = workspaceRole
+            });
+
+            _dbContext.SaveChanges();
+
+            TempData["WorkspaceMembershipManagementStatusMessage"] =
+                "User was added to the selected workspace.";
+
+            return RedirectToAction(nameof(AdminMembershipManagement));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult RemoveWorkspaceMember(int membershipId)
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+
+            if (workspaceSelectionContext.SelectedWorkspace is null ||
+                !CanManageSelectedWorkspaceMemberships(workspaceSelectionContext.SelectedWorkspaceRole))
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "You do not have permission to manage workspace members.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            var selectedWorkspaceId = workspaceSelectionContext.SelectedWorkspace.Id;
+
+            var membership = _dbContext.WorkspaceMemberships
+                .FirstOrDefault(membership =>
+                    membership.Id == membershipId &&
+                    membership.WorkspaceId == selectedWorkspaceId);
+
+            if (membership is null)
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Workspace member was not found.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            if (membership.Role == WorkspaceRole.Owner &&
+                WouldLeaveWorkspaceWithoutOwner(selectedWorkspaceId, membership.Id))
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Cannot remove the last Owner of the workspace.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            _dbContext.WorkspaceMemberships.Remove(membership);
+            _dbContext.SaveChanges();
+
+            TempData["WorkspaceMembershipManagementStatusMessage"] =
+                "Workspace member was removed from the selected workspace.";
+
+            return RedirectToAction(nameof(AdminMembershipManagement));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult UpdateWorkspaceMemberRole(int membershipId, WorkspaceRole workspaceRole)
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+
+            if (workspaceSelectionContext.SelectedWorkspace is null ||
+                !CanManageSelectedWorkspaceMemberships(workspaceSelectionContext.SelectedWorkspaceRole))
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "You do not have permission to manage workspace members.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            var selectedWorkspaceId = workspaceSelectionContext.SelectedWorkspace.Id;
+
+            if (!Enum.IsDefined(typeof(WorkspaceRole), workspaceRole))
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Please select a valid workspace role.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            var membership = _dbContext.WorkspaceMemberships
+                .FirstOrDefault(membership =>
+                    membership.Id == membershipId &&
+                    membership.WorkspaceId == selectedWorkspaceId);
+
+            if (membership is null)
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Workspace member was not found.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            if (membership.Role == WorkspaceRole.Owner &&
+                workspaceRole != WorkspaceRole.Owner &&
+                WouldLeaveWorkspaceWithoutOwner(selectedWorkspaceId, membership.Id))
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Cannot demote the last Owner of the workspace.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            membership.Role = workspaceRole;
+            _dbContext.SaveChanges();
+
+            TempData["WorkspaceMembershipManagementStatusMessage"] =
+                "Workspace member role was updated.";
+
+            return RedirectToAction(nameof(AdminMembershipManagement));
         }
 
         [HttpPost]
