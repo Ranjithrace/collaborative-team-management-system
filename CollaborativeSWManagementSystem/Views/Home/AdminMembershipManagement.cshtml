@@ -1,4 +1,5 @@
 @model CollaborativeSWManagementSystem.Models.ViewModels.AdminMembershipManagementViewModel
+@using CollaborativeSWManagementSystem.Models
 
 @{
     ViewData["Title"] = "Workspace Membership Management";
@@ -77,6 +78,7 @@
             border-bottom: 1px solid #e5e7eb;
             text-align: left;
             font-size: 14px;
+            vertical-align: middle;
         }
 
         .membership-table th {
@@ -105,18 +107,52 @@
         line-height: 1.4;
     }
 
-    .membership-request-actions {
+    .membership-request-actions,
+    .membership-member-actions {
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
+        align-items: center;
     }
 
     .membership-inline-form {
         margin: 0;
     }
 
+    .membership-management-form {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: end;
+    }
+
+    .membership-form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 180px;
+    }
+
+    .membership-form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .membership-form-select {
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        padding: 9px 10px;
+        font-size: 14px;
+        background: #ffffff;
+        color: #111827;
+    }
+
     .membership-approve-button,
-    .membership-reject-button {
+    .membership-reject-button,
+    .membership-add-button,
+    .membership-update-button,
+    .membership-remove-button {
         border: none;
         border-radius: 10px;
         padding: 8px 12px;
@@ -140,6 +176,33 @@
     }
 
         .membership-reject-button:hover {
+            background: #fecaca;
+        }
+
+    .membership-add-button {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+        .membership-add-button:hover {
+            background: #bfdbfe;
+        }
+
+    .membership-update-button {
+        background: #e0f2fe;
+        color: #0369a1;
+    }
+
+        .membership-update-button:hover {
+            background: #bae6fd;
+        }
+
+    .membership-remove-button {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+        .membership-remove-button:hover {
             background: #fecaca;
         }
 
@@ -186,6 +249,64 @@
         }
 
         <section class="membership-section">
+            <h2 class="membership-section-title">Add existing user</h2>
+
+            @if (Model.AddableUsers.Any())
+            {
+                <form asp-action="AddWorkspaceMember"
+                      method="post"
+                      class="membership-management-form">
+                    @Html.AntiForgeryToken()
+
+                    <div class="membership-form-field">
+                        <label for="addWorkspaceMemberUserId" class="membership-form-label">
+                            User
+                        </label>
+                        <select id="addWorkspaceMemberUserId"
+                                name="userId"
+                                class="membership-form-select">
+                            <option value="">Select user</option>
+                            @foreach (var user in Model.AddableUsers)
+                            {
+                                <option value="@user.UserId">@user.Username</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="membership-form-field">
+                        <label for="addWorkspaceMemberRole" class="membership-form-label">
+                            Workspace role
+                        </label>
+                        <select id="addWorkspaceMemberRole"
+                                name="workspaceRole"
+                                class="membership-form-select">
+                            <option value="">Select role</option>
+
+                            @foreach (var role in new[] { WorkspaceRole.Member, WorkspaceRole.Coder, WorkspaceRole.Admin, WorkspaceRole.Owner })
+                            {
+                                <option value="@role">@role</option>
+                            }
+                        </select>
+                    </div>
+
+                    <button type="submit" class="membership-add-button">
+                        Add user
+                    </button>
+                </form>
+
+                <p class="membership-note">
+                    The selected role applies only to the currently selected workspace.
+                </p>
+            }
+            else
+            {
+                <div class="membership-empty-state">
+                    There are no existing users available to add to this workspace.
+                </div>
+            }
+        </section>
+
+        <section class="membership-section">
             <h2 class="membership-section-title">Current members</h2>
 
             @if (Model.Members.Any())
@@ -195,6 +316,7 @@
                         <tr>
                             <th>Username</th>
                             <th>Workspace role</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -203,6 +325,47 @@
                             <tr>
                                 <td>@member.Username</td>
                                 <td>@member.Role</td>
+                                <td>
+                                    <div class="membership-member-actions">
+                                        <form asp-action="UpdateWorkspaceMemberRole"
+                                              method="post"
+                                              class="membership-inline-form">
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden" name="membershipId" value="@member.MembershipId" />
+
+                                            <select name="workspaceRole" class="membership-form-select">
+                                                @foreach (var role in Enum.GetValues<WorkspaceRole>())
+                                                {
+                                                    if (role == member.Role)
+                                                    {
+                                                        <option value="@role" selected>@role</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@role">@role</option>
+                                                    }
+                                                }
+                                            </select>
+
+                                            <button type="submit" class="membership-update-button">
+                                                Update role
+                                            </button>
+                                        </form>
+
+                                        <form asp-action="RemoveWorkspaceMember"
+                                              method="post"
+                                              class="membership-inline-form">
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden" name="membershipId" value="@member.MembershipId" />
+
+                                            <button type="submit" class="membership-remove-button">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -216,7 +379,7 @@
             }
 
             <p class="membership-note">
-                Removing members and updating roles are handled by a later ticket.
+                Members can be added, removed, or assigned workspace roles from this management view.
             </p>
         </section>
 
@@ -246,7 +409,10 @@
                                         <form asp-action="ApproveWorkspaceAccessRequest"
                                               method="post"
                                               class="membership-inline-form">
+                                            @Html.AntiForgeryToken()
+
                                             <input type="hidden" name="requestId" value="@request.RequestId" />
+
                                             <button type="submit" class="membership-approve-button">
                                                 Approve
                                             </button>
@@ -255,7 +421,10 @@
                                         <form asp-action="RejectWorkspaceAccessRequest"
                                               method="post"
                                               class="membership-inline-form">
+                                            @Html.AntiForgeryToken()
+
                                             <input type="hidden" name="requestId" value="@request.RequestId" />
+
                                             <button type="submit" class="membership-reject-button">
                                                 Reject
                                             </button>

@@ -15,10 +15,14 @@ namespace CollaborativeSWManagementSystem.Models.ViewModels
         public List<AdminMembershipMemberViewModel> Members { get; set; } = new();
 
         public List<AdminMembershipPendingRequestViewModel> PendingRequests { get; set; } = new();
+
+        public List<AddableWorkspaceUserViewModel> AddableUsers { get; set; } = new();
     }
 
     public class AdminMembershipMemberViewModel
     {
+        public int MembershipId { get; set; }
+
         public int UserId { get; set; }
 
         public string Username { get; set; } = string.Empty;
@@ -35,5 +39,12 @@ namespace CollaborativeSWManagementSystem.Models.ViewModels
         public string Username { get; set; } = string.Empty;
 
         public DateTimeOffset RequestedAt { get; set; }
+    }
+
+    public class AddableWorkspaceUserViewModel
+    {
+        public int UserId { get; set; }
+
+        public string Username { get; set; } = string.Empty;
     }
 }
