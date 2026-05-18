@@ -153,6 +153,7 @@
         </p>
 
         <form asp-controller="Home" asp-action="Login" method="post" class="login-form">
+            @Html.AntiForgeryToken()
             <div class="@loginValidationClass" aria-live="polite">
                 @(loginValidationMessage ?? "\u00A0")
             </div>

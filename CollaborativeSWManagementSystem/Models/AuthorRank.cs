@@ -2,8 +2,10 @@
 {
     public enum AuthorRank
     {
+        Owner,
         Admin,
-        User,
-        Coder
+        Coder,
+        Member,
+        User
     }
 }
