@@ -257,6 +257,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult SubmitWorkspaceAccessRequest(WorkspaceAccessRequestViewModel model)
         {
             var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
@@ -1200,6 +1201,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult ApproveWorkspaceAccessRequest(int requestId)
         {
             var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
@@ -1269,6 +1271,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult RejectWorkspaceAccessRequest(int requestId)
         {
             var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
