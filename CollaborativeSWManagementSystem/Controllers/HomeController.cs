@@ -17,6 +17,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         private const int InitialMessagePageSize = 10;
         private const int MaxMessageLength = MessageConstraints.MaxMessageLength;
         private const int MaxChannelNameLength = ChannelConstraints.MaxChannelNameLength;
+        private const int MaxWorkspaceNameLength = WorkspaceConstraints.MaxWorkspaceNameLength;
         private const string PendingReturnUrlSessionKey = "PendingReturnUrl";
         private const string SelectedWorkspaceIdSessionKey = "SelectedWorkspaceId";
 
@@ -145,23 +146,44 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return RedirectToAction(nameof(Login));
             }
 
+            var submittedWorkspaceName = workspaceName ?? string.Empty;
+            var trimmedWorkspaceName = submittedWorkspaceName.Trim();
+
+            TempData["CreateWorkspaceName"] = submittedWorkspaceName;
+
+            if (string.IsNullOrWhiteSpace(trimmedWorkspaceName))
+            {
+                TempData["CreateWorkspaceValidationMessage"] = "Workspace name is required.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (trimmedWorkspaceName.Length > MaxWorkspaceNameLength)
+            {
+                TempData["CreateWorkspaceValidationMessage"] =
+                    $"Workspace name must be {MaxWorkspaceNameLength} characters or fewer.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             try
             {
                 var createdWorkspace = _workspaceService.CreateWorkspaceForUser(
                     authenticatedUserId.Value,
-                    workspaceName);
+                    trimmedWorkspaceName);
 
                 HttpContext.Session.SetInt32(SelectedWorkspaceIdSessionKey, createdWorkspace.Id);
 
+                TempData.Remove("CreateWorkspaceName");
+
                 TempData["CreateWorkspaceSuccessMessage"] =
-                    $"Workspace '{createdWorkspace.Name}' was created.";
+                    $"Workspace '{createdWorkspace.Name}' was created successfully.";
 
                 return RedirectToAction(nameof(Index));
             }
             catch
             {
-                TempData["CreateWorkspaceValidationMessage"] =
-                    "Workspace could not be created. Please check the workspace name and try again.";
+                TempData["CreateWorkspaceFailureMessage"] =
+                    "Workspace could not be created. Please try again.";
 
                 return RedirectToAction(nameof(Index));
             }

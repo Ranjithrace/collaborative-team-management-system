@@ -19,9 +19,12 @@
 
     var createWorkspaceSuccessMessage = TempData["CreateWorkspaceSuccessMessage"] as string;
     var createWorkspaceValidationMessage = TempData["CreateWorkspaceValidationMessage"] as string;
+    var createWorkspaceFailureMessage = TempData["CreateWorkspaceFailureMessage"] as string;
+    var createWorkspaceName = TempData["CreateWorkspaceName"] as string ?? string.Empty;
+
     var shouldShowCreateWorkspaceForm =
         !string.IsNullOrWhiteSpace(createWorkspaceValidationMessage) ||
-        !string.IsNullOrWhiteSpace(createWorkspaceSuccessMessage);
+        !string.IsNullOrWhiteSpace(createWorkspaceFailureMessage);
 }
 
 <style>
@@ -747,7 +750,12 @@
     <aside class="sidebar">
         <div class="workspace-title">@Model.Workspace.Name</div>
         <div class="workspace-subtitle">Team collaboration workspace</div>
-
+        @if (!string.IsNullOrWhiteSpace(createWorkspaceSuccessMessage))
+        {
+            <p class="create-workspace-form-success" role="status">
+                @createWorkspaceSuccessMessage
+            </p>
+        }
         <section class="create-workspace-section" aria-label="Create workspace">
             <button type="button"
                     class="admin-create-user-toggle-button create-workspace-toggle-button"
@@ -768,25 +776,26 @@
                     Workspace name
                 </label>
 
-                <input class="create-channel-form-input"
+                <input class="create-channel-form-input create-workspace-form-input"
                        id="createWorkspaceName"
                        name="workspaceName"
                        type="text"
-                       placeholder="Enter workspace name" />
+                       value="@createWorkspaceName"
+                       maxlength="80"
+                       placeholder="Enter workspace name"
+                       aria-describedby="createWorkspaceFeedback" />
 
-                @if (!string.IsNullOrWhiteSpace(createWorkspaceValidationMessage))
-                {
-                    <p class="create-channel-form-validation create-workspace-form-validation">
-                        @createWorkspaceValidationMessage
-                    </p>
-                }
+                <div id="createWorkspaceFeedback" class="create-workspace-form-feedback">
+                    @if (!string.IsNullOrWhiteSpace(createWorkspaceValidationMessage))
+                    {
+                        <p class="create-workspace-form-validation">@createWorkspaceValidationMessage</p>
+                    }
 
-                @if (!string.IsNullOrWhiteSpace(createWorkspaceSuccessMessage))
-                {
-                    <p class="create-workspace-form-success">
-                        @createWorkspaceSuccessMessage
-                    </p>
-                }
+                    @if (!string.IsNullOrWhiteSpace(createWorkspaceFailureMessage))
+                    {
+                        <p class="create-workspace-form-validation">@createWorkspaceFailureMessage</p>
+                    }
+                </div>
 
                 <p class="create-workspace-form-help">
                     Creates a persisted workspace and adds you as the workspace Owner.
