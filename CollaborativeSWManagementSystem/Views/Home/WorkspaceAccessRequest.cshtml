@@ -160,6 +160,8 @@
         </p>
 
         <form asp-action="SubmitWorkspaceAccessRequest" method="post" class="request-form">
+            @Html.AntiForgeryToken()
+
             @if (!string.IsNullOrWhiteSpace(validationMessage))
             {
                 <div class="request-validation-message">
