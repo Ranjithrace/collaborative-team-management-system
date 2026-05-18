@@ -4,6 +4,24 @@
 @{
     ViewData["Title"] = "Workspace Membership Management";
     var statusMessage = TempData["WorkspaceMembershipManagementStatusMessage"] as string;
+
+    var ownerAssignableRoles = new[]
+    {
+        WorkspaceRole.Member,
+        WorkspaceRole.Coder,
+        WorkspaceRole.Admin,
+        WorkspaceRole.Owner
+    };
+
+    var adminAssignableRoles = new[]
+    {
+        WorkspaceRole.Member,
+        WorkspaceRole.Coder
+    };
+
+    var assignableRoles = Model.SelectedWorkspaceRole == WorkspaceRole.Owner
+        ? ownerAssignableRoles
+        : adminAssignableRoles;
 }
 
 <style>
@@ -161,6 +179,12 @@
         cursor: pointer;
     }
 
+    .membership-action-note {
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
     .membership-approve-button {
         background: #dcfce7;
         color: #166534;
@@ -282,7 +306,7 @@
                                 class="membership-form-select">
                             <option value="">Select role</option>
 
-                            @foreach (var role in new[] { WorkspaceRole.Member, WorkspaceRole.Coder, WorkspaceRole.Admin, WorkspaceRole.Owner })
+                            @foreach (var role in assignableRoles)
                             {
                                 <option value="@role">@role</option>
                             }
@@ -322,49 +346,67 @@
                     <tbody>
                         @foreach (var member in Model.Members)
                         {
+                            var canManageThisMember =
+                                Model.SelectedWorkspaceRole == WorkspaceRole.Owner ||
+                                (Model.SelectedWorkspaceRole == WorkspaceRole.Admin &&
+                                member.Role is not (WorkspaceRole.Owner or WorkspaceRole.Admin));
+
+                            var editableRoles = Model.SelectedWorkspaceRole == WorkspaceRole.Owner
+                                ? ownerAssignableRoles
+                                : adminAssignableRoles;
+
                             <tr>
                                 <td>@member.Username</td>
                                 <td>@member.Role</td>
                                 <td>
-                                    <div class="membership-member-actions">
-                                        <form asp-action="UpdateWorkspaceMemberRole"
-                                              method="post"
-                                              class="membership-inline-form">
-                                            @Html.AntiForgeryToken()
+                                    @if (canManageThisMember)
+                                    {
+                                        <div class="membership-member-actions">
+                                            <form asp-action="UpdateWorkspaceMemberRole"
+                                                  method="post"
+                                                  class="membership-inline-form">
+                                                @Html.AntiForgeryToken()
 
-                                            <input type="hidden" name="membershipId" value="@member.MembershipId" />
+                                                <input type="hidden" name="membershipId" value="@member.MembershipId" />
 
-                                            <select name="workspaceRole" class="membership-form-select">
-                                                @foreach (var role in Enum.GetValues<WorkspaceRole>())
-                                                {
-                                                    if (role == member.Role)
+                                                <select name="workspaceRole" class="membership-form-select">
+                                                    @foreach (var role in editableRoles)
                                                     {
-                                                        <option value="@role" selected>@role</option>
+                                                        if (role == member.Role)
+                                                        {
+                                                            <option value="@role" selected>@role</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@role">@role</option>
+                                                        }
                                                     }
-                                                    else
-                                                    {
-                                                        <option value="@role">@role</option>
-                                                    }
-                                                }
-                                            </select>
+                                                </select>
 
-                                            <button type="submit" class="membership-update-button">
-                                                Update role
-                                            </button>
-                                        </form>
+                                                <button type="submit" class="membership-update-button">
+                                                    Update role
+                                                </button>
+                                            </form>
 
-                                        <form asp-action="RemoveWorkspaceMember"
-                                              method="post"
-                                              class="membership-inline-form">
-                                            @Html.AntiForgeryToken()
+                                            <form asp-action="RemoveWorkspaceMember"
+                                                  method="post"
+                                                  class="membership-inline-form">
+                                                @Html.AntiForgeryToken()
 
-                                            <input type="hidden" name="membershipId" value="@member.MembershipId" />
+                                                <input type="hidden" name="membershipId" value="@member.MembershipId" />
 
-                                            <button type="submit" class="membership-remove-button">
-                                                Remove
-                                            </button>
-                                        </form>
-                                    </div>
+                                                <button type="submit" class="membership-remove-button">
+                                                    Remove
+                                                </button>
+                                            </form>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="membership-action-note">
+                                            Owner permission required for Owner/Admin-level changes.
+                                        </span>
+                                    }
                                 </td>
                             </tr>
                         }

@@ -87,6 +87,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Login(LoginViewModel model)
         {
             var username = model.Username?.Trim() ?? string.Empty;
@@ -125,6 +126,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Logout()
         {
             _userSessionService.ClearAuthenticatedUser(HttpContext);
@@ -248,6 +250,9 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return unauthenticatedRedirect;
             }
 
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+            SetSelectedWorkspaceRoleForLayout(workspaceSelectionContext.SelectedWorkspaceRole);
+
             var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
             var authenticatedUserId = authenticatedUser is null
                 ? null
@@ -282,6 +287,9 @@ namespace CollaborativeSWManagementSystem.Controllers
             {
                 return RedirectToAction(nameof(Login));
             }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+            SetSelectedWorkspaceRoleForLayout(workspaceSelectionContext.SelectedWorkspaceRole);
 
             if (model.SelectedWorkspaceId is null || model.SelectedWorkspaceId.Value <= 0)
             {
@@ -366,6 +374,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult SendMessage(HomeIndexViewModel model)
         {
             var channelId = model.SendMessage.ChannelId;
@@ -444,6 +453,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult CreateChannel(string channelName, int? currentChannelId)
         {
             if (!CanManageChannelsInSelectedWorkspace())
@@ -546,6 +556,14 @@ namespace CollaborativeSWManagementSystem.Controllers
             {
                 validationMessage = "Workspace role must be selected.";
             }
+            else if (!Enum.IsDefined(typeof(WorkspaceRole), submittedRole.Value))
+            {
+                validationMessage = "Please select a valid workspace role.";
+            }
+            else if (!CanAssignWorkspaceRole(selectedWorkspaceRole, submittedRole.Value))
+            {
+                validationMessage = "Only workspace Owners can create users as Owner or Admin.";
+            }
             else
             {
                 var duplicateUsernameExists = _dbContext.Users
@@ -624,6 +642,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult RenameChannel(int channelId, string channelName)
         {
             if (!CanManageChannelsInSelectedWorkspace())
@@ -726,6 +745,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult DeleteChannel(int channelId, int? currentChannelId)
         {
             if (!CanManageChannelsInSelectedWorkspace())
@@ -874,7 +894,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             viewModel.PageSize = pageSize;
             viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? channelId ?? 0;
 
-            ViewData["SelectedWorkspaceRole"] = workspaceSelectionContext.SelectedWorkspaceRole?.ToString();
+            SetSelectedWorkspaceRoleForLayout(workspaceSelectionContext.SelectedWorkspaceRole);
         }
 
         private WorkspaceSelectionContext GetAuthenticatedWorkspaceSelectionContext()
@@ -914,6 +934,37 @@ namespace CollaborativeSWManagementSystem.Controllers
         {
             return selectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
         }
+
+        private static bool IsPrivilegedWorkspaceRole(WorkspaceRole role)
+        {
+            return role is WorkspaceRole.Owner or WorkspaceRole.Admin;
+        }
+
+        private static bool CanAssignWorkspaceRole(WorkspaceRole? actingWorkspaceRole, WorkspaceRole roleToAssign)
+        {
+            return actingWorkspaceRole == WorkspaceRole.Owner ||
+                   (actingWorkspaceRole == WorkspaceRole.Admin &&
+                    !IsPrivilegedWorkspaceRole(roleToAssign));
+        }
+
+        private static bool CanManageExistingWorkspaceMemberRole(WorkspaceRole? actingWorkspaceRole, WorkspaceRole targetMemberRole)
+        {
+            return actingWorkspaceRole == WorkspaceRole.Owner ||
+                   (actingWorkspaceRole == WorkspaceRole.Admin &&
+                    !IsPrivilegedWorkspaceRole(targetMemberRole));
+        }
+
+        private static bool CanUpdateWorkspaceMemberRole(
+            WorkspaceRole? actingWorkspaceRole,
+            WorkspaceRole currentMemberRole,
+            WorkspaceRole requestedRole)
+        {
+            return actingWorkspaceRole == WorkspaceRole.Owner ||
+                   (actingWorkspaceRole == WorkspaceRole.Admin &&
+                    !IsPrivilegedWorkspaceRole(currentMemberRole) &&
+                    !IsPrivilegedWorkspaceRole(requestedRole));
+        }
+
         private bool WouldLeaveWorkspaceWithoutOwner(int workspaceId, int membershipId)
         {
             return !_dbContext.WorkspaceMemberships
@@ -934,6 +985,8 @@ namespace CollaborativeSWManagementSystem.Controllers
             }
 
             var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+
+            SetSelectedWorkspaceRoleForLayout(workspaceSelectionContext.SelectedWorkspaceRole);
 
             if (workspaceSelectionContext.SelectedWorkspace is null)
             {
@@ -1057,6 +1110,14 @@ namespace CollaborativeSWManagementSystem.Controllers
                 .AsNoTracking()
                 .Any(user => user.Id == userId);
 
+            if (!CanAssignWorkspaceRole(workspaceSelectionContext.SelectedWorkspaceRole, workspaceRole.Value))
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Only workspace Owners can add users as Owner or Admin.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
             if (!userExists)
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
@@ -1086,10 +1147,24 @@ namespace CollaborativeSWManagementSystem.Controllers
                 Role = workspaceRole.Value
             });
 
+            var pendingAccessRequestsToResolve = _dbContext.WorkspaceAccessRequests
+                .Where(request =>
+                    request.UserId == userId &&
+                    request.WorkspaceId == selectedWorkspaceId &&
+                    request.Status == WorkspaceAccessRequestStatus.Pending)
+                .ToList();
+
+            foreach (var request in pendingAccessRequestsToResolve)
+            {
+                request.Status = WorkspaceAccessRequestStatus.Approved;
+            }
+
             _dbContext.SaveChanges();
 
             TempData["WorkspaceMembershipManagementStatusMessage"] =
-                "User was added to the selected workspace.";
+                pendingAccessRequestsToResolve.Any()
+                    ? "User was added to the selected workspace and the pending access request was resolved."
+                    : "User was added to the selected workspace.";
 
             return RedirectToAction(nameof(AdminMembershipManagement));
         }
@@ -1126,6 +1201,14 @@ namespace CollaborativeSWManagementSystem.Controllers
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
                     "Workspace member was not found.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            if (!CanManageExistingWorkspaceMemberRole(workspaceSelectionContext.SelectedWorkspaceRole, membership.Role))
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Only workspace Owners can remove Owner or Admin members.";
 
                 return RedirectToAction(nameof(AdminMembershipManagement));
             }
@@ -1190,6 +1273,17 @@ namespace CollaborativeSWManagementSystem.Controllers
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
                     "Workspace member was not found.";
+
+                return RedirectToAction(nameof(AdminMembershipManagement));
+            }
+
+            if (!CanUpdateWorkspaceMemberRole(
+                workspaceSelectionContext.SelectedWorkspaceRole,
+                membership.Role,
+                workspaceRole.Value))
+            {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "Only workspace Owners can assign or change Owner/Admin-level roles.";
 
                 return RedirectToAction(nameof(AdminMembershipManagement));
             }
@@ -1372,6 +1466,11 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             return workspaceSelectionContext.SelectedWorkspace is not null
                 && workspaceSelectionContext.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
+        }
+
+        private void SetSelectedWorkspaceRoleForLayout(WorkspaceRole? selectedWorkspaceRole)
+        {
+            ViewData["SelectedWorkspaceRole"] = selectedWorkspaceRole?.ToString();
         }
 
         private IActionResult? RedirectUnauthenticatedUserToLogin()

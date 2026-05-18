@@ -135,21 +135,30 @@ namespace CollaborativeSWManagementSystem.Services
                     WorkspaceId = message.WorkspaceId,
                     ChannelId = message.ChannelId,
                     Author = message.Author.Username,
-                    Rank = MapAuthorRank(message.Author.Role),
+                    Rank = MapAuthorRank(
+                        _dbContext.WorkspaceMemberships
+                            .AsNoTracking()
+                            .Where(membership =>
+                                membership.UserId == message.AuthorId &&
+                                membership.WorkspaceId == message.WorkspaceId)
+                            .Select(membership => (WorkspaceRole?)membership.Role)
+                            .FirstOrDefault()),
                     Content = message.Content,
                     CreatedAt = message.CreatedAt
                 })
                 .ToList();
         }
 
-        private static AuthorRank MapAuthorRank(string role)
+        private static AuthorRank MapAuthorRank(WorkspaceRole? workspaceRole)
         {
-            if (Enum.TryParse<AuthorRank>(role, ignoreCase: true, out var rank))
+            return workspaceRole switch
             {
-                return rank;
-            }
-
-            return AuthorRank.User;
+                WorkspaceRole.Owner => AuthorRank.Owner,
+                WorkspaceRole.Admin => AuthorRank.Admin,
+                WorkspaceRole.Coder => AuthorRank.Coder,
+                WorkspaceRole.Member => AuthorRank.Member,
+                _ => AuthorRank.User
+            };
         }
     }
 }
