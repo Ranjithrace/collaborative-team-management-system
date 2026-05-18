@@ -1000,7 +1000,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult AddWorkspaceMember(int userId, WorkspaceRole workspaceRole)
+        public IActionResult AddWorkspaceMember(int userId, WorkspaceRole? workspaceRole)
         {
             var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
             if (unauthenticatedRedirect is not null)
@@ -1029,13 +1029,15 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return RedirectToAction(nameof(AdminMembershipManagement));
             }
 
-            if (!Enum.IsDefined(typeof(WorkspaceRole), workspaceRole))
+            if (!ModelState.IsValid ||
+             workspaceRole is null ||
+             !Enum.IsDefined(typeof(WorkspaceRole), workspaceRole.Value))
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
                     "Please select a valid workspace role.";
 
                 return RedirectToAction(nameof(AdminMembershipManagement));
-            }
+            }   
 
             var userExists = _dbContext.Users
                 .AsNoTracking()
@@ -1067,7 +1069,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             {
                 UserId = userId,
                 WorkspaceId = selectedWorkspaceId,
-                Role = workspaceRole
+                Role = workspaceRole.Value
             });
 
             _dbContext.SaveChanges();
@@ -1134,7 +1136,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult UpdateWorkspaceMemberRole(int membershipId, WorkspaceRole workspaceRole)
+        public IActionResult UpdateWorkspaceMemberRole(int membershipId, WorkspaceRole? workspaceRole)
         {
             var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
             if (unauthenticatedRedirect is not null)
@@ -1155,7 +1157,9 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             var selectedWorkspaceId = workspaceSelectionContext.SelectedWorkspace.Id;
 
-            if (!Enum.IsDefined(typeof(WorkspaceRole), workspaceRole))
+            if (!ModelState.IsValid ||
+                workspaceRole is null ||
+                !Enum.IsDefined(typeof(WorkspaceRole), workspaceRole.Value))
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
                     "Please select a valid workspace role.";
@@ -1177,7 +1181,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             }
 
             if (membership.Role == WorkspaceRole.Owner &&
-                workspaceRole != WorkspaceRole.Owner &&
+                workspaceRole.Value != WorkspaceRole.Owner &&
                 WouldLeaveWorkspaceWithoutOwner(selectedWorkspaceId, membership.Id))
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
@@ -1186,7 +1190,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return RedirectToAction(nameof(AdminMembershipManagement));
             }
 
-            membership.Role = workspaceRole;
+            membership.Role = workspaceRole.Value;
             _dbContext.SaveChanges();
 
             TempData["WorkspaceMembershipManagementStatusMessage"] =
