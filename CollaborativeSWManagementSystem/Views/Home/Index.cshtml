@@ -10,6 +10,9 @@
     var adminCreateUserSuccessMessage = TempData["AdminCreateUserSuccessMessage"] as string;
     var adminCreateUserValidationMessage = ViewData["AdminCreateUserValidationMessage"] as string;
 
+    var workspaceMembershipManagementStatusMessage =
+        TempData["WorkspaceMembershipManagementStatusMessage"] as string;
+
     var canManageChannelsInSelectedWorkspace =
         Model.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
 
@@ -192,7 +195,8 @@
             background: rgba(255, 255, 255, 0.18);
         }
 
-    .channel-management-access-denied {
+    .channel-management-access-denied,
+    .workspace-management-access-denied {
         margin-bottom: 16px;
         padding: 12px 14px;
         border: 1px solid #fecaca;
@@ -1001,6 +1005,20 @@
             {
                 <div class="channel-management-access-denied" role="alert" aria-live="polite">
                     @channelManagementAccessDeniedMessage
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(adminCreateUserAccessDeniedMessage))
+            {
+                <div class="workspace-management-access-denied" role="alert" aria-live="polite">
+                    @adminCreateUserAccessDeniedMessage
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(workspaceMembershipManagementStatusMessage))
+            {
+                <div class="workspace-management-access-denied" role="alert" aria-live="polite">
+                    @workspaceMembershipManagementStatusMessage
                 </div>
             }
 

@@ -23,8 +23,15 @@ namespace CollaborativeSWManagementSystem.Controllers
 
         private const string ChannelManagementAccessDeniedMessage =
             "You do not have permission to manage channels in the selected workspace. Only workspace Owners and Admins can create, rename, or delete channels.";
+
         private const string AdminCreateUserAccessDeniedMessage =
             "You do not have permission to create users in the selected workspace.";
+
+        private const string WorkspaceMemberManagementAccessDeniedMessage =
+            "You do not have permission to manage workspace members in the selected workspace. Only workspace Owners and Admins can manage workspace members.";
+
+        private const string WorkspaceAccessRequestManagementAccessDeniedMessage =
+            "You do not have permission to manage workspace access requests in the selected workspace. Only workspace Owners and Admins can approve or reject workspace access requests.";
 
 
         private readonly ILogger<HomeController> _logger;
@@ -930,11 +937,17 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             if (workspaceSelectionContext.SelectedWorkspace is null)
             {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    "A selected workspace is required before workspace members can be managed.";
+
                 return RedirectToAction(nameof(Index));
             }
 
             if (!CanManageSelectedWorkspaceMemberships(workspaceSelectionContext.SelectedWorkspaceRole))
             {
+                TempData["WorkspaceMembershipManagementStatusMessage"] =
+                    WorkspaceMemberManagementAccessDeniedMessage;
+
                 return RedirectToAction(nameof(Index));
             }
 
@@ -1015,7 +1028,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 !CanManageSelectedWorkspaceMemberships(workspaceSelectionContext.SelectedWorkspaceRole))
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
-                    "You do not have permission to manage workspace members.";
+                    WorkspaceMemberManagementAccessDeniedMessage;
 
                 return RedirectToAction(nameof(Index));
             }
@@ -1097,7 +1110,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 !CanManageSelectedWorkspaceMemberships(workspaceSelectionContext.SelectedWorkspaceRole))
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
-                    "You do not have permission to manage workspace members.";
+                    WorkspaceMemberManagementAccessDeniedMessage;
 
                 return RedirectToAction(nameof(Index));
             }
@@ -1151,7 +1164,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 !CanManageSelectedWorkspaceMemberships(workspaceSelectionContext.SelectedWorkspaceRole))
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
-                    "You do not have permission to manage workspace members.";
+                    WorkspaceMemberManagementAccessDeniedMessage;
 
                 return RedirectToAction(nameof(Index));
             }
@@ -1216,7 +1229,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 !CanManageSelectedWorkspaceMemberships(workspaceSelectionContext.SelectedWorkspaceRole))
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
-                    "You do not have permission to manage workspace access requests.";
+                    WorkspaceAccessRequestManagementAccessDeniedMessage;
 
                 return RedirectToAction(nameof(Index));
             }
@@ -1286,7 +1299,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 !CanManageSelectedWorkspaceMemberships(workspaceSelectionContext.SelectedWorkspaceRole))
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
-                    "You do not have permission to manage workspace access requests.";
+                    WorkspaceAccessRequestManagementAccessDeniedMessage;
 
                 return RedirectToAction(nameof(Index));
             }
