@@ -914,6 +914,12 @@
             <label class="workspace-switcher-label" for="workspaceSwitcher">
                 Workspace
             </label>
+            @if (!string.IsNullOrWhiteSpace(switchWorkspaceFailureMessage))
+            {
+                <p class="workspace-switcher-empty">
+                    @switchWorkspaceFailureMessage
+                </p>
+            }
 
             @if (Model.AvailableWorkspaces != null && Model.AvailableWorkspaces.Any())
             {
@@ -933,13 +939,6 @@
                         }
                     </select>
                 </form>
-
-                @if (!string.IsNullOrWhiteSpace(switchWorkspaceFailureMessage))
-                {
-                    <p class="workspace-switcher-empty">
-                        @switchWorkspaceFailureMessage
-                    </p>
-                }
             }
             else
             {
@@ -947,6 +946,7 @@
                     No joined workspaces available.
                 </div>
             }
+
         </div>
 
         <div class="channel-heading">Channels</div>
