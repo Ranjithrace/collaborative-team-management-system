@@ -46,6 +46,8 @@
     var shouldShowCreateWorkspaceForm =
         !string.IsNullOrWhiteSpace(createWorkspaceValidationMessage) ||
         !string.IsNullOrWhiteSpace(createWorkspaceFailureMessage);
+
+    var switchWorkspaceFailureMessage = TempData["SwitchWorkspaceFailureMessage"] as string;
 }
 
 <style>
@@ -943,20 +945,29 @@
 
             @if (Model.AvailableWorkspaces != null && Model.AvailableWorkspaces.Any())
             {
-                <select id="workspaceSwitcher"
-                        class="workspace-switcher-select">
-                    @foreach (var workspace in Model.AvailableWorkspaces)
-                    {
-                        <option value="@workspace.Id"
-                                selected="@(workspace.Id == Model.SelectedWorkspaceId)">
-                            @workspace.Name
-                        </option>
-                    }
-                </select>
+                <form method="post" asp-action="SwitchWorkspace">
+                    @Html.AntiForgeryToken()
 
-                <p class="workspace-switcher-note">
-                    Switching will be added in a separate ticket.
-                </p>
+                    <select id="workspaceSwitcher"
+                            name="selectedWorkspaceId"
+                            class="workspace-switcher-select"
+                            onchange="this.form.submit()">
+                        @foreach (var workspace in Model.AvailableWorkspaces)
+                        {
+                            <option value="@workspace.Id"
+                                    selected="@(workspace.Id == Model.SelectedWorkspaceId ? "selected" : null)">
+                                @workspace.Name
+                            </option>
+                        }
+                    </select>
+                </form>
+
+                @if (!string.IsNullOrWhiteSpace(switchWorkspaceFailureMessage))
+                {
+                    <p class="workspace-switcher-empty">
+                        @switchWorkspaceFailureMessage
+                    </p>
+                }
             }
             else
             {
@@ -1833,18 +1844,6 @@
             });
 
         });
-    </script>
-
-    <script>
-        const workspaceSwitcher =
-            document.getElementById("workspaceSwitcher");
-
-        if (workspaceSwitcher) {
-            workspaceSwitcher.addEventListener("change", function () {
-                this.selectedIndex = [...this.options]
-                    .findIndex(option => option.defaultSelected);
-            });
-        }
     </script>
 
 }

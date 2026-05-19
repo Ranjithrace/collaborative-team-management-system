@@ -198,6 +198,45 @@ namespace CollaborativeSWManagementSystem.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult SwitchWorkspace(int selectedWorkspaceId)
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+            var authenticatedUserId = authenticatedUser is null
+                ? null
+                : ResolveAuthenticatedUserId(authenticatedUser);
+
+            if (authenticatedUserId is null)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            var isMember = _dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Any(membership =>
+                    membership.UserId == authenticatedUserId.Value &&
+                    membership.WorkspaceId == selectedWorkspaceId);
+
+            if (!isMember)
+            {
+                TempData["SwitchWorkspaceFailureMessage"] =
+                    "Workspace could not be switched because it is not available to your account.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            HttpContext.Session.SetInt32(SelectedWorkspaceIdSessionKey, selectedWorkspaceId);
+
+            return RedirectToAction(nameof(Index));
+        }
+
         [HttpGet]
         public IActionResult LoadOlderMessages(int channelId, int loadedCount, int take = InitialMessagePageSize)
         {
