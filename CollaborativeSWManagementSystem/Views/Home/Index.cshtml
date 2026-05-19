@@ -775,7 +775,94 @@
         .message-scroll-container {
             min-height: 500px;
         }
+
+        .workspace-switcher {
+            margin-bottom: 16px;
+        }
+
+        .workspace-switcher-label {
+            display: block;
+            margin-bottom: 6px;
+            color: #b9bbbe;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .workspace-switcher-select {
+            width: 100%;
+            padding: 9px 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: #5865f2;
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+            .workspace-switcher-select:hover {
+                background-color: #4752c4;
+            }
+
+            .workspace-switcher-select:focus {
+                outline: none;
+                background-color: #4752c4;
+                box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12), 0 0 0 4px rgba(88, 101, 242, 0.35);
+            }
+
+            .workspace-switcher-select:active {
+                transform: scale(0.98);
+            }
+
+            .workspace-switcher-select option {
+                background-color: #2f3136;
+                color: #ffffff;
+            }
     }
+
+    .workspace-switcher select.workspace-switcher-select {
+        width: 100%;
+        padding: 9px 36px 9px 12px;
+        border: none;
+        border-radius: 8px;
+        background-color: #5865f2 !important;
+        color: #ffffff !important;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        background-size: 16px;
+        transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+        .workspace-switcher select.workspace-switcher-select:hover {
+            background-color: #4752c4 !important;
+        }
+
+        .workspace-switcher select.workspace-switcher-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(255,255,255,0.1), 0 0 0 4px rgba(88,101,242,0.35);
+        }
+
+        .workspace-switcher select.workspace-switcher-select option {
+            background-color: #2f3136;
+            color: white;
+        }
+
+    color: #ffffff;
+        }
 </style>
 
 <div class="app-shell">
@@ -848,6 +935,36 @@
                 </div>
             </form>
         </section>
+        
+        <div class="workspace-switcher">
+            <label class="workspace-switcher-label" for="workspaceSwitcher">
+                Workspace
+            </label>
+
+            @if (Model.AvailableWorkspaces != null && Model.AvailableWorkspaces.Any())
+            {
+                <select id="workspaceSwitcher"
+                        class="workspace-switcher-select">
+                    @foreach (var workspace in Model.AvailableWorkspaces)
+                    {
+                        <option value="@workspace.Id"
+                                selected="@(workspace.Id == Model.SelectedWorkspaceId)">
+                            @workspace.Name
+                        </option>
+                    }
+                </select>
+
+                <p class="workspace-switcher-note">
+                    Switching will be added in a separate ticket.
+                </p>
+            }
+            else
+            {
+                <div class="workspace-switcher-empty">
+                    No joined workspaces available.
+                </div>
+            }
+        </div>
 
         <div class="channel-heading">Channels</div>
 
@@ -1716,6 +1833,18 @@
             });
 
         });
+    </script>
+
+    <script>
+        const workspaceSwitcher =
+            document.getElementById("workspaceSwitcher");
+
+        if (workspaceSwitcher) {
+            workspaceSwitcher.addEventListener("change", function () {
+                this.selectedIndex = [...this.options]
+                    .findIndex(option => option.defaultSelected);
+            });
+        }
     </script>
 
 }
