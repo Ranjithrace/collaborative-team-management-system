@@ -760,71 +760,19 @@
         .admin-create-user-form-cancel-button:hover {
             background: rgba(255, 255, 255, 0.18);
         }
-    @@media (max-width: 900px) {
-        .app-shell {
-            flex-direction: column;
-            height: auto;
-            margin: 0;
-            border-radius: 0;
-        }
 
-        .sidebar {
-            width: 100%;
-        }
+    .workspace-switcher {
+        margin-bottom: 16px;
+    }
 
-        .message-scroll-container {
-            min-height: 500px;
-        }
-
-        .workspace-switcher {
-            margin-bottom: 16px;
-        }
-
-        .workspace-switcher-label {
-            display: block;
-            margin-bottom: 6px;
-            color: #b9bbbe;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-
-        .workspace-switcher-select {
-            width: 100%;
-            padding: 9px 12px;
-            border: none;
-            border-radius: 8px;
-            background-color: #5865f2;
-            color: #ffffff;
-            font-size: 0.9rem;
-            font-weight: 700;
-            cursor: pointer;
-            appearance: none;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-        }
-
-            .workspace-switcher-select:hover {
-                background-color: #4752c4;
-            }
-
-            .workspace-switcher-select:focus {
-                outline: none;
-                background-color: #4752c4;
-                box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12), 0 0 0 4px rgba(88, 101, 242, 0.35);
-            }
-
-            .workspace-switcher-select:active {
-                transform: scale(0.98);
-            }
-
-            .workspace-switcher-select option {
-                background-color: #2f3136;
-                color: #ffffff;
-            }
+    .workspace-switcher-label {
+        display: block;
+        margin-bottom: 6px;
+        color: #94a3b8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
     }
 
     .workspace-switcher select.workspace-switcher-select {
@@ -861,8 +809,32 @@
             color: white;
         }
 
-    color: #ffffff;
+    .workspace-switcher-note,
+    .workspace-switcher-empty {
+        margin: 8px 0 0;
+        color: #cbd5e1;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+
+    @@media (max-width: 900px) {
+        .app-shell {
+            flex-direction: column;
+            height: auto;
+            margin: 0;
+            border-radius: 0;
         }
+
+        .sidebar {
+            width: 100%;
+        }
+
+        .message-scroll-container {
+            min-height: 500px;
+        }
+    }f
+    
 </style>
 
 <div class="app-shell">
