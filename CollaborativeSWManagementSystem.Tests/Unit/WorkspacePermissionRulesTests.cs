@@ -3,9 +3,13 @@ using Xunit;
 
 namespace CollaborativeSWManagementSystem.Tests.Unit
 {
+    [Trait("Jira", "CSMS-147")]
+    [Trait("Area", "SelectedWorkspacePermissions")]
     public class WorkspacePermissionRulesTests
     {
         [Theory]
+        [Trait("Jira", "CSMS-120")]
+        [Trait("Area", "ChannelManagementPermissions")]
         [InlineData(WorkspaceRole.Owner, true)]
         [InlineData(WorkspaceRole.Admin, true)]
         [InlineData(WorkspaceRole.Coder, false)]
@@ -20,6 +24,9 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
         }
 
         [Theory]
+        [Trait("Jira", "CSMS-118")]
+        [Trait("Jira", "CSMS-135")]
+        [Trait("Area", "WorkspaceMemberManagementPermissions")]
         [InlineData(WorkspaceRole.Owner, true)]
         [InlineData(WorkspaceRole.Admin, true)]
         [InlineData(WorkspaceRole.Coder, false)]
@@ -34,6 +41,9 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
         }
 
         [Theory]
+        [Trait("Jira", "CSMS-118")]
+        [Trait("Jira", "CSMS-135")]
+        [Trait("Area", "WorkspaceRoleAssignment")]
         [InlineData(WorkspaceRole.Owner, WorkspaceRole.Owner, true)]
         [InlineData(WorkspaceRole.Owner, WorkspaceRole.Admin, true)]
         [InlineData(WorkspaceRole.Owner, WorkspaceRole.Coder, true)]
@@ -57,6 +67,9 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
         }
 
         [Theory]
+        [Trait("Jira", "CSMS-118")]
+        [Trait("Jira", "CSMS-135")]
+        [Trait("Area", "WorkspaceMemberRemoval")]
         [InlineData(WorkspaceRole.Owner, WorkspaceRole.Owner, true)]
         [InlineData(WorkspaceRole.Owner, WorkspaceRole.Admin, true)]
         [InlineData(WorkspaceRole.Owner, WorkspaceRole.Coder, true)]
@@ -78,6 +91,9 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
         }
 
         [Theory]
+        [Trait("Jira", "CSMS-118")]
+        [Trait("Jira", "CSMS-135")]
+        [Trait("Area", "WorkspaceRoleUpdate")]
         [InlineData(WorkspaceRole.Owner, WorkspaceRole.Owner, WorkspaceRole.Member, true)]
         [InlineData(WorkspaceRole.Owner, WorkspaceRole.Member, WorkspaceRole.Owner, true)]
         [InlineData(WorkspaceRole.Admin, WorkspaceRole.Member, WorkspaceRole.Coder, true)]

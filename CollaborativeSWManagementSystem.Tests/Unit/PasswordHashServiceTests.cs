@@ -3,6 +3,9 @@ using Xunit;
 
 namespace CollaborativeSWManagementSystem.Tests.Unit
 {
+    [Trait("Jira", "CSMS-107")]
+    [Trait("Jira", "CSMS-147")]
+    [Trait("Area", "AuthenticationSecurity")]
     public class PasswordHashServiceTests
     {
         private readonly PasswordHashService _passwordHashService = new();
