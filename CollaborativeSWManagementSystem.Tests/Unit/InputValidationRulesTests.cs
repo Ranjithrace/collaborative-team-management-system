@@ -3,9 +3,16 @@ using Xunit;
 
 namespace CollaborativeSWManagementSystem.Tests.Unit
 {
+    [Trait("Jira", "CSMS-147")]
+    [Trait("Area", "InputValidation")]
     public class InputValidationRulesTests
     {
         [Theory]
+        [Trait("Jira", "CSMS-14")]
+        [Trait("Jira", "CSMS-25")]
+        [Trait("Jira", "CSMS-68")]
+        [Trait("Jira", "CSMS-134")]
+        [Trait("Area", "RequiredTextValidation")]
         [InlineData("")]
         [InlineData("   ")]
         [InlineData("\t")]
@@ -17,6 +24,11 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
         }
 
         [Theory]
+        [Trait("Jira", "CSMS-14")]
+        [Trait("Jira", "CSMS-25")]
+        [Trait("Jira", "CSMS-68")]
+        [Trait("Jira", "CSMS-134")]
+        [Trait("Area", "RequiredTextValidation")]
         [InlineData("hello")]
         [InlineData("  hello  ")]
         public void HasRequiredText_WithNonEmptyValue_ReturnsTrue(string value)
@@ -27,6 +39,8 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-24")]
+        [Trait("Area", "MessageValidation")]
         public void IsWithinMaxLength_WithOverLimitMessage_ReturnsFalse()
         {
             var message = new string('a', MessageConstraints.MaxMessageLength + 1);
@@ -39,6 +53,8 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-24")]
+        [Trait("Area", "MessageValidation")]
         public void IsWithinMaxLength_WithMaxLengthMessage_ReturnsTrue()
         {
             var message = new string('a', MessageConstraints.MaxMessageLength);
@@ -51,6 +67,8 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-40")]
+        [Trait("Area", "ChannelValidation")]
         public void IsWithinMaxLength_WithOverLimitChannelName_ReturnsFalse()
         {
             var channelName = new string('c', ChannelConstraints.MaxChannelNameLength + 1);
@@ -63,6 +81,8 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-134")]
+        [Trait("Area", "WorkspaceValidation")]
         public void IsWithinMaxLength_WithOverLimitWorkspaceName_ReturnsFalse()
         {
             var workspaceName = new string('w', WorkspaceConstraints.MaxWorkspaceNameLength + 1);
@@ -75,6 +95,9 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
         }
 
         [Theory]
+        [Trait("Jira", "CSMS-38")]
+        [Trait("Jira", "CSMS-68")]
+        [Trait("Area", "NormalizedTextComparison")]
         [InlineData("general", "general")]
         [InlineData(" General ", "general")]
         [InlineData("General   Chat", "general chat")]
@@ -89,6 +112,11 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-14")]
+        [Trait("Jira", "CSMS-25")]
+        [Trait("Jira", "CSMS-68")]
+        [Trait("Jira", "CSMS-134")]
+        [Trait("Area", "RequiredTextValidation")]
         public void HasRequiredText_WithNullValue_ReturnsFalse()
         {
             var result = InputValidationRules.HasRequiredText(null);
@@ -97,14 +125,23 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-24")]
+        [Trait("Jira", "CSMS-40")]
+        [Trait("Jira", "CSMS-134")]
+        [Trait("Area", "MaxLengthValidation")]
         public void IsWithinMaxLength_WithNullValue_ReturnsTrue()
         {
-            var result = InputValidationRules.IsWithinMaxLength(null, MessageConstraints.MaxMessageLength);
+            var result = InputValidationRules.IsWithinMaxLength(
+                null,
+                MessageConstraints.MaxMessageLength);
 
             Assert.True(result);
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-38")]
+        [Trait("Jira", "CSMS-68")]
+        [Trait("Area", "NormalizedTextComparison")]
         public void NormalizeTextForComparison_WithNullValue_ReturnsEmptyString()
         {
             var result = InputValidationRules.NormalizeTextForComparison(null);
