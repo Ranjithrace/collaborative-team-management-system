@@ -253,3 +253,67 @@ The global role is kept for existing authentication/session compatibility. Sprin
 
 ## Code Ownership
 A `CODEOWNERS` file is configured for the repository so code owner review can be enforced for pull requests when needed.
+
+
+## Running Playwright Smoke Tests
+
+The CSMS Playwright smoke tests are browser/system tests. They open the real MVC application in a browser, so the app must be running locally before the tests start.
+
+These tests are opt-in. A normal `dotnet test` run may skip them unless `CSMS_RUN_PLAYWRIGHT_SMOKE=true` is set. Skipped Playwright tests should not be counted as executed smoke-test evidence.
+
+Use two terminals:
+
+- Terminal 1 keeps the MVC app running.
+- Terminal 2 installs Playwright Chromium if needed and runs the smoke tests against the running app.
+
+Open both terminals in the `CollaborativeSWManagementSystem` main project folder:
+
+```text
+path\to\Collaborative-SW-Management-System\CollaborativeSWManagementSystem
+```
+
+### Terminal 1 — run the MVC app
+
+```powershell
+dotnet restore
+dotnet ef database update
+dotnet build
+dotnet run
+```
+
+Keep this terminal open until the app shows:
+
+```text
+Now listening on: http://localhost:5292
+Application started.
+```
+
+### Terminal 2 — run the Playwright smoke tests
+
+```powershell
+dotnet build ..\CollaborativeSWManagementSystem.Tests\CollaborativeSWManagementSystem.Tests.csproj
+
+powershell -ExecutionPolicy Bypass -File ..\CollaborativeSWManagementSystem.Tests\bin\Debug\net8.0\playwright.ps1 install chromium
+
+$env:CSMS_RUN_PLAYWRIGHT_SMOKE="true"
+$env:CSMS_BASE_URL="http://localhost:5292"
+
+dotnet test ..\CollaborativeSWManagementSystem.Tests\CollaborativeSWManagementSystem.Tests.csproj --filter "Category=SystemSmoke" --logger "trx;LogFileName=CSMS-148-playwright-smoke.trx" --results-directory ..\CollaborativeSWManagementSystem.Tests\TestResults
+
+Remove-Item Env:\CSMS_RUN_PLAYWRIGHT_SMOKE
+Remove-Item Env:\CSMS_BASE_URL
+```
+
+Expected result:
+
+```text
+Test summary: total: 8; failed: 0; succeeded: 8; skipped: 0
+```
+
+After the tests finish, stop the app in Terminal 1 with `Ctrl + C`.
+
+Generated smoke-test evidence is written under:
+
+```text
+CollaborativeSWManagementSystem.Tests/TestResults/
+```
