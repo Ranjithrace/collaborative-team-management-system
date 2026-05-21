@@ -1,0 +1,175 @@
+name: .NET Build and Test
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  SOLUTION_PATH: CollaborativeSWManagementSystem/CollaborativeSWManagementSystem.sln
+  MAIN_PROJECT_PATH: CollaborativeSWManagementSystem/CollaborativeSWManagementSystem.csproj
+  TEST_PROJECT_PATH: CollaborativeSWManagementSystem.Tests/CollaborativeSWManagementSystem.Tests.csproj
+
+jobs:
+  build-and-test:
+    name: Restore, build, unit/integration tests, and repository checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for committed SQLite/local database files
+        shell: bash
+        run: |
+          echo "Checking tracked repository files for local SQLite/database artifacts..."
+
+          forbidden_files="$(git ls-files | grep -Ei '\.(db|sqlite|sqlite3|db-shm|db-wal)$' || true)"
+
+          if [ -n "$forbidden_files" ]; then
+            echo "Committed local database files were found:"
+            echo "$forbidden_files"
+            echo "Remove these files from the repository. Local database artifacts must not be committed."
+            exit 1
+          fi
+
+          echo "No committed SQLite/local database files found."
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore solution
+        run: dotnet restore "${{ env.SOLUTION_PATH }}"
+
+      - name: Build solution
+        run: dotnet build "${{ env.SOLUTION_PATH }}" --configuration Release --no-restore
+
+      - name: Run unit and integration tests
+        run: >
+          dotnet test "${{ env.SOLUTION_PATH }}"
+          --configuration Release
+          --no-build
+          --filter "Category!=SystemSmoke"
+          --logger "trx;LogFileName=csms-unit-integration-tests.trx"
+          --results-directory TestResults/UnitIntegration
+
+      - name: Upload unit/integration test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-integration-test-results
+          path: TestResults/UnitIntegration/*.trx
+          if-no-files-found: warn
+
+  playwright-smoke-tests:
+    name: Playwright browser smoke tests
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      CSMS_BASE_URL: http://localhost:5292
+      CSMS_RUN_PLAYWRIGHT_SMOKE: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore solution
+        run: dotnet restore "${{ env.SOLUTION_PATH }}"
+
+      - name: Build solution
+        run: dotnet build "${{ env.SOLUTION_PATH }}" --configuration Release --no-restore
+
+      - name: Install EF Core CLI
+        run: dotnet tool install --global dotnet-ef --version 8.*
+
+      - name: Apply database migrations for smoke-test app
+        run: >
+          dotnet ef database update
+          --project "${{ env.MAIN_PROJECT_PATH }}"
+          --startup-project "${{ env.MAIN_PROJECT_PATH }}"
+          --configuration Release
+
+      - name: Install Playwright Chromium
+        run: pwsh CollaborativeSWManagementSystem.Tests/bin/Release/net8.0/playwright.ps1 install --with-deps chromium
+
+      - name: Start CSMS MVC app
+        shell: bash
+        run: |
+          dotnet run \
+            --project "${{ env.MAIN_PROJECT_PATH }}" \
+            --configuration Release \
+            --no-build \
+            --urls "${{ env.CSMS_BASE_URL }}" \
+            > csms-app.log 2>&1 &
+
+          echo $! > csms-app.pid
+
+      - name: Wait for CSMS MVC app
+        shell: bash
+        run: |
+          echo "Waiting for CSMS MVC app at $CSMS_BASE_URL..."
+
+          for attempt in {1..40}; do
+            if curl --fail --silent "$CSMS_BASE_URL/Home/Login" > /dev/null; then
+              echo "CSMS MVC app is responding."
+              exit 0
+            fi
+
+            echo "App not ready yet. Attempt $attempt/40..."
+            sleep 2
+          done
+
+          echo "CSMS MVC app did not start in time."
+          echo "Application log:"
+          cat csms-app.log
+          exit 1
+
+      - name: Run Playwright smoke tests
+        run: >
+          dotnet test "${{ env.TEST_PROJECT_PATH }}"
+          --configuration Release
+          --no-build
+          --filter "Category=SystemSmoke"
+          --logger "trx;LogFileName=csms-148-playwright-smoke.trx"
+          --results-directory TestResults/Playwright
+
+      - name: Upload Playwright TRX test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-smoke-test-results
+          path: TestResults/Playwright/*.trx
+          if-no-files-found: warn
+
+      - name: Upload Playwright screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-smoke-evidence
+          path: CollaborativeSWManagementSystem.Tests/TestResults/PlaywrightSmoke/**
+          if-no-files-found: warn
+
+      - name: Upload app log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: csms-app-log
+          path: csms-app.log
+          if-no-files-found: warn
