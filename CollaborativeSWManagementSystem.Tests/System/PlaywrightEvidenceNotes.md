@@ -2,7 +2,7 @@
 
 ## Scope
 
-These tests cover browser/system smoke verification only. They do not add product behavior, unit tests, database-backed integration test assertions, GitHub Actions workflow setup, password-management features, file upload, search, custom roles, or message edit/delete behavior.
+These tests cover browser/system smoke verification only. They do not add product behavior, unit tests, database-backed integration test assertions, GitHub Actions workflow setup, password-management features, file upload, search, custom roles, workspace lifecycle behavior, or message edit/delete behavior.
 
 ## Why these tests are opt-in
 
@@ -10,48 +10,55 @@ The Playwright smoke tests open the real CSMS MVC application in a browser. Beca
 
 The tests are skipped during normal `dotnet test` runs unless `CSMS_RUN_PLAYWRIGHT_SMOKE=true` is set. This allows normal unit and integration tests to run without requiring the browser app to be started.
 
-Skipped Playwright tests should not be counted as executed smoke-test evidence. Smoke-test evidence is valid only when the tests actually run with `CSMS_RUN_PLAYWRIGHT_SMOKE=true`.
+Skipped Playwright tests should not be counted as executed smoke-test evidence. Smoke-test evidence is valid only when the tests actually run with `CSMS_RUN_PLAYWRIGHT_SMOKE=true` and the result shows the smoke tests passed.
 
 ## Local run assumptions
 
 - The CSMS MVC application is running locally before the smoke tests start.
 - `CSMS_BASE_URL` points to the running app, defaulting to `http://localhost:5292`.
-- The local database has the Sprint 5/6 seeded demo users and default workspace data applied through EF Core migrations.
+- The local database has the expected Sprint 5/6 seeded demo users and default workspace data applied through EF Core migrations.
 - Playwright browser binaries have been installed for the test project.
+- The test project has been built before running `playwright.ps1`, because the Playwright install script is generated under `bin\Debug\net8.0` during build.
 
 ## How to run CSMS-148 Playwright smoke tests
 
 Use two terminals because Terminal 1 must keep the MVC app running while Terminal 2 runs the browser smoke tests against it.
 
-### Terminal 1 — from the main project folder
+Open both terminals in the `CollaborativeSWManagementSystem` main project folder:
+
+```text
+path\to\Collaborative-SW-Management-System\CollaborativeSWManagementSystem
+```
+
+### Terminal 1 — run the MVC app and keep it open
 
 ```powershell
-cd C:\Users\salvi\source\repos\Collaborative-SW-Management-System\CollaborativeSWManagementSystem
-
 dotnet restore
 dotnet ef database update
 dotnet build
 dotnet run
 ```
 
-Keep this terminal open. Wait until the app shows:
+Keep Terminal 1 open. Wait until the app shows:
 
 ```text
 Now listening on: http://localhost:5292
 Application started.
 ```
 
-### Terminal 2 — from the main project folder
+Do not press `Ctrl + C` until the smoke tests have finished in Terminal 2.
+
+### Terminal 2 — build test project, install Chromium, and run smoke tests
 
 ```powershell
-cd C:\Users\salvi\source\repos\Collaborative-SW-Management-System\CollaborativeSWManagementSystem
+dotnet build ..\CollaborativeSWManagementSystem.Tests\CollaborativeSWManagementSystem.Tests.csproj
 
 powershell -ExecutionPolicy Bypass -File ..\CollaborativeSWManagementSystem.Tests\bin\Debug\net8.0\playwright.ps1 install chromium
 
 $env:CSMS_RUN_PLAYWRIGHT_SMOKE="true"
 $env:CSMS_BASE_URL="http://localhost:5292"
 
-dotnet test ..\CollaborativeSWManagementSystem.Tests\CollaborativeSWManagementSystem.Tests.csproj --filter "Category=SystemSmoke" --logger "trx;LogFileName=CSMS-148-playwright-smoke.trx"
+dotnet test ..\CollaborativeSWManagementSystem.Tests\CollaborativeSWManagementSystem.Tests.csproj --filter "Category=SystemSmoke" --logger "trx;LogFileName=CSMS-148-playwright-smoke.trx" --results-directory ..\CollaborativeSWManagementSystem.Tests\TestResults
 
 Remove-Item Env:\CSMS_RUN_PLAYWRIGHT_SMOKE
 Remove-Item Env:\CSMS_BASE_URL
@@ -80,8 +87,14 @@ When `CSMS_RUN_PLAYWRIGHT_SMOKE=true` is set, each smoke test writes a final scr
 CollaborativeSWManagementSystem.Tests/TestResults/PlaywrightSmoke/
 ```
 
-The TRX result is generated at:
+The deterministic TRX result path is:
 
 ```text
 CollaborativeSWManagementSystem.Tests/TestResults/CSMS-148-playwright-smoke.trx
+```
+
+This TRX path is produced by running `dotnet test` with:
+
+```powershell
+--results-directory ..\CollaborativeSWManagementSystem.Tests\TestResults
 ```
