@@ -971,26 +971,21 @@ namespace CollaborativeSWManagementSystem.Controllers
 
         private static bool CanManageSelectedWorkspaceMemberships(WorkspaceRole? selectedWorkspaceRole)
         {
-            return selectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
-        }
-
-        private static bool IsPrivilegedWorkspaceRole(WorkspaceRole role)
-        {
-            return role is WorkspaceRole.Owner or WorkspaceRole.Admin;
+            return WorkspacePermissionRules.CanManageWorkspaceMemberships(selectedWorkspaceRole);
         }
 
         private static bool CanAssignWorkspaceRole(WorkspaceRole? actingWorkspaceRole, WorkspaceRole roleToAssign)
         {
-            return actingWorkspaceRole == WorkspaceRole.Owner ||
-                   (actingWorkspaceRole == WorkspaceRole.Admin &&
-                    !IsPrivilegedWorkspaceRole(roleToAssign));
+            return WorkspacePermissionRules.CanAssignWorkspaceRole(actingWorkspaceRole, roleToAssign);
         }
 
-        private static bool CanManageExistingWorkspaceMemberRole(WorkspaceRole? actingWorkspaceRole, WorkspaceRole targetMemberRole)
+        private static bool CanManageExistingWorkspaceMemberRole(
+            WorkspaceRole? actingWorkspaceRole,
+            WorkspaceRole targetMemberRole)
         {
-            return actingWorkspaceRole == WorkspaceRole.Owner ||
-                   (actingWorkspaceRole == WorkspaceRole.Admin &&
-                    !IsPrivilegedWorkspaceRole(targetMemberRole));
+            return WorkspacePermissionRules.CanManageExistingWorkspaceMemberRole(
+                actingWorkspaceRole,
+                targetMemberRole);
         }
 
         private static bool CanUpdateWorkspaceMemberRole(
@@ -998,10 +993,10 @@ namespace CollaborativeSWManagementSystem.Controllers
             WorkspaceRole currentMemberRole,
             WorkspaceRole requestedRole)
         {
-            return actingWorkspaceRole == WorkspaceRole.Owner ||
-                   (actingWorkspaceRole == WorkspaceRole.Admin &&
-                    !IsPrivilegedWorkspaceRole(currentMemberRole) &&
-                    !IsPrivilegedWorkspaceRole(requestedRole));
+            return WorkspacePermissionRules.CanUpdateWorkspaceMemberRole(
+                actingWorkspaceRole,
+                currentMemberRole,
+                requestedRole);
         }
 
         private bool WouldLeaveWorkspaceWithoutOwner(int workspaceId, int membershipId)
@@ -1488,7 +1483,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
         private static string NormalizeChannelNameForComparison(string name)
         {
-            return Regex.Replace(name.Trim(), @"\s+", " ").ToLowerInvariant();
+            return InputValidationRules.NormalizeTextForComparison(name);
         }
 
         private void SetChannelManagementAccessDeniedFeedbackForAuthenticatedUser()
@@ -1503,8 +1498,8 @@ namespace CollaborativeSWManagementSystem.Controllers
         {
             var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
 
-            return workspaceSelectionContext.SelectedWorkspace is not null
-                && workspaceSelectionContext.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
+            return workspaceSelectionContext.SelectedWorkspace is not null &&
+                   WorkspacePermissionRules.CanManageChannels(workspaceSelectionContext.SelectedWorkspaceRole);
         }
 
         private void SetSelectedWorkspaceRoleForLayout(WorkspaceRole? selectedWorkspaceRole)

@@ -1,0 +1,47 @@
+﻿namespace CollaborativeSWManagementSystem.Models
+{
+    public static class WorkspacePermissionRules
+    {
+        public static bool CanManageChannels(WorkspaceRole? selectedWorkspaceRole)
+        {
+            return selectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
+        }
+
+        public static bool CanManageWorkspaceMemberships(WorkspaceRole? selectedWorkspaceRole)
+        {
+            return selectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
+        }
+
+        public static bool IsPrivilegedWorkspaceRole(WorkspaceRole role)
+        {
+            return role is WorkspaceRole.Owner or WorkspaceRole.Admin;
+        }
+
+        public static bool CanAssignWorkspaceRole(WorkspaceRole? actingWorkspaceRole, WorkspaceRole roleToAssign)
+        {
+            return actingWorkspaceRole == WorkspaceRole.Owner ||
+                   actingWorkspaceRole == WorkspaceRole.Admin &&
+                   !IsPrivilegedWorkspaceRole(roleToAssign);
+        }
+
+        public static bool CanManageExistingWorkspaceMemberRole(
+            WorkspaceRole? actingWorkspaceRole,
+            WorkspaceRole targetMemberRole)
+        {
+            return actingWorkspaceRole == WorkspaceRole.Owner ||
+                   actingWorkspaceRole == WorkspaceRole.Admin &&
+                   !IsPrivilegedWorkspaceRole(targetMemberRole);
+        }
+
+        public static bool CanUpdateWorkspaceMemberRole(
+            WorkspaceRole? actingWorkspaceRole,
+            WorkspaceRole currentMemberRole,
+            WorkspaceRole requestedRole)
+        {
+            return actingWorkspaceRole == WorkspaceRole.Owner ||
+                   actingWorkspaceRole == WorkspaceRole.Admin &&
+                   !IsPrivilegedWorkspaceRole(currentMemberRole) &&
+                   !IsPrivilegedWorkspaceRole(requestedRole);
+        }
+    }
+}
