@@ -6,8 +6,7 @@ namespace CollaborativeSWManagementSystem.Tests.System;
 
 [Collection(PlaywrightSmokeTestCollection.Name)]
 [Trait("Jira", "CSMS-148")]
-[Trait("ParentJira", "CSMS-136")]
-[Trait("TestType", "PlaywrightSystemSmoke")]
+[Trait("Area", "PlaywrightSystemSmoke")]
 public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
 {
     public CsmsCriticalFlowSmokeTests(ITestOutputHelper output)
@@ -17,8 +16,11 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
 
     [PlaywrightSmokeFact]
     [Trait("Category", "SystemSmoke")]
-    [Trait("Jira", "CSMS-148")]
-    [Trait("ParentJira", "CSMS-136")]
+    [Trait("Jira", "CSMS-80")]
+    [Trait("Jira", "CSMS-101")]
+    [Trait("Jira", "CSMS-107")]
+    [Trait("Jira", "CSMS-119")]
+    [Trait("Jira", "CSMS-124")]
     [Trait("Area", "Authentication")]
     [Trait("Flow", "ValidLogin")]
     public async Task Valid_login_shows_seeded_default_workspace_and_general_channel()
@@ -38,8 +40,8 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
 
     [PlaywrightSmokeFact]
     [Trait("Category", "SystemSmoke")]
-    [Trait("Jira", "CSMS-148")]
-    [Trait("ParentJira", "CSMS-136")]
+    [Trait("Jira", "CSMS-100")]
+    [Trait("Jira", "CSMS-107")]
     [Trait("Area", "Authentication")]
     [Trait("Flow", "FailedLogin")]
     public async Task Failed_login_shows_understandable_error_feedback()
@@ -63,8 +65,10 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
 
     [PlaywrightSmokeFact]
     [Trait("Category", "SystemSmoke")]
-    [Trait("Jira", "CSMS-148")]
-    [Trait("ParentJira", "CSMS-136")]
+    [Trait("Jira", "CSMS-102")]
+    [Trait("Jira", "CSMS-111")]
+    [Trait("Jira", "CSMS-124")]
+    [Trait("Jira", "CSMS-133")]
     [Trait("Area", "WorkspaceSwitching")]
     [Trait("Flow", "WorkspaceSwitchingAndScoping")]
     public async Task Workspace_switching_refreshes_visible_channels_and_messages_without_cross_workspace_leaks()
@@ -113,8 +117,9 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
 
     [PlaywrightSmokeFact]
     [Trait("Category", "SystemSmoke")]
-    [Trait("Jira", "CSMS-148")]
-    [Trait("ParentJira", "CSMS-136")]
+    [Trait("Jira", "CSMS-120")]
+    [Trait("Jira", "CSMS-131")]
+    [Trait("Jira", "CSMS-135")]
     [Trait("Area", "SelectedWorkspaceRoles")]
     [Trait("Flow", "WorkspaceAdminRoleVisibility")]
     public async Task Workspace_admin_membership_role_shows_channel_and_workspace_management_actions()
@@ -135,8 +140,9 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
 
     [PlaywrightSmokeFact]
     [Trait("Category", "SystemSmoke")]
-    [Trait("Jira", "CSMS-148")]
-    [Trait("ParentJira", "CSMS-136")]
+    [Trait("Jira", "CSMS-120")]
+    [Trait("Jira", "CSMS-131")]
+    [Trait("Jira", "CSMS-135")]
     [Trait("Area", "SelectedWorkspaceRoles")]
     [Trait("Flow", "WorkspaceCoderRoleRestrictions")]
     public async Task Workspace_coder_membership_role_hides_admin_only_management_actions()
@@ -158,8 +164,9 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
 
     [PlaywrightSmokeFact]
     [Trait("Category", "SystemSmoke")]
-    [Trait("Jira", "CSMS-148")]
-    [Trait("ParentJira", "CSMS-136")]
+    [Trait("Jira", "CSMS-14")]
+    [Trait("Jira", "CSMS-24")]
+    [Trait("Jira", "CSMS-124")]
     [Trait("Area", "Messaging")]
     [Trait("Flow", "ValidMessageSend")]
     public async Task Valid_message_send_adds_new_message_to_selected_channel()
@@ -181,8 +188,8 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
 
     [PlaywrightSmokeFact]
     [Trait("Category", "SystemSmoke")]
-    [Trait("Jira", "CSMS-148")]
-    [Trait("ParentJira", "CSMS-136")]
+    [Trait("Jira", "CSMS-14")]
+    [Trait("Jira", "CSMS-24")]
     [Trait("Area", "MessagingValidation")]
     [Trait("Flow", "EmptyMessageValidation")]
     public async Task Message_validation_blocks_empty_message_submission_with_visible_feedback()
@@ -200,8 +207,12 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
 
     [PlaywrightSmokeFact]
     [Trait("Category", "SystemSmoke")]
-    [Trait("Jira", "CSMS-148")]
-    [Trait("ParentJira", "CSMS-136")]
+    [Trait("Jira", "CSMS-48")]
+    [Trait("Jira", "CSMS-49")]
+    [Trait("Jira", "CSMS-68")]
+    [Trait("Jira", "CSMS-120")]
+    [Trait("Jira", "CSMS-126")]
+    [Trait("Jira", "CSMS-128")]
     [Trait("Area", "ChannelManagement")]
     [Trait("Flow", "ChannelCreateRenameDelete")]
     public async Task Channel_create_rename_and_delete_flow_works_for_workspace_admin_role()

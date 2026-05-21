@@ -133,11 +133,36 @@ public abstract class PlaywrightSmokeTestBase
 
     protected static async Task ExpectTextNotVisibleAsync(IPage page, string text)
     {
-        await page.WaitForTimeoutAsync(250);
-        var locator = page.GetByText(text, new PageGetByTextOptions { Exact = false });
-        var visible = await IsAnyVisibleAsync(locator);
+        const int timeoutMs = 3_000;
+        const int pollIntervalMs = 100;
+        const int requiredStableHiddenChecks = 3;
 
-        Assert.False(visible, $"Text should not be visible: {text}");
+        var deadline = DateTimeOffset.UtcNow.AddMilliseconds(timeoutMs);
+        var stableHiddenChecks = 0;
+
+        while (DateTimeOffset.UtcNow < deadline)
+        {
+            var locator = page.GetByText(text, new PageGetByTextOptions { Exact = false });
+            var visible = await IsAnyVisibleAsync(locator);
+
+            if (!visible)
+            {
+                stableHiddenChecks++;
+
+                if (stableHiddenChecks >= requiredStableHiddenChecks)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                stableHiddenChecks = 0;
+            }
+
+            await page.WaitForTimeoutAsync(pollIntervalMs);
+        }
+
+        Assert.Fail($"Text should not be visible: {text}");
     }
 
     protected static async Task ExpectLocatorContainsTextAsync(IPage page, ILocator locator, string expectedText)
