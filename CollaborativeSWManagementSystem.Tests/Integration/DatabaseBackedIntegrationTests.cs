@@ -15,6 +15,7 @@ namespace CollaborativeSWManagementSystem.Tests.Integration
     public class DatabaseBackedIntegrationTests
     {
         [Fact]
+        [Trait("Jira", "CSMS-119")]
         [Trait("Area", "Users")]
         public void SeededDemoStyleUsers_CanBeLoadedWithExpectedUsernamesAndRoles()
         {
@@ -35,6 +36,8 @@ namespace CollaborativeSWManagementSystem.Tests.Integration
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-109")]
+        [Trait("Jira", "CSMS-119")]
         [Trait("Area", "WorkspaceMemberships")]
         public void WorkspaceMembership_PersistsWorkspaceSpecificRole()
         {
@@ -51,6 +54,8 @@ namespace CollaborativeSWManagementSystem.Tests.Integration
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-121")]
+        [Trait("Jira", "CSMS-124")]
         [Trait("Area", "SelectedWorkspaceRoles")]
         public void WorkspaceService_ResolvesSelectedWorkspaceRole_FromMembershipInsteadOfGlobalRole()
         {
@@ -75,6 +80,7 @@ namespace CollaborativeSWManagementSystem.Tests.Integration
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-113")]
         [Trait("Area", "WorkspaceAccessRequests")]
         public void WorkspaceAccessRequest_CanBeStoredWithPendingStatus()
         {
@@ -102,6 +108,7 @@ namespace CollaborativeSWManagementSystem.Tests.Integration
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-113")]
         [Trait("Area", "WorkspaceAccessRequests")]
         public void DuplicatePendingWorkspaceAccessRequest_IsDetectable()
         {
@@ -118,26 +125,27 @@ namespace CollaborativeSWManagementSystem.Tests.Integration
 
             dbContext.SaveChanges();
 
-            var pendingRequestAlreadyExists = dbContext.WorkspaceAccessRequests
+            var activeOrPendingRequestExists = dbContext.WorkspaceAccessRequests
                 .AsNoTracking()
                 .Any(request =>
                     request.UserId == IntegrationTestDatabase.WorkspaceMemberUserId &&
                     request.WorkspaceId == IntegrationTestDatabase.RequestableWorkspaceId &&
-                    request.Status == WorkspaceAccessRequestStatus.Pending);
+                    request.Status != WorkspaceAccessRequestStatus.Rejected);
 
-            Assert.True(pendingRequestAlreadyExists);
+            Assert.True(activeOrPendingRequestExists);
 
-            var pendingRequestCount = dbContext.WorkspaceAccessRequests
+            var activeOrPendingRequestCount = dbContext.WorkspaceAccessRequests
                 .AsNoTracking()
                 .Count(request =>
                     request.UserId == IntegrationTestDatabase.WorkspaceMemberUserId &&
                     request.WorkspaceId == IntegrationTestDatabase.RequestableWorkspaceId &&
-                    request.Status == WorkspaceAccessRequestStatus.Pending);
+                    request.Status != WorkspaceAccessRequestStatus.Rejected);
 
-            Assert.Equal(1, pendingRequestCount);
+            Assert.Equal(1, activeOrPendingRequestCount);
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-114")]
         [Trait("Area", "AdminCreatedUsers")]
         public void AdminCreatedUserPersistence_CreatesUserAndSelectedWorkspaceMembership()
         {
@@ -175,6 +183,7 @@ namespace CollaborativeSWManagementSystem.Tests.Integration
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-124")]
         [Trait("Area", "WorkspaceScopedChannels")]
         public void WorkspaceService_LoadsOnlyChannelsForSelectedWorkspace()
         {
@@ -193,6 +202,7 @@ namespace CollaborativeSWManagementSystem.Tests.Integration
         }
 
         [Fact]
+        [Trait("Jira", "CSMS-124")]
         [Trait("Area", "WorkspaceScopedMessages")]
         public void MessageService_PersistsAndLoadsMessagesOnlyForMatchingWorkspaceAndChannel()
         {
@@ -222,5 +232,5 @@ namespace CollaborativeSWManagementSystem.Tests.Integration
             Assert.Contains(defaultWorkspaceMessages.Messages, message => message.Content == "Integration test message");
             Assert.DoesNotContain(otherWorkspaceMessages.Messages, message => message.Content == "Integration test message");
         }
-    }  
+    }
 }
