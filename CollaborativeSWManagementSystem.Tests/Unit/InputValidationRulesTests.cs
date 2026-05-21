@@ -87,5 +87,29 @@ namespace CollaborativeSWManagementSystem.Tests.Unit
 
             Assert.Equal(expected, result);
         }
+
+        [Fact]
+        public void HasRequiredText_WithNullValue_ReturnsFalse()
+        {
+            var result = InputValidationRules.HasRequiredText(null);
+
+            Assert.False(result);
+        }
+
+        [Fact]
+        public void IsWithinMaxLength_WithNullValue_ReturnsTrue()
+        {
+            var result = InputValidationRules.IsWithinMaxLength(null, MessageConstraints.MaxMessageLength);
+
+            Assert.True(result);
+        }
+
+        [Fact]
+        public void NormalizeTextForComparison_WithNullValue_ReturnsEmptyString()
+        {
+            var result = InputValidationRules.NormalizeTextForComparison(null);
+
+            Assert.Equal(string.Empty, result);
+        }
     }
 }
