@@ -51,7 +51,13 @@
 
     var workspaceManagementStatusMessage = TempData["WorkspaceManagementStatusMessage"] as string;
     var renameWorkspaceValidationMessage = TempData["RenameWorkspaceValidationMessage"] as string;
-    var renameWorkspaceName = TempData["RenameWorkspaceName"] as string ?? Model.Workspace.Name;
+
+    var selectedWorkspaceName = Model.Workspace?.Name ?? string.Empty;
+    var selectedWorkspaceDisplayName = string.IsNullOrWhiteSpace(selectedWorkspaceName)
+        ? "No workspace selected"
+        : selectedWorkspaceName;
+
+    var renameWorkspaceName = TempData["RenameWorkspaceName"] as string ?? selectedWorkspaceName;
 
     var canRenameSelectedWorkspace =
         WorkspacePermissionRules.CanRenameWorkspace(Model.SelectedWorkspaceRole) &&
@@ -856,7 +862,7 @@
 
 <div class="app-shell">
     <aside class="sidebar">
-        <div class="workspace-title">@Model.Workspace.Name</div>
+        <div class="workspace-title">@selectedWorkspaceDisplayName</div>
         <div class="workspace-subtitle">Team collaboration workspace</div>
         @if (!string.IsNullOrWhiteSpace(createWorkspaceSuccessMessage))
         {
@@ -1133,7 +1139,7 @@
 
                 <p class="delete-channel-confirmation-text">
                     You are about to delete
-                    <strong>@Model.Workspace.Name</strong>.
+                    <strong>@selectedWorkspaceDisplayName</strong>.
                     This may remove workspace channels, messages, memberships, and access requests.
                 </p>
 
