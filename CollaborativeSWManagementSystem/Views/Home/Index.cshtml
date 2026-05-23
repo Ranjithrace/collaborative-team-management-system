@@ -48,6 +48,21 @@
         !string.IsNullOrWhiteSpace(createWorkspaceFailureMessage);
 
     var switchWorkspaceFailureMessage = TempData["SwitchWorkspaceFailureMessage"] as string;
+
+    var workspaceManagementStatusMessage = TempData["WorkspaceManagementStatusMessage"] as string;
+    var renameWorkspaceValidationMessage = TempData["RenameWorkspaceValidationMessage"] as string;
+    var renameWorkspaceName = TempData["RenameWorkspaceName"] as string ?? Model.Workspace.Name;
+
+    var canRenameSelectedWorkspace =
+        WorkspacePermissionRules.CanRenameWorkspace(Model.SelectedWorkspaceRole) &&
+        Model.SelectedWorkspaceId.HasValue;
+
+    var canDeleteSelectedWorkspace =
+        WorkspacePermissionRules.CanDeleteWorkspace(Model.SelectedWorkspaceRole) &&
+        Model.SelectedWorkspaceId.HasValue;
+
+    var shouldShowRenameWorkspaceForm =
+        !string.IsNullOrWhiteSpace(renameWorkspaceValidationMessage);
 }
 
 <style>
@@ -1022,12 +1037,124 @@
             <ul class="channel-list" aria-label="Workspace administration">
                 <li>
                     <a asp-controller="Home"
-                       asp-action="AdminMembershipManagement"
-                       class="channel-link">
+                           asp-action="AdminMembershipManagement"
+                           class="channel-link">
                         Membership management
                     </a>
                 </li>
+
+                @if (canRenameSelectedWorkspace)
+                {
+                    <li>
+                        <button type="button"
+                                class="channel-link"
+                                style="width:100%; border:none; text-align:left;"
+                                id="showRenameWorkspaceFormButton">
+                            Rename workspace
+                        </button>
+                    </li>
+                }
+
+                @if (canDeleteSelectedWorkspace)
+                {
+                    <li>
+                        <button type="button"
+                                class="channel-link"
+                                style="width:100%; border:none; text-align:left;"
+                                id="showDeleteWorkspaceConfirmationButton">
+                            Delete workspace
+                        </button>
+                    </li>
+                }
             </ul>
+        }
+
+        @if (canRenameSelectedWorkspace)
+        {
+            <section class="create-workspace-section" aria-label="Rename workspace">
+                <form class="create-workspace-form create-channel-form"
+                      id="renameWorkspaceForm"
+                      method="post"
+                      asp-action="RenameWorkspace"
+                      autocomplete="off"
+                      aria-hidden="@(!shouldShowRenameWorkspaceForm)"
+                      style="display:@(shouldShowRenameWorkspaceForm ? "block" : "none");">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="currentChannelId" value="@Model.SelectedChannel?.Id" />
+
+                    <label class="create-channel-form-label" for="renameWorkspaceName">
+                        New workspace name
+                    </label>
+
+                    <input class="create-channel-form-input create-workspace-form-input"
+                           id="renameWorkspaceName"
+                           name="workspaceName"
+                           type="text"
+                           value="@renameWorkspaceName"
+                           maxlength="80"
+                           placeholder="Enter workspace name" />
+
+                    <div class="create-workspace-form-feedback">
+                        @if (!string.IsNullOrWhiteSpace(renameWorkspaceValidationMessage))
+                        {
+                            <p class="create-workspace-form-validation">@renameWorkspaceValidationMessage</p>
+                        }
+                    </div>
+
+                    <p class="create-workspace-form-help">
+                        Renames the currently selected workspace.
+                    </p>
+
+                    <div class="create-channel-form-actions create-workspace-form-actions">
+                        <button type="submit"
+                                class="create-channel-form-create-button create-workspace-form-create-button">
+                            Rename
+                        </button>
+
+                        <button type="button"
+                                class="create-channel-form-cancel-button create-workspace-form-cancel-button"
+                                id="cancelRenameWorkspaceFormButton">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </section>
+        }
+
+        @if (canDeleteSelectedWorkspace)
+        {
+            <section id="deleteWorkspaceConfirmation"
+                     class="delete-channel-confirmation"
+                     aria-hidden="true"
+                     aria-label="Delete workspace confirmation"
+                     style="display:none;">
+                <h2 class="delete-channel-confirmation-title">Delete workspace?</h2>
+
+                <p class="delete-channel-confirmation-text">
+                    You are about to delete
+                    <strong>@Model.Workspace.Name</strong>.
+                    This may remove workspace channels, messages, memberships, and access requests.
+                </p>
+
+                <form method="post"
+                      asp-action="DeleteWorkspace"
+                      class="delete-channel-confirmation-actions">
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            id="confirmDeleteWorkspaceButton"
+                            class="delete-channel-confirm-button">
+                        Confirm delete
+                    </button>
+
+                    <button type="button"
+                            id="cancelDeleteWorkspaceButton"
+                            class="delete-channel-cancel-button">
+                        Cancel
+                    </button>
+                </form>
+            </section>
         }
 
         @if (canRenderAdminCreateUserForm)
@@ -1149,6 +1276,13 @@
             {
                 <div class="workspace-management-access-denied" role="alert" aria-live="polite">
                     @workspaceMembershipManagementStatusMessage
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(workspaceManagementStatusMessage))
+            {
+                <div class="workspace-management-access-denied" role="alert" aria-live="polite">
+                    @workspaceManagementStatusMessage
                 </div>
             }
 
@@ -1815,6 +1949,59 @@
                 form.setAttribute('aria-hidden', 'true');
             });
 
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const showRenameButton = document.getElementById('showRenameWorkspaceFormButton');
+            const cancelRenameButton = document.getElementById('cancelRenameWorkspaceFormButton');
+            const renameForm = document.getElementById('renameWorkspaceForm');
+            const renameInput = document.getElementById('renameWorkspaceName');
+
+            if (showRenameButton && cancelRenameButton && renameForm) {
+                showRenameButton.addEventListener('click', () => {
+                    renameForm.style.display = 'block';
+                    renameForm.setAttribute('aria-hidden', 'false');
+
+                    if (renameInput) {
+                        renameInput.focus();
+                        renameInput.select();
+                    }
+                });
+
+                cancelRenameButton.addEventListener('click', () => {
+                    renameForm.style.display = 'none';
+                    renameForm.setAttribute('aria-hidden', 'true');
+                });
+            }
+
+            const showDeleteButton = document.getElementById('showDeleteWorkspaceConfirmationButton');
+            const deleteConfirmation = document.getElementById('deleteWorkspaceConfirmation');
+            const cancelDeleteButton = document.getElementById('cancelDeleteWorkspaceButton');
+            const confirmDeleteButton = document.getElementById('confirmDeleteWorkspaceButton');
+
+            if (showDeleteButton && deleteConfirmation) {
+                showDeleteButton.addEventListener('click', () => {
+                    deleteConfirmation.style.display = 'block';
+                    deleteConfirmation.setAttribute('aria-hidden', 'false');
+
+                    if (confirmDeleteButton) {
+                        confirmDeleteButton.focus();
+                    }
+                });
+            }
+
+            if (cancelDeleteButton && deleteConfirmation) {
+                cancelDeleteButton.addEventListener('click', () => {
+                    deleteConfirmation.style.display = 'none';
+                    deleteConfirmation.setAttribute('aria-hidden', 'true');
+
+                    if (showDeleteButton) {
+                        showDeleteButton.focus();
+                    }
+                });
+            }
         });
     </script>
 
