@@ -179,6 +179,23 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            var normalizedSubmittedName = InputValidationRules.NormalizeTextForComparison(trimmedWorkspaceName);
+
+            var existingWorkspaceNames = _dbContext.Workspaces
+                .AsNoTracking()
+                .Select(workspace => workspace.Name)
+                .ToList();
+
+            var duplicateWorkspaceExists = existingWorkspaceNames
+                .Any(existingWorkspaceName =>
+                    InputValidationRules.NormalizeTextForComparison(existingWorkspaceName) == normalizedSubmittedName);
+
+            if (duplicateWorkspaceExists)
+            {
+                TempData["CreateWorkspaceValidationMessage"] = "Workspace name already exists.";
+                return RedirectToAction(nameof(Index));
+            }
+
             try
             {
                 var createdWorkspace = _workspaceService.CreateWorkspaceForUser(
