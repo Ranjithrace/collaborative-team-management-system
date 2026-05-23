@@ -196,5 +196,58 @@ namespace CollaborativeSWManagementSystem.Services
                 })
                 .ToList();
         }
+
+        public Workspace RenameWorkspace(int workspaceId, string newName)
+        {
+            var trimmedWorkspaceName = newName?.Trim() ?? string.Empty;
+
+            if (workspaceId <= 0)
+            {
+                throw new InvalidOperationException("A valid workspace is required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(trimmedWorkspaceName))
+            {
+                throw new InvalidOperationException("Workspace name is required.");
+            }
+
+            var workspaceEntity = _dbContext.Workspaces
+                .FirstOrDefault(workspace => workspace.Id == workspaceId);
+
+            if (workspaceEntity is null)
+            {
+                throw new InvalidOperationException("Workspace was not found.");
+            }
+
+            workspaceEntity.Name = trimmedWorkspaceName;
+
+            _dbContext.SaveChanges();
+
+            return new Workspace
+            {
+                Id = workspaceEntity.Id,
+                Name = workspaceEntity.Name,
+                Channels = GetCurrentChannels(workspaceEntity.Id)
+            };
+        }
+
+        public void DeleteWorkspace(int workspaceId)
+        {
+            if (workspaceId <= 0)
+            {
+                throw new InvalidOperationException("A valid workspace is required.");
+            }
+
+            var workspaceEntity = _dbContext.Workspaces
+                .FirstOrDefault(workspace => workspace.Id == workspaceId);
+
+            if (workspaceEntity is null)
+            {
+                throw new InvalidOperationException("Workspace was not found.");
+            }
+
+            _dbContext.Workspaces.Remove(workspaceEntity);
+            _dbContext.SaveChanges();
+        }
     }
 }

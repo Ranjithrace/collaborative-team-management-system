@@ -33,6 +33,11 @@ namespace CollaborativeSWManagementSystem.Controllers
         private const string WorkspaceAccessRequestManagementAccessDeniedMessage =
             "You do not have permission to manage workspace access requests in the selected workspace. Only workspace Owners and Admins can approve or reject workspace access requests.";
 
+        private const string WorkspaceRenameAccessDeniedMessage =
+            "You do not have permission to rename the selected workspace. Only workspace Owners and Admins can rename a workspace.";
+
+        private const string WorkspaceDeleteAccessDeniedMessage =
+            "You do not have permission to delete the selected workspace. Only workspace Owners can delete a workspace.";
 
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
@@ -235,6 +240,170 @@ namespace CollaborativeSWManagementSystem.Controllers
             HttpContext.Session.SetInt32(SelectedWorkspaceIdSessionKey, selectedWorkspaceId);
 
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult RenameWorkspace(string workspaceName, int? currentChannelId)
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+            var selectedWorkspace = workspaceSelectionContext.SelectedWorkspace;
+
+            if (selectedWorkspace is null)
+            {
+                TempData["WorkspaceManagementStatusMessage"] =
+                    "A selected workspace is required before a workspace can be renamed.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (!WorkspacePermissionRules.CanRenameWorkspace(workspaceSelectionContext.SelectedWorkspaceRole))
+            {
+                TempData["WorkspaceManagementStatusMessage"] = WorkspaceRenameAccessDeniedMessage;
+
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
+            }
+
+            var submittedWorkspaceName = workspaceName ?? string.Empty;
+            var trimmedWorkspaceName = submittedWorkspaceName.Trim();
+
+            TempData["RenameWorkspaceName"] = submittedWorkspaceName;
+
+            if (string.IsNullOrWhiteSpace(trimmedWorkspaceName))
+            {
+                TempData["RenameWorkspaceValidationMessage"] = "Workspace name is required.";
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
+            }
+
+            if (trimmedWorkspaceName.Length > MaxWorkspaceNameLength)
+            {
+                TempData["RenameWorkspaceValidationMessage"] =
+                    $"Workspace name must be {MaxWorkspaceNameLength} characters or fewer.";
+
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
+            }
+
+            var normalizedSubmittedName = InputValidationRules.NormalizeTextForComparison(trimmedWorkspaceName);
+
+            var existingWorkspaceNames = _dbContext.Workspaces
+                .AsNoTracking()
+                .Where(workspace => workspace.Id != selectedWorkspace.Id)
+                .Select(workspace => workspace.Name)
+                .ToList();
+
+            var duplicateWorkspaceExists = existingWorkspaceNames
+                .Any(workspaceName =>
+                    InputValidationRules.NormalizeTextForComparison(workspaceName) == normalizedSubmittedName);
+
+            if (duplicateWorkspaceExists)
+            {
+                TempData["RenameWorkspaceValidationMessage"] = "Workspace name already exists.";
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
+            }
+
+            try
+            {
+                var renamedWorkspace = _workspaceService.RenameWorkspace(selectedWorkspace.Id, trimmedWorkspaceName);
+
+                HttpContext.Session.SetInt32(SelectedWorkspaceIdSessionKey, renamedWorkspace.Id);
+                TempData.Remove("RenameWorkspaceName");
+
+                TempData["WorkspaceManagementStatusMessage"] =
+                    $"Workspace '{renamedWorkspace.Name}' was renamed successfully.";
+
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
+            }
+            catch
+            {
+                TempData["RenameWorkspaceValidationMessage"] =
+                    "Workspace could not be renamed. Please try again.";
+
+                return RedirectToAction(nameof(Index), new { channelId = currentChannelId });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult DeleteWorkspace()
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+            var authenticatedUserId = authenticatedUser is null
+                ? null
+                : ResolveAuthenticatedUserId(authenticatedUser);
+
+            if (authenticatedUserId is null)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+            var selectedWorkspace = workspaceSelectionContext.SelectedWorkspace;
+
+            if (selectedWorkspace is null)
+            {
+                TempData["WorkspaceManagementStatusMessage"] =
+                    "A selected workspace is required before a workspace can be deleted.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (!WorkspacePermissionRules.CanDeleteWorkspace(workspaceSelectionContext.SelectedWorkspaceRole))
+            {
+                TempData["WorkspaceManagementStatusMessage"] = WorkspaceDeleteAccessDeniedMessage;
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            var deletedWorkspaceName = selectedWorkspace.Name;
+            var deletedWorkspaceId = selectedWorkspace.Id;
+
+            try
+            {
+                _workspaceService.DeleteWorkspace(deletedWorkspaceId);
+
+                var fallbackWorkspaceId = _dbContext.WorkspaceMemberships
+                    .AsNoTracking()
+                    .Where(membership => membership.UserId == authenticatedUserId.Value)
+                    .OrderBy(membership => membership.WorkspaceId)
+                    .Select(membership => (int?)membership.WorkspaceId)
+                    .FirstOrDefault();
+
+                if (fallbackWorkspaceId is null)
+                {
+                    HttpContext.Session.Remove(SelectedWorkspaceIdSessionKey);
+
+                    TempData["WorkspaceManagementStatusMessage"] =
+                        $"Workspace '{deletedWorkspaceName}' was deleted. You are not a member of any remaining workspace.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                HttpContext.Session.SetInt32(SelectedWorkspaceIdSessionKey, fallbackWorkspaceId.Value);
+
+                TempData["WorkspaceManagementStatusMessage"] =
+                    $"Workspace '{deletedWorkspaceName}' was deleted successfully.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch
+            {
+                TempData["WorkspaceManagementStatusMessage"] =
+                    "Workspace could not be deleted. Please try again.";
+
+                return RedirectToAction(nameof(Index));
+            }
         }
 
         [HttpGet]

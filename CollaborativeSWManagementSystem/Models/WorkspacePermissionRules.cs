@@ -43,5 +43,15 @@
                    !IsPrivilegedWorkspaceRole(currentMemberRole) &&
                    !IsPrivilegedWorkspaceRole(requestedRole);
         }
+
+        public static bool CanRenameWorkspace(WorkspaceRole? selectedWorkspaceRole)
+        {
+            return selectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
+        }
+
+        public static bool CanDeleteWorkspace(WorkspaceRole? selectedWorkspaceRole)
+        {
+            return selectedWorkspaceRole == WorkspaceRole.Owner;
+        }
     }
 }
