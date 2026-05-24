@@ -48,6 +48,10 @@ namespace CollaborativeSWManagementSystem.Data
                 entity.Property(user => user.Role)
                     .IsRequired()
                     .HasMaxLength(50);
+
+                entity.Property(user => user.RequiresPasswordChange)
+                    .IsRequired()
+                    .HasDefaultValue(false);
             });
 
             modelBuilder.Entity<Workspace>(entity =>

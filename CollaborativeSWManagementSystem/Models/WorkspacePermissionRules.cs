@@ -53,5 +53,14 @@
         {
             return selectedWorkspaceRole == WorkspaceRole.Owner;
         }
+
+        public static bool CanResetWorkspaceMemberPassword(
+            WorkspaceRole? actingWorkspaceRole,
+            WorkspaceRole targetWorkspaceRole)
+        {
+            return actingWorkspaceRole == WorkspaceRole.Owner ||
+                   actingWorkspaceRole == WorkspaceRole.Admin &&
+                   targetWorkspaceRole is WorkspaceRole.Member or WorkspaceRole.Coder;
+        }
     }
 }

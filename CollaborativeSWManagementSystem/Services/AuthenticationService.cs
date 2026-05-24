@@ -58,7 +58,8 @@ namespace CollaborativeSWManagementSystem.Services
                     Id = user.Id,
                     Username = user.Username,
                     PasswordHash = user.PasswordHash,
-                    Role = user.Role
+                    Role = user.Role,
+                    RequiresPasswordChange = user.RequiresPasswordChange
                 })
                 .FirstOrDefault();
         }

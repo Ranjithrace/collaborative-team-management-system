@@ -10,6 +10,8 @@ namespace CollaborativeSWManagementSystem.Models.ViewModels
 
         public string WorkspaceName { get; set; } = string.Empty;
 
+        public int AuthenticatedUserId { get; set; }
+
         public WorkspaceRole? SelectedWorkspaceRole { get; set; }
 
         public List<AdminMembershipMemberViewModel> Members { get; set; } = new();
@@ -28,6 +30,8 @@ namespace CollaborativeSWManagementSystem.Models.ViewModels
         public string Username { get; set; } = string.Empty;
 
         public WorkspaceRole Role { get; set; }
+
+        public bool RequiresPasswordChange { get; set; }
     }
 
     public class AdminMembershipPendingRequestViewModel
