@@ -10,6 +10,10 @@ namespace CollaborativeSWManagementSystem.Services
 
         Workspace CreateWorkspaceForUser(int userId, string workspaceName);
 
+        Workspace RenameWorkspace(int workspaceId, string newName);
+
+        void DeleteWorkspace(int workspaceId);
+
         Channel AddChannel(int workspaceId, string name);
 
         Channel RenameChannel(int workspaceId, int channelId, string newName);
