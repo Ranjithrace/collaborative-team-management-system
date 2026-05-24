@@ -747,7 +747,6 @@ namespace CollaborativeSWManagementSystem.Controllers
                 channelId,
                 messageId,
                 authenticatedUserId.Value,
-                workspaceSelectionContext.SelectedWorkspaceRole,
                 trimmedMessage);
 
             TempData["MessageManagementStatusMessage"] = result.Message;
@@ -789,8 +788,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 workspaceSelectionContext.SelectedWorkspace.Id,
                 channelId,
                 messageId,
-                authenticatedUserId.Value,
-                workspaceSelectionContext.SelectedWorkspaceRole);
+                authenticatedUserId.Value);
 
             TempData["MessageManagementStatusMessage"] = result.Message;
 

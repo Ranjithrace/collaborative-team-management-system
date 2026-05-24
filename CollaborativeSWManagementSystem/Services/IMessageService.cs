@@ -15,14 +15,12 @@ namespace CollaborativeSWManagementSystem.Services
             int channelId,
             int messageId,
             int actingUserId,
-            WorkspaceRole? actingWorkspaceRole,
             string content);
 
         MessageActionResult DeleteMessage(
             int workspaceId,
             int channelId,
             int messageId,
-            int actingUserId,
-            WorkspaceRole? actingWorkspaceRole);
+            int actingUserId);
     }
 }

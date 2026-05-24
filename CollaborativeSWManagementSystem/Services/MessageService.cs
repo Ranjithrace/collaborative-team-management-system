@@ -113,12 +113,11 @@ namespace CollaborativeSWManagementSystem.Services
         }
 
         public MessageActionResult EditMessage(
-            int workspaceId,
-            int channelId,
-            int messageId,
-            int actingUserId,
-            WorkspaceRole? actingWorkspaceRole,
-            string content)
+     int workspaceId,
+     int channelId,
+     int messageId,
+     int actingUserId,
+     string content)
         {
             if (workspaceId <= 0 || channelId <= 0 || messageId <= 0 || actingUserId <= 0)
             {
@@ -172,8 +171,7 @@ namespace CollaborativeSWManagementSystem.Services
             int workspaceId,
             int channelId,
             int messageId,
-            int actingUserId,
-            WorkspaceRole? actingWorkspaceRole)
+            int actingUserId)
         {
             if (workspaceId <= 0 || channelId <= 0 || messageId <= 0 || actingUserId <= 0)
             {
@@ -195,9 +193,9 @@ namespace CollaborativeSWManagementSystem.Services
             }
 
             var isAuthor = messageEntity.AuthorId == actingUserId;
-            var canModerate = actingWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
+            var canModerateMessages = CanModerateMessagesInWorkspace(workspaceId, actingUserId);
 
-            if (!isAuthor && !canModerate)
+            if (!isAuthor && !canModerateMessages)
             {
                 return MessageActionResult.Fail(
                     channelId,
@@ -210,6 +208,17 @@ namespace CollaborativeSWManagementSystem.Services
             _dbContext.SaveChanges();
 
             return MessageActionResult.Ok(channelId, "Message was deleted.");
+        }
+
+        private bool CanModerateMessagesInWorkspace(int workspaceId, int actingUserId)
+        {
+            return _dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Any(membership =>
+                    membership.WorkspaceId == workspaceId &&
+                    membership.UserId == actingUserId &&
+                    (membership.Role == WorkspaceRole.Owner ||
+                     membership.Role == WorkspaceRole.Admin));
         }
 
         private List<UiMessage> GetChannelMessages(int workspaceId, int channelId)
