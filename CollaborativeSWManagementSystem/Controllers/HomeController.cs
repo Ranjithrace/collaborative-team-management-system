@@ -247,24 +247,41 @@ namespace CollaborativeSWManagementSystem.Controllers
             }
 
             var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
-            var selectedWorkspaceId = workspaceSelectionContext.SelectedWorkspace?.Id;
 
-            var result = selectedWorkspaceId is null
-                ? new PagedMessagesResult()
-                : _messageService.GetOlderMessages(
-                    selectedWorkspaceId.Value,
-                    channelId,
+            if (workspaceSelectionContext.SelectedWorkspace is null)
+            {
+                return Json(new
+                {
+                    messages = Array.Empty<object>(),
                     loadedCount,
-                    take);
+                    hasOlderMessages = false
+                });
+            }
+
+            var result = _messageService.GetOlderMessages(
+                workspaceSelectionContext.SelectedWorkspace.Id,
+                channelId,
+                loadedCount,
+                take);
+
+            ApplyMessageActionPermissions(
+                result.Messages,
+                workspaceSelectionContext.SelectedWorkspaceRole);
 
             var payload = result.Messages.Select(message => new
             {
                 id = message.Id,
+                workspaceId = message.WorkspaceId,
+                channelId = message.ChannelId,
                 author = message.Author,
                 rank = message.Rank.ToString(),
                 content = message.Content,
                 createdAtIso = message.CreatedAt.ToString("o"),
-                createdAtDisplay = message.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")
+                createdAtDisplay = message.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm"),
+                editedAtIso = message.EditedAt?.ToString("o"),
+                editedAtDisplay = message.EditedAt?.ToLocalTime().ToString("dd MMM yyyy HH:mm"),
+                canEdit = message.CanEdit,
+                canDelete = message.CanDelete
             });
 
             return Json(new
@@ -489,6 +506,109 @@ namespace CollaborativeSWManagementSystem.Controllers
             }
 
             return RedirectToAction("Index", new { channelId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EditMessage(int messageId, int channelId, string messageContent)
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+            var authenticatedUserId = authenticatedUser is null
+                ? null
+                : ResolveAuthenticatedUserId(authenticatedUser);
+
+            if (authenticatedUserId is null)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+
+            if (workspaceSelectionContext.SelectedWorkspace is null)
+            {
+                TempData["MessageManagementStatusMessage"] =
+                    "A selected workspace is required before messages can be edited.";
+
+                return RedirectToAction(nameof(Index), new { channelId });
+            }
+
+            var trimmedMessage = messageContent?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(trimmedMessage))
+            {
+                TempData["MessageManagementStatusMessage"] =
+                    "Edited message content is required.";
+
+                return RedirectToAction(nameof(Index), new { channelId });
+            }
+
+            if (trimmedMessage.Length > MaxMessageLength)
+            {
+                TempData["MessageManagementStatusMessage"] =
+                    $"Message cannot exceed {MaxMessageLength} characters.";
+
+                return RedirectToAction(nameof(Index), new { channelId });
+            }
+
+            var result = _messageService.EditMessage(
+                workspaceSelectionContext.SelectedWorkspace.Id,
+                channelId,
+                messageId,
+                authenticatedUserId.Value,
+                workspaceSelectionContext.SelectedWorkspaceRole,
+                trimmedMessage);
+
+            TempData["MessageManagementStatusMessage"] = result.Message;
+
+            return RedirectToAction(nameof(Index), new { channelId = result.ChannelId ?? channelId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult DeleteMessage(int messageId, int channelId)
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return unauthenticatedRedirect;
+            }
+
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+            var authenticatedUserId = authenticatedUser is null
+                ? null
+                : ResolveAuthenticatedUserId(authenticatedUser);
+
+            if (authenticatedUserId is null)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+
+            if (workspaceSelectionContext.SelectedWorkspace is null)
+            {
+                TempData["MessageManagementStatusMessage"] =
+                    "A selected workspace is required before messages can be deleted.";
+
+                return RedirectToAction(nameof(Index), new { channelId });
+            }
+
+            var result = _messageService.DeleteMessage(
+                workspaceSelectionContext.SelectedWorkspace.Id,
+                channelId,
+                messageId,
+                authenticatedUserId.Value,
+                workspaceSelectionContext.SelectedWorkspaceRole);
+
+            TempData["MessageManagementStatusMessage"] = result.Message;
+
+            return RedirectToAction(nameof(Index), new { channelId = result.ChannelId ?? channelId });
         }
 
         [HttpPost]
@@ -902,10 +1022,10 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
 
         private void PopulateIndexViewModel(
-            HomeIndexViewModel viewModel,
-            int? channelId,
-            int loadedCount,
-            int pageSize)
+          HomeIndexViewModel viewModel,
+          int? channelId,
+          int loadedCount,
+          int pageSize)
         {
             var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
             var workspace = workspaceSelectionContext.SelectedWorkspace ?? new Workspace
@@ -928,12 +1048,37 @@ namespace CollaborativeSWManagementSystem.Controllers
             viewModel.SelectedWorkspaceRole = workspaceSelectionContext.SelectedWorkspaceRole;
             viewModel.SelectedChannel = selectedChannel;
             viewModel.Messages = messageResult.Messages;
+
+            ApplyMessageActionPermissions(
+                viewModel.Messages,
+                workspaceSelectionContext.SelectedWorkspaceRole);
+
             viewModel.LoadedMessageCount = messageResult.LoadedCount;
             viewModel.HasOlderMessages = messageResult.HasOlderMessages;
             viewModel.PageSize = pageSize;
             viewModel.SendMessage.ChannelId = selectedChannel?.Id ?? channelId ?? 0;
 
             SetSelectedWorkspaceRoleForLayout(workspaceSelectionContext.SelectedWorkspaceRole);
+        }
+        private void ApplyMessageActionPermissions(
+        IEnumerable<CollaborativeSWManagementSystem.Models.Message> messages,
+        WorkspaceRole? selectedWorkspaceRole)
+        {
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+            var authenticatedUserId = authenticatedUser is null
+                ? null
+                : ResolveAuthenticatedUserId(authenticatedUser);
+
+            var canModerateMessages = selectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
+
+            foreach (var message in messages)
+            {
+                var isAuthor = authenticatedUserId is not null &&
+                               message.AuthorUserId == authenticatedUserId.Value;
+
+                message.CanEdit = isAuthor;
+                message.CanDelete = isAuthor || canModerateMessages;
+            }
         }
 
         private WorkspaceSelectionContext GetAuthenticatedWorkspaceSelectionContext()

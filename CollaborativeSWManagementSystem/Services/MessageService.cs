@@ -102,7 +102,8 @@ namespace CollaborativeSWManagementSystem.Services
                 ChannelId = channelId,
                 AuthorId = author.Id,
                 Content = text,
-                CreatedAt = DateTimeOffset.UtcNow
+                CreatedAt = DateTimeOffset.UtcNow,
+                IsDeleted = false
             };
 
             _dbContext.Messages.Add(message);
@@ -111,9 +112,109 @@ namespace CollaborativeSWManagementSystem.Services
             return true;
         }
 
+        public MessageActionResult EditMessage(
+            int workspaceId,
+            int channelId,
+            int messageId,
+            int actingUserId,
+            WorkspaceRole? actingWorkspaceRole,
+            string content)
+        {
+            if (workspaceId <= 0 || channelId <= 0 || messageId <= 0 || actingUserId <= 0)
+            {
+                return MessageActionResult.Fail(channelId, "Message could not be edited.");
+            }
+
+            var trimmedContent = content?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(trimmedContent))
+            {
+                return MessageActionResult.Fail(channelId, "Edited message content is required.");
+            }
+
+            if (trimmedContent.Length > MessageConstraints.MaxMessageLength)
+            {
+                return MessageActionResult.Fail(
+                    channelId,
+                    $"Message cannot exceed {MessageConstraints.MaxMessageLength} characters.");
+            }
+
+            var messageEntity = _dbContext.Messages
+                .FirstOrDefault(message =>
+                    message.Id == messageId &&
+                    message.WorkspaceId == workspaceId &&
+                    message.ChannelId == channelId &&
+                    !message.IsDeleted);
+
+            if (messageEntity is null)
+            {
+                return MessageActionResult.Fail(
+                    channelId,
+                    "Message was not found in the selected workspace/channel.");
+            }
+
+            if (messageEntity.AuthorId != actingUserId)
+            {
+                return MessageActionResult.Fail(
+                    channelId,
+                    "You can only edit your own messages.");
+            }
+
+            messageEntity.Content = trimmedContent;
+            messageEntity.EditedAt = DateTime.UtcNow;
+
+            _dbContext.SaveChanges();
+
+            return MessageActionResult.Ok(channelId, "Message was updated.");
+        }
+
+        public MessageActionResult DeleteMessage(
+            int workspaceId,
+            int channelId,
+            int messageId,
+            int actingUserId,
+            WorkspaceRole? actingWorkspaceRole)
+        {
+            if (workspaceId <= 0 || channelId <= 0 || messageId <= 0 || actingUserId <= 0)
+            {
+                return MessageActionResult.Fail(channelId, "Message could not be deleted.");
+            }
+
+            var messageEntity = _dbContext.Messages
+                .FirstOrDefault(message =>
+                    message.Id == messageId &&
+                    message.WorkspaceId == workspaceId &&
+                    message.ChannelId == channelId &&
+                    !message.IsDeleted);
+
+            if (messageEntity is null)
+            {
+                return MessageActionResult.Fail(
+                    channelId,
+                    "Message was not found in the selected workspace/channel.");
+            }
+
+            var isAuthor = messageEntity.AuthorId == actingUserId;
+            var canModerate = actingWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
+
+            if (!isAuthor && !canModerate)
+            {
+                return MessageActionResult.Fail(
+                    channelId,
+                    "You do not have permission to delete this message.");
+            }
+
+            messageEntity.IsDeleted = true;
+            messageEntity.DeletedAt = DateTime.UtcNow;
+
+            _dbContext.SaveChanges();
+
+            return MessageActionResult.Ok(channelId, "Message was deleted.");
+        }
+
         private List<UiMessage> GetChannelMessages(int workspaceId, int channelId)
         {
-            if (workspaceId <= 0)
+            if (workspaceId <= 0 || channelId <= 0)
             {
                 return new List<UiMessage>();
             }
@@ -125,7 +226,8 @@ namespace CollaborativeSWManagementSystem.Services
                 .Where(message =>
                     message.WorkspaceId == workspaceId &&
                     message.ChannelId == channelId &&
-                    message.Channel.WorkspaceId == workspaceId)
+                    message.Channel.WorkspaceId == workspaceId &&
+                    !message.IsDeleted)
                 .ToList()
                 .OrderBy(message => message.CreatedAt)
                 .ThenBy(message => message.Id)
@@ -134,6 +236,7 @@ namespace CollaborativeSWManagementSystem.Services
                     Id = message.Id,
                     WorkspaceId = message.WorkspaceId,
                     ChannelId = message.ChannelId,
+                    AuthorUserId = message.AuthorId,
                     Author = message.Author.Username,
                     Rank = MapAuthorRank(
                         _dbContext.WorkspaceMemberships
@@ -144,7 +247,8 @@ namespace CollaborativeSWManagementSystem.Services
                             .Select(membership => (WorkspaceRole?)membership.Role)
                             .FirstOrDefault()),
                     Content = message.Content,
-                    CreatedAt = message.CreatedAt
+                    CreatedAt = message.CreatedAt,
+                    EditedAt = message.EditedAt
                 })
                 .ToList();
         }
