@@ -1319,7 +1319,6 @@
             </section>
         }
     </aside>
-
         <main class="chat-area">
         <div class="chat-header">
             @if (!string.IsNullOrWhiteSpace(channelManagementAccessDeniedMessage))
@@ -1371,102 +1370,108 @@
                                 id="deleteChannelActionButton"
                                 class="delete-channel-button-inline"
                                 aria-label="Delete channel @Model.SelectedChannel.Name"
+                                aria-controls="deleteChannelConfirmation"
                                 onclick="onDeleteChannelClick();">
                             Delete channel
                         </button>
                     }
                 </div>
 
-                <div class="chat-subtitle">
-                    Workspace: @Model.Workspace.Name
-                </div>
-
-                <form id="renameChannelForm"
-                      method="post"
-                      asp-action="RenameChannel"
-                      class="rename-channel-form"
-                      aria-hidden="true">
-                    @Html.AntiForgeryToken()
-
-                    <input type="hidden" name="channelId" value="@Model.SelectedChannel.Id" />
-
-                    <label for="renameChannelName" class="rename-channel-form-label">
-                        Channel name
-                    </label>
-
-                    <input id="renameChannelName"
-                           name="channelName"
-                           type="text"
-                           class="rename-channel-form-input"
-                           value="@((ViewData["RenameChannelName"] as string) ?? Model.SelectedChannel.Name)"
-                           autocomplete="off" />
-
-                    <div id="renameChannelValidationMessage"
-                         class="rename-channel-form-validation"
-                         aria-live="polite">
-                        @(ViewData["RenameChannelValidationMessage"] as string ?? string.Empty)
-                    </div>
-
-                    <div class="rename-channel-form-actions">
-                        <button type="submit" class="rename-channel-form-confirm-button">
-                            Save
-                        </button>
-
-                        <button type="button"
-                                class="rename-channel-form-cancel-button"
-                                onclick="onCancelRenameChannel();">
-                            Cancel
-                        </button>
-                    </div>
-                </form>
+                <div class="chat-subtitle">Latest messages are loaded first. Scroll upward to load older messages.</div>
 
                 @if (canRenderDeleteChannelAction)
                 {
                     <section id="deleteChannelConfirmation"
                              class="delete-channel-confirmation"
-                             aria-hidden="true">
-                        <h2 class="delete-channel-confirmation-title">
-                            Delete #@Model.SelectedChannel.Name?
-                        </h2>
+                             aria-hidden="true"
+                             aria-label="Delete channel confirmation">
+                        <h2 class="delete-channel-confirmation-title">Delete channel?</h2>
 
                         <p class="delete-channel-confirmation-text">
-                            This will delete the selected channel from the current workspace.
+                            You are about to delete
+                            <strong id="deleteChannelName"># @Model.SelectedChannel.Name</strong>.
+                            This will remove the channel from the currently selected workspace.
                         </p>
 
-                        <div class="delete-channel-confirmation-actions">
-                            <form method="post"
-                                  asp-action="DeleteChannel"
-                                  class="membership-inline-form">
-                                @Html.AntiForgeryToken()
+                        <form method="post"
+                              asp-action="DeleteChannel"
+                              class="delete-channel-confirmation-actions">
+                            @Html.AntiForgeryToken()
 
-                                <input type="hidden" name="channelId" value="@Model.SelectedChannel.Id" />
+                            <input type="hidden"
+                                   id="deleteChannelId"
+                                   name="channelId"
+                                   value="@Model.SelectedChannel.Id" />
 
-                                <button type="submit"
-                                        id="confirmDeleteChannelButton"
-                                        class="delete-channel-confirm-button">
-                                    Delete channel
-                                </button>
-                            </form>
+                            <input type="hidden"
+                                   name="currentChannelId"
+                                   value="@Model.SelectedChannel.Id" />
+
+                            <button type="submit"
+                                    id="confirmDeleteChannelButton"
+                                    class="delete-channel-confirm-button">
+                                Confirm delete
+                            </button>
 
                             <button type="button"
+                                    id="cancelDeleteChannelButton"
                                     class="delete-channel-cancel-button"
                                     onclick="onCancelDeleteChannel();">
                                 Cancel
                             </button>
+                        </form>
+
+                        <p id="deleteChannelConfirmationNote"
+                           class="delete-channel-confirmation-note"
+                           aria-live="polite"></p>
+                    </section>
+                }
+
+                @if (canManageChannelsInSelectedWorkspace)
+                {
+                    <form id="renameChannelForm"
+                          method="post"
+                          asp-action="RenameChannel"
+                          class="rename-channel-form"
+                          aria-label="Rename channel"
+                          aria-hidden="true">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="channelId" value="@Model.SelectedChannel?.Id" />
+
+                        <label for="renameChannelName" class="rename-channel-form-label">
+                            Channel name
+                        </label>
+
+                        <input id="renameChannelName"
+                               name="channelName"
+                               type="text"
+                               class="rename-channel-form-input"
+                               value="@(ViewData["RenameChannelName"] as string ?? Model.SelectedChannel.Name)"
+                               autocomplete="off" />
+
+                        <div class="rename-channel-form-validation" aria-live="polite">
+                            @(ViewData["RenameChannelValidationMessage"] as string ?? "")
                         </div>
 
-                        <p class="delete-channel-confirmation-note">
-                            Deleting a channel does not delete the workspace.
-                        </p>
-                    </section>
+                        <div class="rename-channel-form-actions">
+                            <button type="submit" class="rename-channel-form-confirm-button">
+                                Rename
+                            </button>
+
+                            <button type="button"
+                                    class="rename-channel-form-cancel-button"
+                                    onclick="onCancelRenameChannel();">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
                 }
             }
             else
             {
                 <h1 class="chat-title">No channel selected</h1>
-                <div class="chat-subtitle">
-                    Select or create a channel to start messaging.
-                </div>
+                <div class="chat-subtitle">Choose a channel to view its messages.</div>
             }
         </div>
 
@@ -1587,15 +1592,13 @@
 
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-                    <input type="hidden" asp-for="SendMessage.ChannelId" value="@Model.SelectedChannel.Id" />
-                    <input type="hidden" asp-for="LoadedMessageCount" />
-                    <input type="hidden" asp-for="PageSize" />
+                    <input type="hidden" asp-for="SendMessage.ChannelId" value="@Model.SelectedChannel?.Id" />
 
                     <div class="composer-row">
                         <textarea asp-for="SendMessage.Message"
                                   class="message-input"
-                                  placeholder="Type your message here."
-                                  maxlength="@MessageConstraints.MaxMessageLength"
+                                  placeholder="Type your message here..."
+                                  maxlength="524288"
                                   onkeydown="handleEnter(event)"></textarea>
 
                         <button type="submit" class="send-button">
