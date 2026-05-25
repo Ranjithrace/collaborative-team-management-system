@@ -12,6 +12,8 @@
         ? selectedWorkspaceRole
         : currentUserRecord?.Role;
 
+    var passwordManagementStatusMessage = TempData["PasswordManagementStatusMessage"] as string;
+
     if (authenticatedUser is not null && currentUserRecord is not null)
     {
         UserSessionService.SetAuthenticatedUser(Context, new CollaborativeSWManagementSystem.Models.Auth.AuthenticatedUserSession
@@ -32,37 +34,49 @@
     <title>@ViewData["Title"] - CollaborativeSWManagementSystem</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
     <style>
-            .app-topbar {
-                padding: 12px 20px;
-                display: flex;
-                justify-content: flex-end;
-                align-items: center;
-                gap: 12px;
+        .app-topbar {
+            padding: 12px 20px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .auth-username {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .auth-role {
+            color: #6b7280;
+        }
+
+        .logout-button {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            background: #e5e7eb;
+            color: #111827;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            .logout-button:hover {
+                background: #d1d5db;
             }
 
-            .auth-username {
-                font-weight: 700;
-                color: #111827;
-            }
-
-            .auth-role {
-                color: #6b7280;
-            }
-
-            .logout-button {
-                border: none;
-                border-radius: 8px;
-                padding: 8px 12px;
-                background: #e5e7eb;
-                color: #111827;
-                cursor: pointer;
-                font-weight: 600;
-            }
-
-                .logout-button:hover {
-                    background: #d1d5db;
-                }
+        .global-password-status-message {
+            max-width: 900px;
+            margin: 0 auto 16px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
@@ -85,9 +99,9 @@
             else
             {
                 <a asp-controller="Home"
-                       asp-action="ChangePassword"
-                       class="logout-button"
-                       style="text-decoration:none;">
+                   asp-action="ChangePassword"
+                   class="logout-button"
+                   style="text-decoration:none;">
                     Change password
                 </a>
             }
@@ -96,6 +110,13 @@
                 @Html.AntiForgeryToken()
                 <button type="submit" class="logout-button">Log out</button>
             </form>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(passwordManagementStatusMessage))
+    {
+        <div class="global-password-status-message" role="status" aria-live="polite">
+            @passwordManagementStatusMessage
         </div>
     }
 
