@@ -9,5 +9,7 @@
         public string PasswordHash { get; init; } = string.Empty;
 
         public string Role { get; init; } = string.Empty;
+
+        public bool RequiresPasswordChange { get; init; }
     }
 }

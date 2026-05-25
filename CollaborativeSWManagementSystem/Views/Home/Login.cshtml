@@ -143,6 +143,12 @@
         .login-secondary-button:hover {
             background: #d1d5db;
         }
+
+    .forgot-password-link {
+        margin: 0;
+        font-size: 14px;
+        color: #6b7280;
+    }
 </style>
 
 <div class="login-shell">
@@ -172,6 +178,11 @@
                 <button type="submit" class="login-button">Log in</button>
                 <a asp-action="Index" class="login-secondary-button">Cancel</a>
             </div>
+
+            <p class="forgot-password-link">
+                Forgot your password?
+                <a asp-action="ForgotPassword">Request help</a>
+            </p>
         </form>
     </div>
 </div>

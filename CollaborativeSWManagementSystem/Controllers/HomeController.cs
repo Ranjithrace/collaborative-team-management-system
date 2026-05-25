@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 
 namespace CollaborativeSWManagementSystem.Controllers
 {
-    public class HomeController : Controller
+    public partial class HomeController : Controller
     {
         private const int InitialMessagePageSize = 10;
         private const int MaxMessageLength = MessageConstraints.MaxMessageLength;
@@ -114,10 +114,19 @@ namespace CollaborativeSWManagementSystem.Controllers
             {
                 UserId = authenticatedUser.Id,
                 Username = authenticatedUser.Username,
-                Role = authenticatedUser.Role
+                Role = authenticatedUser.Role,
+                RequiresPasswordChange = authenticatedUser.RequiresPasswordChange
             });
-            
+
             HttpContext.Session.Remove(SelectedWorkspaceIdSessionKey);
+
+            if (authenticatedUser.RequiresPasswordChange)
+            {
+                TempData["PasswordManagementStatusMessage"] =
+                    "You must change your temporary password before continuing.";
+
+                return RedirectToAction(nameof(ChangePassword));
+            }
 
             var pendingReturnUrl = HttpContext.Session.GetString(PendingReturnUrlSessionKey);
 
@@ -895,6 +904,10 @@ namespace CollaborativeSWManagementSystem.Controllers
             {
                 validationMessage = "Initial password is required.";
             }
+            else if (!PasswordRequirements.IsValid(submittedPassword))
+            {
+                validationMessage = string.Join(" ", PasswordRequirements.Validate(submittedPassword));
+            }
             else if (submittedRole is null)
             {
                 validationMessage = "Workspace role must be selected.";
@@ -943,7 +956,8 @@ namespace CollaborativeSWManagementSystem.Controllers
                 {
                     Username = submittedUsername,
                     PasswordHash = passwordHash,
-                    Role = "Member"
+                    Role = "Member",
+                    RequiresPasswordChange = true
                 };
 
                 _dbContext.Users.Add(newUser);
@@ -1379,7 +1393,8 @@ namespace CollaborativeSWManagementSystem.Controllers
                     MembershipId = membership.Id,
                     UserId = membership.UserId,
                     Username = membership.User.Username,
-                    Role = membership.Role
+                    Role = membership.Role,
+                    RequiresPasswordChange = membership.User.RequiresPasswordChange
                 })
                 .ToList();
 
@@ -1415,14 +1430,20 @@ namespace CollaborativeSWManagementSystem.Controllers
                  })
                  .ToList();
 
+            var authenticatedUser = _userSessionService.GetAuthenticatedUser(HttpContext);
+            var authenticatedUserId = authenticatedUser is null
+                ? 0
+                : ResolveAuthenticatedUserId(authenticatedUser) ?? 0;
+
             var viewModel = new AdminMembershipManagementViewModel
             {
-                WorkspaceId = selectedWorkspaceId,
+                WorkspaceId = workspaceSelectionContext.SelectedWorkspace.Id,
                 WorkspaceName = workspaceSelectionContext.SelectedWorkspace.Name,
+                AuthenticatedUserId = authenticatedUserId,
                 SelectedWorkspaceRole = workspaceSelectionContext.SelectedWorkspaceRole,
                 Members = members,
-                AddableUsers = addableUsers,
-                PendingRequests = pendingRequests
+                PendingRequests = pendingRequests,
+                AddableUsers = addableUsers
             };
 
             return View(viewModel);

@@ -170,7 +170,8 @@
     .membership-reject-button,
     .membership-add-button,
     .membership-update-button,
-    .membership-remove-button {
+    .membership-remove-button,
+    .membership-reset-button {
         border: none;
         border-radius: 10px;
         padding: 8px 12px;
@@ -229,6 +230,30 @@
         .membership-remove-button:hover {
             background: #fecaca;
         }
+
+    .membership-reset-button {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+        .membership-reset-button:hover {
+            background: #fde68a;
+        }
+
+    .membership-reset-form {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-top: 8px;
+    }
+
+    .membership-password-input {
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-size: 13px;
+    }
 
     .membership-actions {
         margin-top: 20px;
@@ -351,54 +376,98 @@
                                 (Model.SelectedWorkspaceRole == WorkspaceRole.Admin &&
                                 member.Role is not (WorkspaceRole.Owner or WorkspaceRole.Admin));
 
+                            var canResetThisMemberPassword =
+                                member.UserId != Model.AuthenticatedUserId &&
+                                WorkspacePermissionRules.CanResetWorkspaceMemberPassword(
+                                    Model.SelectedWorkspaceRole,
+                                    member.Role);
+
                             var editableRoles = Model.SelectedWorkspaceRole == WorkspaceRole.Owner
                                 ? ownerAssignableRoles
                                 : adminAssignableRoles;
 
                             <tr>
                                 <td>@member.Username</td>
-                                <td>@member.Role</td>
                                 <td>
-                                    @if (canManageThisMember)
+                                    @member.Role
+                                    @if (member.RequiresPasswordChange)
+                                    {
+                                        <div class="membership-action-note">
+                                            Password change required
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (canManageThisMember || canResetThisMemberPassword)
                                     {
                                         <div class="membership-member-actions">
-                                            <form asp-action="UpdateWorkspaceMemberRole"
-                                                  method="post"
-                                                  class="membership-inline-form">
-                                                @Html.AntiForgeryToken()
+                                            @if (canManageThisMember)
+                                            {
+                                                <form asp-action="UpdateWorkspaceMemberRole"
+                                                      method="post"
+                                                      class="membership-inline-form">
+                                                    @Html.AntiForgeryToken()
 
-                                                <input type="hidden" name="membershipId" value="@member.MembershipId" />
+                                                    <input type="hidden" name="membershipId" value="@member.MembershipId" />
 
-                                                <select name="workspaceRole" class="membership-form-select">
-                                                    @foreach (var role in editableRoles)
-                                                    {
-                                                        if (role == member.Role)
+                                                    <select name="workspaceRole" class="membership-form-select">
+                                                        @foreach (var role in editableRoles)
                                                         {
-                                                            <option value="@role" selected>@role</option>
+                                                            if (role == member.Role)
+                                                            {
+                                                                <option value="@role" selected>@role</option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@role">@role</option>
+                                                            }
                                                         }
-                                                        else
-                                                        {
-                                                            <option value="@role">@role</option>
-                                                        }
-                                                    }
-                                                </select>
+                                                    </select>
 
-                                                <button type="submit" class="membership-update-button">
-                                                    Update role
-                                                </button>
-                                            </form>
+                                                    <button type="submit" class="membership-update-button">
+                                                        Update role
+                                                    </button>
+                                                </form>
 
-                                            <form asp-action="RemoveWorkspaceMember"
-                                                  method="post"
-                                                  class="membership-inline-form">
-                                                @Html.AntiForgeryToken()
+                                                <form asp-action="RemoveWorkspaceMember"
+                                                      method="post"
+                                                      class="membership-inline-form">
+                                                    @Html.AntiForgeryToken()
 
-                                                <input type="hidden" name="membershipId" value="@member.MembershipId" />
+                                                    <input type="hidden" name="membershipId" value="@member.MembershipId" />
 
-                                                <button type="submit" class="membership-remove-button">
-                                                    Remove
-                                                </button>
-                                            </form>
+                                                    <button type="submit" class="membership-remove-button">
+                                                        Remove
+                                                    </button>
+                                                </form>
+                                            }
+
+                                            @if (canResetThisMemberPassword)
+                                            {
+                                                <form asp-action="ResetWorkspaceMemberPassword"
+                                                      method="post"
+                                                      class="membership-reset-form">
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden" name="membershipId" value="@member.MembershipId" />
+
+                                                    <input type="password"
+                                                           name="temporaryPassword"
+                                                           class="membership-password-input"
+                                                           placeholder="Temporary password"
+                                                           autocomplete="new-password" />
+
+                                                    <input type="password"
+                                                           name="confirmTemporaryPassword"
+                                                           class="membership-password-input"
+                                                           placeholder="Confirm password"
+                                                           autocomplete="new-password" />
+
+                                                    <button type="submit" class="membership-reset-button">
+                                                        Reset password
+                                                    </button>
+                                                </form>
+                                            }
                                         </div>
                                     }
                                     else
@@ -421,7 +490,7 @@
             }
 
             <p class="membership-note">
-                Members can be added, removed, or assigned workspace roles from this management view.
+                Members can be added, removed, assigned workspace roles, or given a temporary reset password from this management view.
             </p>
         </section>
 

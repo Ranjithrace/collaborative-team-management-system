@@ -22,23 +22,23 @@
 
     var canRenderDeleteChannelAction = canManageChannelsInSelectedWorkspace;
 
-	var ownerAssignableWorkspaceRoles = new[]
+    var ownerAssignableWorkspaceRoles = new[]
     {
-	    WorkspaceRole.Member,
-	    WorkspaceRole.Coder,
-	    WorkspaceRole.Admin,
-	    WorkspaceRole.Owner
+        WorkspaceRole.Member,
+        WorkspaceRole.Coder,
+        WorkspaceRole.Admin,
+        WorkspaceRole.Owner
     };
 
-	var adminAssignableWorkspaceRoles = new[]
-	{
-	    WorkspaceRole.Member,
-	    WorkspaceRole.Coder
+    var adminAssignableWorkspaceRoles = new[]
+    {
+        WorkspaceRole.Member,
+        WorkspaceRole.Coder
     };
 
-	var adminCreateUserAssignableRoles = Model.SelectedWorkspaceRole == WorkspaceRole.Owner
-		? ownerAssignableWorkspaceRoles
-		: adminAssignableWorkspaceRoles;
+    var adminCreateUserAssignableRoles = Model.SelectedWorkspaceRole == WorkspaceRole.Owner
+        ? ownerAssignableWorkspaceRoles
+        : adminAssignableWorkspaceRoles;
 
     var createWorkspaceSuccessMessage = TempData["CreateWorkspaceSuccessMessage"] as string;
     var createWorkspaceValidationMessage = TempData["CreateWorkspaceValidationMessage"] as string;
@@ -576,6 +576,7 @@
         overflow-wrap: break-word;
         word-break: break-word;
     }
+
     .message-edited-indicator {
         margin-left: 8px;
         color: #6b7280;
@@ -600,17 +601,34 @@
         gap: 8px;
         margin-top: 8px;
         flex-wrap: wrap;
+        align-items: flex-start;
     }
+
+    .message-action-panel {
+        display: inline-block;
+    }
+
+        .message-action-panel summary {
+            list-style: none;
+        }
+
+            .message-action-panel summary::-webkit-details-marker {
+                display: none;
+            }
 
     .message-edit-form {
         display: flex;
         gap: 8px;
         width: 100%;
+        min-width: 320px;
         margin-top: 8px;
+        flex-wrap: wrap;
+        align-items: center;
     }
 
     .message-edit-input {
         flex: 1;
+        min-width: 220px;
         border: 1px solid #d1d5db;
         border-radius: 10px;
         padding: 8px 10px;
@@ -619,6 +637,7 @@
     }
 
     .message-action-button {
+        display: inline-block;
         border: none;
         border-radius: 10px;
         padding: 8px 10px;
@@ -627,10 +646,45 @@
         cursor: pointer;
         background: #e5e7eb;
         color: #111827;
+        text-decoration: none;
     }
 
-    .message-action-button:hover {
-        background: #d1d5db;
+        .message-action-button:hover {
+            background: #d1d5db;
+        }
+
+    .message-delete-button {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+        .message-delete-button:hover {
+            background: #fecaca;
+        }
+
+    .message-delete-confirmation-inline {
+        margin-top: 8px;
+        padding: 10px;
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        background: #fef2f2;
+        color: #991b1b;
+        font-size: 13px;
+    }
+
+        .message-delete-confirmation-inline p {
+            margin: 0 0 8px;
+        }
+
+    .message-confirm-delete-button {
+        border: none;
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        background: #dc2626;
+        color: #ffffff;
     }
 
     .empty-state {
@@ -710,7 +764,6 @@
         .send-button:hover {
             background: #1d4ed8;
         }
-
 
     .admin-create-user-section {
         margin-top: 18px;
@@ -898,7 +951,6 @@
         line-height: 1.4;
     }
 
-
     @@media (max-width: 900px) {
         .app-shell {
             flex-direction: column;
@@ -915,19 +967,20 @@
             min-height: 500px;
         }
     }
-    
 </style>
 
 <div class="app-shell">
     <aside class="sidebar">
         <div class="workspace-title">@selectedWorkspaceDisplayName</div>
         <div class="workspace-subtitle">Team collaboration workspace</div>
+
         @if (!string.IsNullOrWhiteSpace(createWorkspaceSuccessMessage))
         {
             <p class="create-workspace-form-success" role="status">
                 @createWorkspaceSuccessMessage
             </p>
         }
+
         <section class="create-workspace-section" aria-label="Create workspace">
             <button type="button"
                     class="admin-create-user-toggle-button create-workspace-toggle-button"
@@ -988,11 +1041,12 @@
                 </div>
             </form>
         </section>
-        
+
         <div class="workspace-switcher">
             <label class="workspace-switcher-label" for="workspaceSwitcher">
                 Workspace
             </label>
+
             @if (!string.IsNullOrWhiteSpace(switchWorkspaceFailureMessage))
             {
                 <p class="workspace-switcher-empty">
@@ -1025,7 +1079,6 @@
                     No joined workspaces available.
                 </div>
             }
-
         </div>
 
         <div class="channel-heading">Channels</div>
@@ -1035,8 +1088,8 @@
             <ul class="channel-list">
                 <li>
                     <a href="#"
-                       class="channel-link"
-                       onclick="onCreateChannelClick(); return false;">
+                           class="channel-link"
+                           onclick="onCreateChannelClick(); return false;">
                         + Create Channel
                     </a>
                 </li>
@@ -1319,7 +1372,8 @@
             </section>
         }
     </aside>
-        <main class="chat-area">
+
+    <main class="chat-area">
         <div class="chat-header">
             @if (!string.IsNullOrWhiteSpace(channelManagementAccessDeniedMessage))
             {
@@ -1527,41 +1581,57 @@
                                     <div class="message-actions">
                                         @if (message.CanEdit)
                                         {
-                                            <form asp-action="EditMessage"
-                                                  method="post"
-                                                  class="message-edit-form">
-                                                @Html.AntiForgeryToken()
+                                            <details class="message-action-panel">
+                                                <summary class="message-action-button">
+                                                    Edit
+                                                </summary>
 
-                                                <input type="hidden" name="messageId" value="@message.Id" />
-                                                <input type="hidden" name="channelId" value="@message.ChannelId" />
+                                                <form asp-action="EditMessage"
+                                                      method="post"
+                                                      class="message-edit-form">
+                                                    @Html.AntiForgeryToken()
 
-                                                <input type="text"
-                                                       name="messageContent"
-                                                       value="@message.Content"
-                                                       maxlength="@MessageConstraints.MaxMessageLength"
-                                                       class="message-edit-input"
-                                                       aria-label="Edit message content" />
+                                                    <input type="hidden" name="messageId" value="@message.Id" />
+                                                    <input type="hidden" name="channelId" value="@message.ChannelId" />
 
-                                                <button type="submit" class="message-action-button">
-                                                    Save
-                                                </button>
-                                            </form>
+                                                    <input type="text"
+                                                           name="messageContent"
+                                                           value="@message.Content"
+                                                           maxlength="@MessageConstraints.MaxMessageLength"
+                                                           class="message-edit-input"
+                                                           aria-label="Edit message content" />
+
+                                                    <button type="submit" class="message-action-button">
+                                                        Save
+                                                    </button>
+                                                </form>
+                                            </details>
                                         }
 
                                         @if (message.CanDelete)
                                         {
-                                            <form asp-action="DeleteMessage"
-                                                  method="post"
-                                                  class="message-delete-form">
-                                                @Html.AntiForgeryToken()
-
-                                                <input type="hidden" name="messageId" value="@message.Id" />
-                                                <input type="hidden" name="channelId" value="@message.ChannelId" />
-
-                                                <button type="submit" class="message-action-button">
+                                            <details class="message-action-panel">
+                                                <summary class="message-action-button message-delete-button">
                                                     Delete
-                                                </button>
-                                            </form>
+                                                </summary>
+
+                                                <div class="message-delete-confirmation-inline">
+                                                    <p>Delete this message?</p>
+
+                                                    <form asp-action="DeleteMessage"
+                                                          method="post"
+                                                          class="message-delete-form">
+                                                        @Html.AntiForgeryToken()
+
+                                                        <input type="hidden" name="messageId" value="@message.Id" />
+                                                        <input type="hidden" name="channelId" value="@message.ChannelId" />
+
+                                                        <button type="submit" class="message-confirm-delete-button">
+                                                            Confirm delete
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </details>
                                         }
                                     </div>
                                 }
@@ -1621,7 +1691,6 @@
 </div>
 
 @section Scripts {
-
     <partial name="_ValidationScriptsPartial" />
 
     <script>
@@ -1758,7 +1827,6 @@
                 deleteButton.focus();
             }
         }
-
     </script>
 
     <script>
@@ -1868,18 +1936,19 @@
             const adminCreateUserUsername = document.getElementById("adminCreateUserUsername");
             const adminCreateUserInitialPassword = document.getElementById("adminCreateUserInitialPassword");
             const adminCreateUserWorkspaceRole = document.getElementById("adminCreateUserWorkspaceRole");
-                const shouldShowAdminCreateUserForm =
-        '@(((ViewData["ShowAdminCreateUserForm"] as bool?) == true || !string.IsNullOrWhiteSpace(adminCreateUserSuccessMessage) || !string.IsNullOrWhiteSpace(adminCreateUserAccessDeniedMessage)) ? "true" : "false")' === "true";
+
+            const shouldShowAdminCreateUserForm =
+                '@(((ViewData["ShowAdminCreateUserForm"] as bool?) == true || !string.IsNullOrWhiteSpace(adminCreateUserSuccessMessage) || !string.IsNullOrWhiteSpace(adminCreateUserAccessDeniedMessage)) ? "true" : "false")' === "true";
 
             if (!showAdminCreateUserFormButton || !adminCreateUserForm || !cancelAdminCreateUserFormButton) {
                 return;
             }
 
-                    if (shouldShowAdminCreateUserForm) {
-            adminCreateUserForm.style.display = "block";
-            adminCreateUserForm.setAttribute("aria-hidden", "false");
-            showAdminCreateUserFormButton.style.display = "none";
-        }
+            if (shouldShowAdminCreateUserForm) {
+                adminCreateUserForm.style.display = "block";
+                adminCreateUserForm.setAttribute("aria-hidden", "false");
+                showAdminCreateUserFormButton.style.display = "none";
+            }
 
             showAdminCreateUserFormButton.addEventListener("click", function () {
                 adminCreateUserForm.style.display = "block";
@@ -1954,6 +2023,7 @@
                 input.value = value;
                 return input;
             }
+
             function buildMessageCard(message) {
                 const article = document.createElement("article");
                 article.className = "message-card";
@@ -2002,6 +2072,13 @@
                     actions.className = "message-actions";
 
                     if (message.canEdit) {
+                        const editPanel = document.createElement("details");
+                        editPanel.className = "message-action-panel";
+
+                        const editSummary = document.createElement("summary");
+                        editSummary.className = "message-action-button";
+                        editSummary.textContent = "Edit";
+
                         const editForm = document.createElement("form");
                         editForm.action = editMessageActionUrl;
                         editForm.method = "post";
@@ -2027,10 +2104,26 @@
                         editForm.appendChild(editInput);
                         editForm.appendChild(saveButton);
 
-                        actions.appendChild(editForm);
+                        editPanel.appendChild(editSummary);
+                        editPanel.appendChild(editForm);
+
+                        actions.appendChild(editPanel);
                     }
 
                     if (message.canDelete) {
+                        const deletePanel = document.createElement("details");
+                        deletePanel.className = "message-action-panel";
+
+                        const deleteSummary = document.createElement("summary");
+                        deleteSummary.className = "message-action-button message-delete-button";
+                        deleteSummary.textContent = "Delete";
+
+                        const deleteConfirmation = document.createElement("div");
+                        deleteConfirmation.className = "message-delete-confirmation-inline";
+
+                        const deleteText = document.createElement("p");
+                        deleteText.textContent = "Delete this message?";
+
                         const deleteForm = document.createElement("form");
                         deleteForm.action = deleteMessageActionUrl;
                         deleteForm.method = "post";
@@ -2040,14 +2133,20 @@
                         deleteForm.appendChild(createHiddenInput("messageId", message.id));
                         deleteForm.appendChild(createHiddenInput("channelId", message.channelId));
 
-                        const deleteButton = document.createElement("button");
-                        deleteButton.type = "submit";
-                        deleteButton.className = "message-action-button";
-                        deleteButton.textContent = "Delete";
+                        const confirmDeleteButton = document.createElement("button");
+                        confirmDeleteButton.type = "submit";
+                        confirmDeleteButton.className = "message-confirm-delete-button";
+                        confirmDeleteButton.textContent = "Confirm delete";
 
-                        deleteForm.appendChild(deleteButton);
+                        deleteForm.appendChild(confirmDeleteButton);
 
-                        actions.appendChild(deleteForm);
+                        deleteConfirmation.appendChild(deleteText);
+                        deleteConfirmation.appendChild(deleteForm);
+
+                        deletePanel.appendChild(deleteSummary);
+                        deletePanel.appendChild(deleteConfirmation);
+
+                        actions.appendChild(deletePanel);
                     }
 
                     article.appendChild(actions);
@@ -2145,7 +2244,6 @@
                 form.style.display = 'none';
                 form.setAttribute('aria-hidden', 'true');
             });
-
         });
     </script>
 
@@ -2201,5 +2299,4 @@
             }
         });
     </script>
-
 }

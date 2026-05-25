@@ -7,5 +7,7 @@
         public string Username { get; init; } = string.Empty;
 
         public string Role { get; init; } = string.Empty;
+
+        public bool RequiresPasswordChange { get; init; }
     }
 }
