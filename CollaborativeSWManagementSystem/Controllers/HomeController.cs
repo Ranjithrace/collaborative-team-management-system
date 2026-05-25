@@ -114,7 +114,6 @@ namespace CollaborativeSWManagementSystem.Controllers
             {
                 UserId = authenticatedUser.Id,
                 Username = authenticatedUser.Username,
-                Role = authenticatedUser.Role,
                 RequiresPasswordChange = authenticatedUser.RequiresPasswordChange
             });
 
@@ -1876,3 +1875,5 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
     }
 }
+
+

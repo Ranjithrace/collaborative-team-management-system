@@ -1,4 +1,4 @@
-﻿using CollaborativeSWManagementSystem.Models;
+using CollaborativeSWManagementSystem.Models;
 using CollaborativeSWManagementSystem.Models.Auth;
 using CollaborativeSWManagementSystem.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -143,7 +143,6 @@ namespace CollaborativeSWManagementSystem.Controllers
             {
                 UserId = userEntity.Id,
                 Username = userEntity.Username,
-                Role = userEntity.Role,
                 RequiresPasswordChange = false
             });
 
@@ -262,3 +261,5 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
     }
 }
+
+
