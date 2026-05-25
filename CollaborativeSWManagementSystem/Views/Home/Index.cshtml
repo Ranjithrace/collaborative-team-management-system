@@ -967,6 +967,26 @@
             min-height: 500px;
         }
     }
+
+    .workspace-access-request-entry {
+        margin-top: 12px;
+        margin-bottom: 18px;
+    }
+
+    .workspace-access-request-link {
+        display: block;
+        border-radius: 12px;
+        padding: 11px 14px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .workspace-access-request-link:hover {
+            background: rgba(255, 255, 255, 0.16);
+    }
 </style>
 
 <div class="app-shell">
@@ -1079,6 +1099,13 @@
                     No joined workspaces available.
                 </div>
             }
+        </div>
+
+        <div class="workspace-access-request-entry">
+            <a asp-action="WorkspaceAccessRequest"
+                   class="workspace-access-request-link">
+                Request workspace access
+            </a>
         </div>
 
         <div class="channel-heading">Channels</div>

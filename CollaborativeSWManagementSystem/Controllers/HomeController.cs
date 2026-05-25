@@ -580,21 +580,21 @@ namespace CollaborativeSWManagementSystem.Controllers
                     BuildWorkspaceAccessRequestViewModel(authenticatedUserId.Value));
             }
 
-            var activeOrPendingRequestExists = _dbContext.WorkspaceAccessRequests
+            var pendingRequestExists = _dbContext.WorkspaceAccessRequests
                 .AsNoTracking()
                 .Any(request =>
                     request.UserId == authenticatedUserId.Value &&
                     request.WorkspaceId == selectedWorkspaceId &&
-                    request.Status != WorkspaceAccessRequestStatus.Rejected);
+                    request.Status == WorkspaceAccessRequestStatus.Pending);
 
-            if (activeOrPendingRequestExists)
+            if (pendingRequestExists)
             {
                 ViewData["WorkspaceAccessRequestValidationMessage"] =
-                    "An active or pending access request already exists for the selected workspace.";
+                    "A pending access request already exists for the selected workspace.";
 
                 return View(
                     "WorkspaceAccessRequest",
-                    BuildWorkspaceAccessRequestViewModel(authenticatedUserId.Value));
+                    BuildWorkspaceAccessRequestViewModel(authenticatedUserId.Value, selectedWorkspaceId));
             }
 
             var accessRequest = new Data.Entities.WorkspaceAccessRequest
@@ -1181,27 +1181,41 @@ namespace CollaborativeSWManagementSystem.Controllers
             return viewModel;
         }
         private WorkspaceAccessRequestViewModel BuildWorkspaceAccessRequestViewModel(
-        int authenticatedUserId,
-        int? selectedWorkspaceId = null)
+         int authenticatedUserId,
+            int? selectedWorkspaceId = null)
         {
-            var joinedWorkspaceIds = _dbContext.WorkspaceMemberships
+            var activeMembershipWorkspaceIds = _dbContext.WorkspaceMemberships
                 .AsNoTracking()
                 .Where(membership => membership.UserId == authenticatedUserId)
                 .Select(membership => membership.WorkspaceId)
                 .ToList();
 
-            var pendingWorkspaceIds = _dbContext.WorkspaceAccessRequests
+            var pendingRequests = _dbContext.WorkspaceAccessRequests
                 .AsNoTracking()
+                .Include(request => request.Workspace)
                 .Where(request =>
                     request.UserId == authenticatedUserId &&
-                    request.Status != WorkspaceAccessRequestStatus.Rejected)
+                    request.Status == WorkspaceAccessRequestStatus.Pending &&
+                    !activeMembershipWorkspaceIds.Contains(request.WorkspaceId))
+                .AsEnumerable()
+                .OrderByDescending(request => request.RequestedAt)
+                .Select(request => new WorkspaceAccessRequestStatusViewModel
+                {
+                    WorkspaceId = request.WorkspaceId,
+                    WorkspaceName = request.Workspace.Name,
+                    Status = request.Status,
+                    RequestedAt = request.RequestedAt
+                })
+                .ToList();
+
+            var pendingWorkspaceIds = pendingRequests
                 .Select(request => request.WorkspaceId)
                 .ToList();
 
             var requestableWorkspaces = _dbContext.Workspaces
                 .AsNoTracking()
                 .Where(workspace =>
-                    !joinedWorkspaceIds.Contains(workspace.Id) &&
+                    !activeMembershipWorkspaceIds.Contains(workspace.Id) &&
                     !pendingWorkspaceIds.Contains(workspace.Id))
                 .OrderBy(workspace => workspace.Name)
                 .Select(workspace => new WorkspaceAccessRequestOptionViewModel
@@ -1214,7 +1228,8 @@ namespace CollaborativeSWManagementSystem.Controllers
             return new WorkspaceAccessRequestViewModel
             {
                 SelectedWorkspaceId = selectedWorkspaceId,
-                RequestableWorkspaces = requestableWorkspaces
+                RequestableWorkspaces = requestableWorkspaces,
+                PendingRequests = pendingRequests
             };
         }
 
