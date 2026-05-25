@@ -12,6 +12,12 @@ namespace CollaborativeSWManagementSystem.Data.Entities
 
         public int AuthorId { get; set; }
 
+        public DateTime? EditedAt { get; set; }
+
+        public bool IsDeleted { get; set; }
+
+        public DateTime? DeletedAt { get; set; }
+
         public string Content { get; set; } = string.Empty;
 
         public DateTimeOffset CreatedAt { get; set; }

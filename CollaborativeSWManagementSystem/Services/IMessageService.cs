@@ -9,5 +9,18 @@ namespace CollaborativeSWManagementSystem.Services
         PagedMessagesResult GetOlderMessages(int workspaceId, int channelId, int loadedCount, int take);
 
         bool AddMessage(int workspaceId, int channelId, string text, string authorUsername);
+
+        MessageActionResult EditMessage(
+            int workspaceId,
+            int channelId,
+            int messageId,
+            int actingUserId,
+            string content);
+
+        MessageActionResult DeleteMessage(
+            int workspaceId,
+            int channelId,
+            int messageId,
+            int actingUserId);
     }
 }
