@@ -113,11 +113,11 @@ namespace CollaborativeSWManagementSystem.Services
         }
 
         public MessageActionResult EditMessage(
-     int workspaceId,
-     int channelId,
-     int messageId,
-     int actingUserId,
-     string content)
+            int workspaceId,
+            int channelId,
+            int messageId,
+            int actingUserId,
+            string content)
         {
             if (workspaceId <= 0 || channelId <= 0 || messageId <= 0 || actingUserId <= 0)
             {
@@ -138,11 +138,28 @@ namespace CollaborativeSWManagementSystem.Services
                     $"Message cannot exceed {MessageConstraints.MaxMessageLength} characters.");
             }
 
+            if (!ChannelBelongsToWorkspace(workspaceId, channelId))
+            {
+                return MessageActionResult.Fail(
+                    channelId,
+                    "Message was not found in the selected workspace/channel.");
+            }
+
+            var actingWorkspaceRole = GetActingWorkspaceRole(workspaceId, actingUserId);
+
+            if (actingWorkspaceRole is null)
+            {
+                return MessageActionResult.Fail(
+                    channelId,
+                    "You do not have access to this workspace.");
+            }
+
             var messageEntity = _dbContext.Messages
                 .FirstOrDefault(message =>
                     message.Id == messageId &&
                     message.WorkspaceId == workspaceId &&
                     message.ChannelId == channelId &&
+                    message.Channel.WorkspaceId == workspaceId &&
                     !message.IsDeleted);
 
             if (messageEntity is null)
@@ -178,11 +195,28 @@ namespace CollaborativeSWManagementSystem.Services
                 return MessageActionResult.Fail(channelId, "Message could not be deleted.");
             }
 
+            if (!ChannelBelongsToWorkspace(workspaceId, channelId))
+            {
+                return MessageActionResult.Fail(
+                    channelId,
+                    "Message was not found in the selected workspace/channel.");
+            }
+
+            var actingWorkspaceRole = GetActingWorkspaceRole(workspaceId, actingUserId);
+
+            if (actingWorkspaceRole is null)
+            {
+                return MessageActionResult.Fail(
+                    channelId,
+                    "You do not have access to this workspace.");
+            }
+
             var messageEntity = _dbContext.Messages
                 .FirstOrDefault(message =>
                     message.Id == messageId &&
                     message.WorkspaceId == workspaceId &&
                     message.ChannelId == channelId &&
+                    message.Channel.WorkspaceId == workspaceId &&
                     !message.IsDeleted);
 
             if (messageEntity is null)
@@ -193,7 +227,7 @@ namespace CollaborativeSWManagementSystem.Services
             }
 
             var isAuthor = messageEntity.AuthorId == actingUserId;
-            var canModerateMessages = CanModerateMessagesInWorkspace(workspaceId, actingUserId);
+            var canModerateMessages = actingWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
 
             if (!isAuthor && !canModerateMessages)
             {
@@ -210,15 +244,24 @@ namespace CollaborativeSWManagementSystem.Services
             return MessageActionResult.Ok(channelId, "Message was deleted.");
         }
 
-        private bool CanModerateMessagesInWorkspace(int workspaceId, int actingUserId)
+        private WorkspaceRole? GetActingWorkspaceRole(int workspaceId, int actingUserId)
         {
             return _dbContext.WorkspaceMemberships
                 .AsNoTracking()
-                .Any(membership =>
+                .Where(membership =>
                     membership.WorkspaceId == workspaceId &&
-                    membership.UserId == actingUserId &&
-                    (membership.Role == WorkspaceRole.Owner ||
-                     membership.Role == WorkspaceRole.Admin));
+                    membership.UserId == actingUserId)
+                .Select(membership => (WorkspaceRole?)membership.Role)
+                .FirstOrDefault();
+        }
+
+        private bool ChannelBelongsToWorkspace(int workspaceId, int channelId)
+        {
+            return _dbContext.Channels
+                .AsNoTracking()
+                .Any(channel =>
+                    channel.Id == channelId &&
+                    channel.WorkspaceId == workspaceId);
         }
 
         private List<UiMessage> GetChannelMessages(int workspaceId, int channelId)

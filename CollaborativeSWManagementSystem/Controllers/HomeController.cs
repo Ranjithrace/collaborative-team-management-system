@@ -743,11 +743,11 @@ namespace CollaborativeSWManagementSystem.Controllers
             }
 
             var result = _messageService.EditMessage(
-                workspaceSelectionContext.SelectedWorkspace.Id,
-                channelId,
-                messageId,
-                authenticatedUserId.Value,
-                trimmedMessage);
+                 workspaceSelectionContext.SelectedWorkspace.Id,
+                 channelId,
+                 messageId,
+                 authenticatedUserId.Value,
+                 trimmedMessage);
 
             TempData["MessageManagementStatusMessage"] = result.Message;
 
