@@ -1,4 +1,4 @@
-﻿@inject CollaborativeSWManagementSystem.Services.IUserSessionService UserSessionService
+@inject CollaborativeSWManagementSystem.Services.IUserSessionService UserSessionService
 @inject CollaborativeSWManagementSystem.Services.IAuthenticationService AuthenticationService
 
 @{
@@ -8,9 +8,15 @@
         : AuthenticationService.GetUserByUsername(authenticatedUser.Username);
 
     var selectedWorkspaceRole = ViewData["SelectedWorkspaceRole"]?.ToString();
-    var displayedRole = !string.IsNullOrWhiteSpace(selectedWorkspaceRole)
+    var hasSelectedWorkspaceRole = !string.IsNullOrWhiteSpace(selectedWorkspaceRole);
+
+    var displayedRole = hasSelectedWorkspaceRole
         ? selectedWorkspaceRole
         : currentUserRecord?.Role;
+
+    var displayedRoleLabel = hasSelectedWorkspaceRole
+        ? "Workspace role"
+        : "Legacy account role";
 
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     var shouldShowGlobalPasswordStatus =
@@ -24,7 +30,6 @@
         {
             UserId = currentUserRecord.Id,
             Username = currentUserRecord.Username,
-            Role = currentUserRecord.Role,
             RequiresPasswordChange = currentUserRecord.RequiresPasswordChange
         });
     }
@@ -40,47 +45,47 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
     <style>
-            .app-topbar {
-                padding: 12px 20px;
-                display: flex;
-                justify-content: flex-end;
-                align-items: center;
-                gap: 12px;
+        .app-topbar {
+            padding: 12px 20px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .auth-username {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .auth-role {
+            color: #6b7280;
+        }
+
+        .logout-button {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            background: #e5e7eb;
+            color: #111827;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            .logout-button:hover {
+                background: #d1d5db;
             }
 
-            .auth-username {
-                font-weight: 700;
-                color: #111827;
-            }
-
-            .auth-role {
-                color: #6b7280;
-            }
-
-            .logout-button {
-                border: none;
-                border-radius: 8px;
-                padding: 8px 12px;
-                background: #e5e7eb;
-                color: #111827;
-                cursor: pointer;
-                font-weight: 600;
-            }
-
-                .logout-button:hover {
-                    background: #d1d5db;
-                }
-
-            .global-password-status-message {
-                max-width: 900px;
-                margin: 0 auto 16px;
-                padding: 12px 14px;
-                border-radius: 12px;
-                background: #eff6ff;
-                border: 1px solid #bfdbfe;
-                color: #1d4ed8;
-                font-size: 14px;
-            }
+        .global-password-status-message {
+            max-width: 900px;
+            margin: 0 auto 16px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
@@ -94,7 +99,11 @@
     {
         <div class="app-topbar">
             <span class="auth-username">@currentUserRecord.Username</span>
-            <span class="auth-role">Role: @displayedRole</span>
+
+            @if (!string.IsNullOrWhiteSpace(displayedRole))
+            {
+                <span class="auth-role">@displayedRoleLabel: @displayedRole</span>
+            }
 
             @if (currentUserRecord.RequiresPasswordChange)
             {
@@ -103,9 +112,9 @@
             else
             {
                 <a asp-controller="Home"
-                       asp-action="ChangePassword"
-                       class="logout-button"
-                       style="text-decoration:none;">
+                   asp-action="ChangePassword"
+                   class="logout-button"
+                   style="text-decoration:none;">
                     Change password
                 </a>
             }

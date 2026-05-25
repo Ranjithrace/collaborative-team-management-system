@@ -1,5 +1,12 @@
-﻿namespace CollaborativeSWManagementSystem.Models
+namespace CollaborativeSWManagementSystem.Models
 {
+    /// <summary>
+    /// Selected-workspace permission helpers.
+    /// 
+    /// CSMS-166:
+    /// These helpers must receive roles from WorkspaceMembership.Role /
+    /// selected-workspace context. They must not be called with the legacy User.Role value.
+    /// </summary>
     public static class WorkspacePermissionRules
     {
         public static bool CanManageChannels(WorkspaceRole? selectedWorkspaceRole)
