@@ -155,6 +155,14 @@ namespace CollaborativeSWManagementSystem.Data
                     .WithMany(user => user.Messages)
                     .HasForeignKey(message => message.AuthorId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(message => message.EditedAt);
+
+                entity.Property(message => message.IsDeleted)
+                    .IsRequired()
+                    .HasDefaultValue(false);
+
+                entity.Property(message => message.DeletedAt);
             });
         }
     }

@@ -17,5 +17,13 @@ namespace CollaborativeSWManagementSystem.Models
         public string Content { get; set; } = string.Empty;
 
         public DateTimeOffset CreatedAt { get; set; }
+
+        public int AuthorUserId { get; set; }
+
+        public DateTime? EditedAt { get; set; }
+
+        public bool CanEdit { get; set; }
+
+        public bool CanDelete { get; set; }
     }
 }

@@ -12,6 +12,8 @@
 
     var workspaceMembershipManagementStatusMessage =
         TempData["WorkspaceMembershipManagementStatusMessage"] as string;
+    var messageManagementStatusMessage =
+        TempData["MessageManagementStatusMessage"] as string;
 
     var canManageChannelsInSelectedWorkspace =
         Model.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin;
@@ -573,6 +575,62 @@
         white-space: pre-wrap;
         overflow-wrap: break-word;
         word-break: break-word;
+    }
+    .message-edited-indicator {
+        margin-left: 8px;
+        color: #6b7280;
+        font-size: 12px;
+        font-style: italic;
+    }
+
+    .message-management-status {
+        width: 100%;
+        max-width: 850px;
+        margin: 0 auto 12px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1d4ed8;
+        font-size: 14px;
+    }
+
+    .message-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+    }
+
+    .message-edit-form {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .message-edit-input {
+        flex: 1;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 14px;
+    }
+
+    .message-action-button {
+        border: none;
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        background: #e5e7eb;
+        color: #111827;
+    }
+
+    .message-action-button:hover {
+        background: #d1d5db;
     }
 
     .empty-state {
@@ -1261,8 +1319,7 @@
             </section>
         }
     </aside>
-
-    <main class="chat-area">
+        <main class="chat-area">
         <div class="chat-header">
             @if (!string.IsNullOrWhiteSpace(channelManagementAccessDeniedMessage))
             {
@@ -1340,6 +1397,7 @@
                               asp-action="DeleteChannel"
                               class="delete-channel-confirmation-actions">
                             @Html.AntiForgeryToken()
+
                             <input type="hidden"
                                    id="deleteChannelId"
                                    name="channelId"
@@ -1419,6 +1477,13 @@
 
         @if (Model.SelectedChannel is not null)
         {
+            @if (!string.IsNullOrWhiteSpace(messageManagementStatusMessage))
+            {
+                <div class="message-management-status" role="status" aria-live="polite">
+                    @messageManagementStatusMessage
+                </div>
+            }
+
             @if (Model.Messages is not null && Model.Messages.Any())
             {
                 <div id="messageScrollContainer"
@@ -1439,9 +1504,15 @@
                                 <div class="message-meta">
                                     <div class="message-author-block">
                                         <span class="message-author">@message.Author</span>
+
                                         <span class="rank-badge rank-@message.Rank.ToString().ToLowerInvariant()">
                                             @message.Rank
                                         </span>
+
+                                        @if (message.EditedAt is not null)
+                                        {
+                                            <span class="message-edited-indicator">(edited)</span>
+                                        }
                                     </div>
 
                                     <time class="message-time" datetime="@message.CreatedAt.ToString("o")">
@@ -1450,6 +1521,50 @@
                                 </div>
 
                                 <p class="message-text">@message.Content</p>
+
+                                @if (message.CanEdit || message.CanDelete)
+                                {
+                                    <div class="message-actions">
+                                        @if (message.CanEdit)
+                                        {
+                                            <form asp-action="EditMessage"
+                                                  method="post"
+                                                  class="message-edit-form">
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden" name="messageId" value="@message.Id" />
+                                                <input type="hidden" name="channelId" value="@message.ChannelId" />
+
+                                                <input type="text"
+                                                       name="messageContent"
+                                                       value="@message.Content"
+                                                       maxlength="@MessageConstraints.MaxMessageLength"
+                                                       class="message-edit-input"
+                                                       aria-label="Edit message content" />
+
+                                                <button type="submit" class="message-action-button">
+                                                    Save
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (message.CanDelete)
+                                        {
+                                            <form asp-action="DeleteMessage"
+                                                  method="post"
+                                                  class="message-delete-form">
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden" name="messageId" value="@message.Id" />
+                                                <input type="hidden" name="channelId" value="@message.ChannelId" />
+
+                                                <button type="submit" class="message-action-button">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                }
                             </article>
                         }
                     </div>
@@ -1469,8 +1584,8 @@
 
             <form method="post" asp-action="SendMessage" class="composer-panel">
                 @Html.AntiForgeryToken()
-                <div class="message-composer">
 
+                <div class="message-composer">
                     <label class="composer-label">
                         Write a message
                     </label>
@@ -1480,7 +1595,6 @@
                     <input type="hidden" asp-for="SendMessage.ChannelId" value="@Model.SelectedChannel?.Id" />
 
                     <div class="composer-row">
-
                         <textarea asp-for="SendMessage.Message"
                                   class="message-input"
                                   placeholder="Type your message here..."
@@ -1490,12 +1604,10 @@
                         <button type="submit" class="send-button">
                             Send
                         </button>
-
                     </div>
 
                     <span id="charCounter">@MessageConstraints.MaxMessageLength characters remaining</span>
                     <span asp-validation-for="SendMessage.Message" class="text-danger"></span>
-
                 </div>
             </form>
         }
@@ -1805,6 +1917,10 @@
             const messageList = document.getElementById("messageList");
             const loadingIndicator = document.getElementById("loadingOlderIndicator");
 
+            const editMessageActionUrl = '@Url.Action("EditMessage", "Home")';
+            const deleteMessageActionUrl = '@Url.Action("DeleteMessage", "Home")';
+            const maxMessageLength = @MessageConstraints.MaxMessageLength;
+
             if (!scrollContainer || !messageList || !loadingIndicator) {
                 return;
             }
@@ -1826,6 +1942,18 @@
                 return "rank-user";
             }
 
+            function getAntiForgeryTokenValue() {
+                const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                return tokenInput ? tokenInput.value : "";
+            }
+
+            function createHiddenInput(name, value) {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+                return input;
+            }
             function buildMessageCard(message) {
                 const article = document.createElement("article");
                 article.className = "message-card";
@@ -1844,23 +1972,86 @@
                 rank.className = `rank-badge ${rankClass(message.rank)}`;
                 rank.textContent = message.rank;
 
+                authorBlock.appendChild(author);
+                authorBlock.appendChild(rank);
+
+                if (message.editedAtIso) {
+                    const editedIndicator = document.createElement("span");
+                    editedIndicator.className = "message-edited-indicator";
+                    editedIndicator.textContent = "(edited)";
+                    authorBlock.appendChild(editedIndicator);
+                }
+
                 const time = document.createElement("time");
                 time.className = "message-time";
                 time.dateTime = message.createdAtIso;
                 time.textContent = message.createdAtDisplay;
 
+                meta.appendChild(authorBlock);
+                meta.appendChild(time);
+
                 const text = document.createElement("p");
                 text.className = "message-text";
                 text.textContent = message.content;
 
-                authorBlock.appendChild(author);
-                authorBlock.appendChild(rank);
-
-                meta.appendChild(authorBlock);
-                meta.appendChild(time);
-
                 article.appendChild(meta);
                 article.appendChild(text);
+
+                if (message.canEdit || message.canDelete) {
+                    const actions = document.createElement("div");
+                    actions.className = "message-actions";
+
+                    if (message.canEdit) {
+                        const editForm = document.createElement("form");
+                        editForm.action = editMessageActionUrl;
+                        editForm.method = "post";
+                        editForm.className = "message-edit-form";
+
+                        editForm.appendChild(createHiddenInput("__RequestVerificationToken", getAntiForgeryTokenValue()));
+                        editForm.appendChild(createHiddenInput("messageId", message.id));
+                        editForm.appendChild(createHiddenInput("channelId", message.channelId));
+
+                        const editInput = document.createElement("input");
+                        editInput.type = "text";
+                        editInput.name = "messageContent";
+                        editInput.value = message.content;
+                        editInput.maxLength = maxMessageLength;
+                        editInput.className = "message-edit-input";
+                        editInput.setAttribute("aria-label", "Edit message content");
+
+                        const saveButton = document.createElement("button");
+                        saveButton.type = "submit";
+                        saveButton.className = "message-action-button";
+                        saveButton.textContent = "Save";
+
+                        editForm.appendChild(editInput);
+                        editForm.appendChild(saveButton);
+
+                        actions.appendChild(editForm);
+                    }
+
+                    if (message.canDelete) {
+                        const deleteForm = document.createElement("form");
+                        deleteForm.action = deleteMessageActionUrl;
+                        deleteForm.method = "post";
+                        deleteForm.className = "message-delete-form";
+
+                        deleteForm.appendChild(createHiddenInput("__RequestVerificationToken", getAntiForgeryTokenValue()));
+                        deleteForm.appendChild(createHiddenInput("messageId", message.id));
+                        deleteForm.appendChild(createHiddenInput("channelId", message.channelId));
+
+                        const deleteButton = document.createElement("button");
+                        deleteButton.type = "submit";
+                        deleteButton.className = "message-action-button";
+                        deleteButton.textContent = "Delete";
+
+                        deleteForm.appendChild(deleteButton);
+
+                        actions.appendChild(deleteForm);
+                    }
+
+                    article.appendChild(actions);
+                }
 
                 return article;
             }
