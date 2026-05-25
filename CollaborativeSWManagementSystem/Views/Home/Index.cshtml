@@ -1684,7 +1684,30 @@
         else
         {
             <div class="empty-state">
-                No channel is available to display.
+                <div>
+                    @if (Model.SelectedWorkspaceId is null)
+                    {
+                        <strong>You are not currently a member of any workspace.</strong>
+
+                        <div style="margin-top: 8px;">
+                            Create a workspace from the sidebar or request access to an existing workspace.
+                        </div>
+
+                        <div style="margin-top: 14px;">
+                            <a asp-action="WorkspaceAccessRequest" class="login-secondary-button">
+                                Request workspace access
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <strong>No channel is available to display.</strong>
+
+                        <div style="margin-top: 8px;">
+                            Create or choose a channel to start messaging.
+                        </div>
+                    }
+                </div>
             </div>
         }
     </main>
