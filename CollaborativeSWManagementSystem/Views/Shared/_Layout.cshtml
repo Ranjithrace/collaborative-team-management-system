@@ -12,6 +12,10 @@
         ? selectedWorkspaceRole
         : currentUserRecord?.Role;
 
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var shouldShowGlobalPasswordStatus =
+        !string.Equals(currentAction, "ChangePassword", StringComparison.OrdinalIgnoreCase);
+
     var passwordManagementStatusMessage = TempData["PasswordManagementStatusMessage"] as string;
 
     if (authenticatedUser is not null && currentUserRecord is not null)
@@ -113,7 +117,7 @@
         </div>
     }
 
-    @if (!string.IsNullOrWhiteSpace(passwordManagementStatusMessage))
+    @if (shouldShowGlobalPasswordStatus && !string.IsNullOrWhiteSpace(passwordManagementStatusMessage))
     {
         <div class="global-password-status-message" role="status" aria-live="polite">
             @passwordManagementStatusMessage
