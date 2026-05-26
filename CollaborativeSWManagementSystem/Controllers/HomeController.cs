@@ -579,6 +579,21 @@ namespace CollaborativeSWManagementSystem.Controllers
                     "WorkspaceAccessRequest",
                     BuildWorkspaceAccessRequestViewModel(authenticatedUserId.Value));
             }
+            var activeMembershipExists = _dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Any(membership =>
+                    membership.UserId == authenticatedUserId.Value &&
+                    membership.WorkspaceId == selectedWorkspaceId);
+
+            if (activeMembershipExists)
+            {
+                ViewData["WorkspaceAccessRequestValidationMessage"] =
+                    "You are already a member of the selected workspace.";
+
+                return View(
+                    "WorkspaceAccessRequest",
+                    BuildWorkspaceAccessRequestViewModel(authenticatedUserId.Value, selectedWorkspaceId));
+            }
 
             var pendingRequestExists = _dbContext.WorkspaceAccessRequests
                 .AsNoTracking()
