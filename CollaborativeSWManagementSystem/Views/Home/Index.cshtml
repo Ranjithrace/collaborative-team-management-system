@@ -1,4 +1,4 @@
-﻿@model CollaborativeSWManagementSystem.Models.ViewModels.HomeIndexViewModel
+@model CollaborativeSWManagementSystem.Models.ViewModels.HomeIndexViewModel
 @using CollaborativeSWManagementSystem.Models
 
 @{
@@ -1185,6 +1185,12 @@
             }
         </div>
 
+        <div class="workspace-access-request-entry">
+            <a asp-action="WorkspaceAccessRequest"
+               class="workspace-access-request-link">
+                Request workspace access
+            </a>
+        </div>
         <div class="channel-heading">Channels</div>
 
         @if (canManageChannelsInSelectedWorkspace)
