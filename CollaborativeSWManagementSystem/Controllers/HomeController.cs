@@ -478,8 +478,17 @@ namespace CollaborativeSWManagementSystem.Controllers
                 editedAtIso = message.EditedAt?.ToString("o"),
                 editedAtDisplay = message.EditedAt?.ToLocalTime().ToString("dd MMM yyyy HH:mm"),
                 canEdit = message.CanEdit,
-                canDelete = message.CanDelete
-            });
+                canDelete = message.CanDelete,
+                attachments = message.Attachments.Select(attachment => new
+                {
+                    id = attachment.Id,
+                    originalFileName = attachment.OriginalFileName,
+                    fileSizeBytes = attachment.FileSizeBytes,
+                    contentType = attachment.ContentType,
+                    uploadedBy = attachment.UploadedBy,
+                    uploadedAt = attachment.UploadedAt.ToString("o"),
+                    isImage = attachment.IsImage
+                })});
 
             return Json(new
             {

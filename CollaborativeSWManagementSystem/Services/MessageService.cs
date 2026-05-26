@@ -1,4 +1,4 @@
-﻿using CollaborativeSWManagementSystem.Data;
+using CollaborativeSWManagementSystem.Data;
 using CollaborativeSWManagementSystem.Models;
 using Microsoft.EntityFrameworkCore;
 using DbMessage = CollaborativeSWManagementSystem.Data.Entities.Message;
@@ -202,6 +202,19 @@ namespace CollaborativeSWManagementSystem.Services
                     "Message was not found in the selected workspace/channel.");
             }
 
+
+            var hasActiveAttachments = _dbContext.FileAttachments
+                .AsNoTracking()
+                .Any(attachment =>
+                    attachment.MessageId == messageId &&
+                    !attachment.IsDeleted);
+
+            if (hasActiveAttachments)
+            {
+                return MessageActionResult.Fail(
+                    channelId,
+                    "Use the file delete action to delete uploaded file messages.");
+            }
             var actingWorkspaceRole = GetActingWorkspaceRole(workspaceId, actingUserId);
 
             if (actingWorkspaceRole is null)
