@@ -82,7 +82,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             {
                 Username = username,
                 PasswordHash = _passwordHashService.HashPassword(password),
-                Role = "Member",
+                Role = LegacyGlobalRoleCompatibility.DefaultNewUserRole,
                 RequiresPasswordChange = false
             };
 
