@@ -26,6 +26,8 @@ namespace CollaborativeSWManagementSystem.Data
 
         public DbSet<WorkspaceAccessRequest> WorkspaceAccessRequests => Set<WorkspaceAccessRequest>();
 
+        public DbSet<FileAttachment> FileAttachments => Set<FileAttachment>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -163,6 +165,64 @@ namespace CollaborativeSWManagementSystem.Data
                     .HasDefaultValue(false);
 
                 entity.Property(message => message.DeletedAt);
+            });
+
+            modelBuilder.Entity<FileAttachment>(entity =>
+            {
+                entity.HasKey(attachment => attachment.Id);
+
+                entity.Property(attachment => attachment.OriginalFileName)
+                    .IsRequired()
+                    .HasMaxLength(255);
+
+                entity.Property(attachment => attachment.StoredFileName)
+                    .IsRequired()
+                    .HasMaxLength(255);
+
+                entity.Property(attachment => attachment.RelativeStoragePath)
+                    .IsRequired()
+                    .HasMaxLength(512);
+
+                entity.Property(attachment => attachment.ContentType)
+                    .IsRequired()
+                    .HasMaxLength(255);
+
+                entity.Property(attachment => attachment.FileSizeBytes)
+                    .IsRequired();
+
+                entity.Property(attachment => attachment.UploadedAt)
+                    .IsRequired();
+
+                entity.Property(attachment => attachment.IsDeleted)
+                    .IsRequired()
+                    .HasDefaultValue(false);
+
+                entity.HasIndex(attachment => new
+                {
+                    attachment.WorkspaceId,
+                    attachment.ChannelId,
+                    attachment.MessageId
+                });
+
+                entity.HasOne(attachment => attachment.Workspace)
+                    .WithMany()
+                    .HasForeignKey(attachment => attachment.WorkspaceId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(attachment => attachment.Channel)
+                    .WithMany()
+                    .HasForeignKey(attachment => attachment.ChannelId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(attachment => attachment.Message)
+                    .WithMany(message => message.FileAttachments)
+                    .HasForeignKey(attachment => attachment.MessageId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(attachment => attachment.Uploader)
+                    .WithMany()
+                    .HasForeignKey(attachment => attachment.UploaderId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
         }
     }

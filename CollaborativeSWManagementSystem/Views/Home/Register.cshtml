@@ -1,0 +1,211 @@
+﻿@model CollaborativeSWManagementSystem.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Register";
+
+    var validationMessages = ViewData["RegisterValidationMessages"] as IReadOnlyList<string>
+        ?? new List<string>();
+
+    var validationClass = validationMessages.Any()
+        ? "register-validation-area register-validation-area-error"
+        : "register-validation-area register-validation-area-empty";
+}
+
+<style>
+    body {
+        margin: 0;
+        background: #f4f6f8;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .register-shell {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        box-sizing: border-box;
+    }
+
+    .register-card {
+        width: 100%;
+        max-width: 500px;
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        padding: 32px 28px;
+    }
+
+    .register-title {
+        margin: 0 0 8px;
+        font-size: 28px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .register-subtitle {
+        margin: 0 0 24px;
+        font-size: 14px;
+        color: #6b7280;
+        line-height: 1.5;
+    }
+
+    .register-form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .register-validation-area {
+        min-height: 44px;
+        margin-bottom: 4px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        box-sizing: border-box;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .register-validation-area-empty {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        color: #6b7280;
+    }
+
+    .register-validation-area-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+    }
+
+    .register-validation-area ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .register-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .register-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .register-input {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 15px;
+        font-family: "Segoe UI", Arial, sans-serif;
+        color: #111827;
+        background: #ffffff;
+        outline: none;
+    }
+
+    .register-input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .register-help {
+        margin: -6px 0 0;
+        font-size: 13px;
+        color: #6b7280;
+        line-height: 1.4;
+    }
+
+    .register-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 6px;
+    }
+
+    .register-button,
+    .register-secondary-button {
+        border: none;
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        text-align: center;
+    }
+
+    .register-button {
+        background: #2563eb;
+        color: #ffffff;
+        flex: 1;
+    }
+
+    .register-button:hover {
+        background: #1d4ed8;
+    }
+
+    .register-secondary-button {
+        background: #e5e7eb;
+        color: #111827;
+        flex: 1;
+    }
+
+    .register-secondary-button:hover {
+        background: #d1d5db;
+    }
+</style>
+
+<div class="register-shell">
+    <div class="register-card">
+        <h1 class="register-title">Create account</h1>
+
+        <p class="register-subtitle">
+            Register a new CSMS account. After registration, you can log in and create a workspace or request access to an existing workspace.
+        </p>
+
+        <form asp-controller="Home" asp-action="Register" method="post" class="register-form">
+            @Html.AntiForgeryToken()
+
+            <div class="@validationClass" aria-live="polite">
+                @if (validationMessages.Any())
+                {
+                    <ul>
+                        @foreach (var message in validationMessages)
+                        {
+                            <li>@message</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <span>@Model.PasswordRequirementsText</span>
+                }
+            </div>
+
+            <div class="register-field">
+                <label asp-for="Username" class="register-label">Username</label>
+                <input asp-for="Username" class="register-input" autocomplete="username" />
+            </div>
+
+            <div class="register-field">
+                <label asp-for="Password" class="register-label">Password</label>
+                <input asp-for="Password" type="password" class="register-input" autocomplete="new-password" />
+                <p class="register-help">@Model.PasswordRequirementsText</p>
+            </div>
+
+            <div class="register-field">
+                <label asp-for="ConfirmPassword" class="register-label">Confirm password</label>
+                <input asp-for="ConfirmPassword" type="password" class="register-input" autocomplete="new-password" />
+            </div>
+
+            <div class="register-actions">
+                <button type="submit" class="register-button">Register</button>
+                <a asp-action="Login" class="register-secondary-button">Back to login</a>
+            </div>
+        </form>
+    </div>
+</div>

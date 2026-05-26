@@ -25,5 +25,7 @@ namespace CollaborativeSWManagementSystem.Models
         public bool CanEdit { get; set; }
 
         public bool CanDelete { get; set; }
+
+        public List<FileAttachmentViewModel> Attachments { get; set; } = new();
     }
 }
