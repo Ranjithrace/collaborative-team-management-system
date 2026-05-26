@@ -1,0 +1,230 @@
+﻿@model CollaborativeSWManagementSystem.Models.ViewModels.MessageSearchViewModel
+
+@{
+    ViewData["Title"] = "Search messages";
+}
+
+<style>
+    .message-search-page {
+        max-width: 920px;
+        margin: 32px auto;
+        padding: 0 20px;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .message-search-card {
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        padding: 28px;
+    }
+
+    .message-search-title {
+        margin: 0 0 8px;
+        font-size: 28px;
+        color: #111827;
+    }
+
+    .message-search-subtitle {
+        margin: 0 0 22px;
+        color: #6b7280;
+        line-height: 1.5;
+    }
+
+    .message-search-form {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .message-search-input {
+        flex: 1;
+        min-width: 240px;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 15px;
+    }
+
+    .message-search-button,
+    .message-search-secondary {
+        border: none;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .message-search-button {
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .message-search-secondary {
+        background: #e5e7eb;
+        color: #111827;
+    }
+
+    .message-search-feedback {
+        margin: 16px 0;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        color: #4b5563;
+        line-height: 1.5;
+    }
+
+    .message-search-validation {
+        margin: 16px 0;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+    }
+
+    .message-search-results {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-top: 18px;
+    }
+
+    .message-search-result {
+        border: 1px solid #dbeafe;
+        border-radius: 14px;
+        background: #eff6ff;
+        padding: 14px 16px;
+        color: #1e3a8a;
+    }
+
+    .message-search-result-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 8px;
+        color: #475569;
+        font-size: 13px;
+    }
+
+    .message-search-result-snippet {
+        margin: 0 0 10px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #111827;
+        line-height: 1.45;
+    }
+
+    .message-search-result-link {
+        color: #1d4ed8;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .message-search-note {
+        margin-top: 12px;
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+</style>
+
+<div class="message-search-page">
+    <div class="message-search-card">
+        <h1 class="message-search-title">Search messages</h1>
+
+        <p class="message-search-subtitle">
+            Search message content in the selected workspace.
+            Results are scoped to the selected workspace and show channel, author, timestamp, and snippet context.
+        </p>
+
+        @if (Model.HasSelectedWorkspace)
+        {
+            <div class="message-search-feedback">
+                Current workspace: <strong>@Model.SelectedWorkspaceName</strong>
+            </div>
+
+            <form asp-action="MessageSearch" method="get" class="message-search-form">
+                <input class="message-search-input"
+                       type="text"
+                       name="q"
+                       value="@Model.Query"
+                       maxlength="100"
+                       placeholder="Search messages in this workspace..." />
+
+                <button type="submit" class="message-search-button">
+                    Search
+                </button>
+
+                <a asp-action="Index" class="message-search-secondary">
+                    Back to workspace
+                </a>
+            </form>
+
+            <div class="message-search-note">
+                File attachment metadata is not queried separately. Uploaded file feed messages may still appear when their message text matches the search.
+            </div>
+        }
+        else
+        {
+            <div class="message-search-feedback">
+                You are not currently in a workspace, so there are no workspace messages to search.
+                Create a workspace or request access to an existing workspace first.
+            </div>
+
+            <a asp-action="WorkspaceAccessRequest" class="message-search-secondary">
+                Request workspace access
+            </a>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.ValidationMessage))
+        {
+            <div class="message-search-validation" role="alert" aria-live="polite">
+                @Model.ValidationMessage
+            </div>
+        }
+        else if (Model.HasSelectedWorkspace && Model.HasSearched && !Model.HasResults)
+        {
+            <div class="message-search-feedback">
+                No messages matched “@Model.Query” in this workspace.
+            </div>
+        }
+        else if (Model.HasResults)
+        {
+            <div class="message-search-feedback">
+                Showing up to @Model.MaxResults result(s) for “@Model.Query”.
+            </div>
+
+            <section class="message-search-results" aria-label="Message search results">
+                @foreach (var result in Model.Results)
+                {
+                    <article class="message-search-result">
+                        <div class="message-search-result-meta">
+                            <span>Channel: <strong>#@result.ChannelName</strong></span>
+                            <span>Author: <strong>@result.Author</strong></span>
+                            <span>@result.CreatedAtDisplay</span>
+                        </div>
+
+                        <p class="message-search-result-snippet">@result.Snippet</p>
+
+                        <a asp-action="Index"
+                           asp-route-channelId="@result.ChannelId"
+                           class="message-search-result-link">
+                            Open channel
+                        </a>
+                    </article>
+                }
+            </section>
+        }
+        else if (Model.HasSelectedWorkspace)
+        {
+            <div class="message-search-feedback">
+                Enter search text above to find messages in this workspace.
+            </div>
+        }
+    </div>
+</div>
