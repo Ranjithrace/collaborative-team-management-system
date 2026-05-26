@@ -85,6 +85,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 .Include(message => message.Author)
                 .Where(message =>
                     message.WorkspaceId == selectedWorkspaceId &&
+                    message.Channel.WorkspaceId == selectedWorkspaceId &&
                     !message.IsDeleted &&
                     message.Content.ToLower().Contains(normalizedQuery))
                 .OrderByDescending(message => message.CreatedAt)
@@ -140,3 +141,4 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
     }
 }
+
