@@ -27,5 +27,7 @@ namespace CollaborativeSWManagementSystem.Data.Entities
         public Channel Channel { get; set; } = null!;
 
         public User Author { get; set; } = null!;
+
+        public ICollection<FileAttachment> FileAttachments { get; set; } = new List<FileAttachment>();
     }
 }
