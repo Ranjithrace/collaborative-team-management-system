@@ -1,4 +1,4 @@
-using CollaborativeSWManagementSystem.Data;
+﻿using CollaborativeSWManagementSystem.Data;
 using CollaborativeSWManagementSystem.Models;
 using CollaborativeSWManagementSystem.Models.Auth;
 using CollaborativeSWManagementSystem.Models.ViewModels;
@@ -472,6 +472,10 @@ namespace CollaborativeSWManagementSystem.Controllers
                 channelId = message.ChannelId,
                 author = message.Author,
                 rank = message.Rank.ToString(),
+                hasCustomDisplayRole = message.HasCustomDisplayRole,
+                customDisplayRoleName = message.CustomDisplayRoleName,
+                customDisplayRoleColorHex = message.CustomDisplayRoleColorHex,
+                customDisplayRoleTextColor = message.CustomDisplayRoleTextColor,
                 content = message.Content,
                 createdAtIso = message.CreatedAt.ToString("o"),
                 createdAtDisplay = message.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm"),
@@ -1918,5 +1922,6 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
     }
 }
+
 
 

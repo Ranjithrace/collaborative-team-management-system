@@ -39,6 +39,36 @@ namespace CollaborativeSWManagementSystem.Migrations
                     b.ToTable("Channels");
                 });
 
+            modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.CustomWorkspaceDisplayRole", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ColorHex")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkspaceId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("CustomWorkspaceDisplayRoles");
+                });
+
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.FileAttachment", b =>
                 {
                     b.Property<int>("Id")
@@ -234,6 +264,9 @@ namespace CollaborativeSWManagementSystem.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("CustomDisplayRoleId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -247,6 +280,8 @@ namespace CollaborativeSWManagementSystem.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CustomDisplayRoleId");
+
                     b.HasIndex("WorkspaceId");
 
                     b.HasIndex("UserId", "WorkspaceId")
@@ -259,6 +294,17 @@ namespace CollaborativeSWManagementSystem.Migrations
                 {
                     b.HasOne("CollaborativeSWManagementSystem.Data.Entities.Workspace", "Workspace")
                         .WithMany("Channels")
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Workspace");
+                });
+
+            modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.CustomWorkspaceDisplayRole", b =>
+                {
+                    b.HasOne("CollaborativeSWManagementSystem.Data.Entities.Workspace", "Workspace")
+                        .WithMany("CustomDisplayRoles")
                         .HasForeignKey("WorkspaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -349,6 +395,11 @@ namespace CollaborativeSWManagementSystem.Migrations
 
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.WorkspaceMembership", b =>
                 {
+                    b.HasOne("CollaborativeSWManagementSystem.Data.Entities.CustomWorkspaceDisplayRole", "CustomDisplayRole")
+                        .WithMany("WorkspaceMemberships")
+                        .HasForeignKey("CustomDisplayRoleId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("CollaborativeSWManagementSystem.Data.Entities.User", "User")
                         .WithMany("WorkspaceMemberships")
                         .HasForeignKey("UserId")
@@ -361,6 +412,8 @@ namespace CollaborativeSWManagementSystem.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("CustomDisplayRole");
+
                     b.Navigation("User");
 
                     b.Navigation("Workspace");
@@ -369,6 +422,11 @@ namespace CollaborativeSWManagementSystem.Migrations
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Channel", b =>
                 {
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.CustomWorkspaceDisplayRole", b =>
+                {
+                    b.Navigation("WorkspaceMemberships");
                 });
 
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Message", b =>
@@ -388,6 +446,8 @@ namespace CollaborativeSWManagementSystem.Migrations
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Workspace", b =>
                 {
                     b.Navigation("Channels");
+
+                    b.Navigation("CustomDisplayRoles");
 
                     b.Navigation("Messages");
 

@@ -14,6 +14,14 @@ namespace CollaborativeSWManagementSystem.Models
 
         public AuthorRank Rank { get; set; } = AuthorRank.User;
 
+        public string CustomDisplayRoleName { get; set; } = string.Empty;
+
+        public string CustomDisplayRoleColorHex { get; set; } = string.Empty;
+
+        public string CustomDisplayRoleTextColor { get; set; } = string.Empty;
+
+        public bool HasCustomDisplayRole => !string.IsNullOrWhiteSpace(CustomDisplayRoleName);
+
         public string Content { get; set; } = string.Empty;
 
         public DateTimeOffset CreatedAt { get; set; }

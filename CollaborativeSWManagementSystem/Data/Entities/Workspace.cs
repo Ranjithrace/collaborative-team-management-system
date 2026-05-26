@@ -15,5 +15,7 @@ namespace CollaborativeSWManagementSystem.Data.Entities
         public ICollection<WorkspaceMembership> WorkspaceMemberships { get; set; } = new List<WorkspaceMembership>();
 
         public ICollection<WorkspaceAccessRequest> WorkspaceAccessRequests { get; set; } = new List<WorkspaceAccessRequest>();
+
+        public ICollection<CustomWorkspaceDisplayRole> CustomDisplayRoles { get; set; } = new List<CustomWorkspaceDisplayRole>();
     }
 }
