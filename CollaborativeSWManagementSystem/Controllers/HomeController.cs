@@ -42,6 +42,7 @@ namespace CollaborativeSWManagementSystem.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly IWorkspaceService _workspaceService;
         private readonly IMessageService _messageService;
+        private readonly IFileAttachmentService _fileAttachmentService;
         private readonly IAuthenticationService _authenticationService;
         private readonly IUserSessionService _userSessionService;
         private readonly ApplicationDbContext _dbContext;
@@ -51,6 +52,7 @@ namespace CollaborativeSWManagementSystem.Controllers
           ILogger<HomeController> logger,
           IWorkspaceService workspaceService,
           IMessageService messageService,
+          IFileAttachmentService fileAttachmentService,
           IAuthenticationService authenticationService,
           IUserSessionService userSessionService,
           IPasswordHashService passwordHashService,
@@ -59,6 +61,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             _logger = logger;
             _workspaceService = workspaceService;
             _messageService = messageService;
+            _fileAttachmentService = fileAttachmentService;
             _authenticationService = authenticationService;
             _userSessionService = userSessionService;
             _passwordHashService = passwordHashService;

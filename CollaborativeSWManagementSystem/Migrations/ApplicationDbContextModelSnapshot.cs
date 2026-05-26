@@ -39,6 +39,71 @@ namespace CollaborativeSWManagementSystem.Migrations
                     b.ToTable("Channels");
                 });
 
+            modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.FileAttachment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChannelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("MessageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RelativeStoragePath")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("StoredFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UploaderId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChannelId");
+
+                    b.HasIndex("MessageId");
+
+                    b.HasIndex("UploaderId");
+
+                    b.HasIndex("WorkspaceId", "ChannelId", "MessageId");
+
+                    b.ToTable("FileAttachments");
+                });
+
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Message", b =>
                 {
                     b.Property<int>("Id")
@@ -201,6 +266,41 @@ namespace CollaborativeSWManagementSystem.Migrations
                     b.Navigation("Workspace");
                 });
 
+            modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.FileAttachment", b =>
+                {
+                    b.HasOne("CollaborativeSWManagementSystem.Data.Entities.Channel", "Channel")
+                        .WithMany()
+                        .HasForeignKey("ChannelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CollaborativeSWManagementSystem.Data.Entities.Message", "Message")
+                        .WithMany("FileAttachments")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CollaborativeSWManagementSystem.Data.Entities.User", "Uploader")
+                        .WithMany()
+                        .HasForeignKey("UploaderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CollaborativeSWManagementSystem.Data.Entities.Workspace", "Workspace")
+                        .WithMany()
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Channel");
+
+                    b.Navigation("Message");
+
+                    b.Navigation("Uploader");
+
+                    b.Navigation("Workspace");
+                });
+
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Message", b =>
                 {
                     b.HasOne("CollaborativeSWManagementSystem.Data.Entities.User", "Author")
@@ -269,6 +369,11 @@ namespace CollaborativeSWManagementSystem.Migrations
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Channel", b =>
                 {
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.Message", b =>
+                {
+                    b.Navigation("FileAttachments");
                 });
 
             modelBuilder.Entity("CollaborativeSWManagementSystem.Data.Entities.User", b =>
