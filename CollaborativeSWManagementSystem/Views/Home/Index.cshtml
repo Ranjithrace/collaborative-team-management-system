@@ -1091,6 +1091,16 @@
     .workspace-message-search-link:hover {
         background: rgba(37, 99, 235, 0.28);
     }
+
+    .custom-message-role-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        border: 1px solid rgba(17, 24, 39, 0.12);
+    }
 </style>
 
 <div class="app-shell">
@@ -1695,9 +1705,19 @@
                                     <div class="message-author-block">
                                         <span class="message-author">@message.Author</span>
 
-                                        <span class="rank-badge rank-@message.Rank.ToString().ToLowerInvariant()">
-                                            @message.Rank
-                                        </span>
+                                        @if (message.HasCustomDisplayRole)
+                                        {
+                                            <span class="custom-message-role-badge"
+                                                  style="background-color:@message.CustomDisplayRoleColorHex; color:@message.CustomDisplayRoleTextColor;">
+                                                @message.CustomDisplayRoleName
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="rank-badge rank-@message.Rank.ToString().ToLowerInvariant()">
+                                                @message.Rank
+                                            </span>
+                                        }
 
                                         @if (message.EditedAt is not null)
                                         {
@@ -2735,5 +2755,6 @@
         });
     </script>
 }
+
 
 
