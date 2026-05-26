@@ -1,208 +1,243 @@
 ﻿@model CollaborativeSWManagementSystem.Models.ViewModels.WorkspaceAccessRequestViewModel
 
 @{
-    ViewData["Title"] = "Request Workspace Access";
-    var hasRequestableWorkspaces = Model.RequestableWorkspaces.Any();
-    var validationMessage = ViewData["WorkspaceAccessRequestValidationMessage"] as string;
+    ViewData["Title"] = "Request workspace access";
+
     var statusMessage = TempData["WorkspaceAccessRequestStatusMessage"] as string;
+    var validationMessage = ViewData["WorkspaceAccessRequestValidationMessage"] as string;
 }
 
 <style>
-    body {
-        margin: 0;
-        background: #f4f6f8;
+    .access-request-page {
+        max-width: 840px;
+        margin: 32px auto;
+        padding: 0 20px;
         font-family: "Segoe UI", Arial, sans-serif;
     }
 
-    .request-shell {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 24px;
-        box-sizing: border-box;
-    }
-
-    .request-card {
-        width: 100%;
-        max-width: 520px;
+    .access-request-card {
         background: #ffffff;
         border-radius: 18px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-        padding: 32px 28px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        padding: 28px;
     }
 
-    .request-title {
+    .access-request-title {
         margin: 0 0 8px;
         font-size: 28px;
-        font-weight: 700;
         color: #111827;
     }
 
-    .request-subtitle {
+    .access-request-subtitle {
         margin: 0 0 24px;
-        font-size: 14px;
         color: #6b7280;
         line-height: 1.5;
     }
 
-    .request-form {
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-    }
-
-    .request-validation-message,
-    .request-status-message,
-    .request-empty-state {
+    .access-request-status {
+        margin-bottom: 18px;
         padding: 12px 14px;
         border-radius: 12px;
-        font-size: 14px;
-        line-height: 1.4;
-    }
-
-    .request-validation-message {
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        color: #991b1b;
-    }
-
-    .request-status-message {
         background: #eff6ff;
         border: 1px solid #bfdbfe;
         color: #1d4ed8;
+        font-size: 14px;
     }
 
-    .request-empty-state {
-        background: #f9fafb;
-        border: 1px solid #e5e7eb;
-        color: #6b7280;
+    .access-request-validation {
+        margin-bottom: 18px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        font-size: 14px;
     }
 
-    .request-field {
+    .access-request-section {
+        margin-top: 24px;
+    }
+
+    .access-request-section-title {
+        margin: 0 0 12px;
+        font-size: 18px;
+        color: #111827;
+    }
+
+    .access-request-form {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 14px;
     }
 
-    .request-label {
-        font-size: 14px;
+    .access-request-label {
         font-weight: 600;
         color: #374151;
     }
 
-    .request-select {
+    .access-request-select {
         width: 100%;
-        box-sizing: border-box;
         border: 1px solid #d1d5db;
         border-radius: 12px;
         padding: 12px 14px;
         font-size: 15px;
-        font-family: "Segoe UI", Arial, sans-serif;
-        color: #111827;
         background: #ffffff;
-        outline: none;
     }
 
-        .request-select:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-
-    .request-actions {
+    .access-request-button-row {
         display: flex;
         gap: 12px;
-        margin-top: 6px;
+        flex-wrap: wrap;
     }
 
-    .request-button,
-    .request-secondary-button {
+    .access-request-submit,
+    .access-request-secondary {
         border: none;
         border-radius: 12px;
-        padding: 12px 18px;
-        font-size: 15px;
+        padding: 11px 16px;
+        font-size: 14px;
         font-weight: 600;
         cursor: pointer;
         text-decoration: none;
-        text-align: center;
-        flex: 1;
     }
 
-    .request-button {
+    .access-request-submit {
         background: #2563eb;
         color: #ffffff;
     }
 
-        .request-button:hover {
-            background: #1d4ed8;
-        }
-
-        .request-button:disabled {
-            background: #93c5fd;
-            cursor: not-allowed;
-        }
-
-    .request-secondary-button {
+    .access-request-secondary {
         background: #e5e7eb;
         color: #111827;
     }
 
-        .request-secondary-button:hover {
-            background: #d1d5db;
-        }
+    .access-request-empty {
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        color: #4b5563;
+        line-height: 1.5;
+    }
+
+    .access-request-pending-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .access-request-pending-item {
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid #bfdbfe;
+        background: #eff6ff;
+        color: #1e3a8a;
+    }
+
+    .access-request-pending-meta {
+        display: block;
+        margin-top: 4px;
+        color: #475569;
+        font-size: 13px;
+    }
 </style>
 
-<div class="request-shell">
-    <div class="request-card">
-        <h1 class="request-title">Request workspace access</h1>
-        <p class="request-subtitle">
-            Choose a workspace you want to request access to.
+<div class="access-request-page">
+    <div class="access-request-card">
+        <h1 class="access-request-title">Request workspace access</h1>
+
+        <p class="access-request-subtitle">
+            Select a workspace to request access. Workspace Owners or Admins can review pending requests from membership management.
         </p>
 
-        <form asp-action="SubmitWorkspaceAccessRequest" method="post" class="request-form">
-            @Html.AntiForgeryToken()
+        @if (!string.IsNullOrWhiteSpace(statusMessage))
+        {
+            <div class="access-request-status" role="status" aria-live="polite">
+                @statusMessage
+            </div>
+        }
 
-            @if (!string.IsNullOrWhiteSpace(validationMessage))
-            {
-                <div class="request-validation-message">
-                    @validationMessage
-                </div>
-            }
+        @if (!string.IsNullOrWhiteSpace(validationMessage))
+        {
+            <div class="access-request-validation" role="alert" aria-live="polite">
+                @validationMessage
+            </div>
+        }
 
-            @if (!string.IsNullOrWhiteSpace(statusMessage))
-            {
-                <div class="request-status-message">
-                    @statusMessage
-                </div>
-            }
+        @if (Model.PendingRequests.Any())
+        {
+            <section class="access-request-section">
+                <h2 class="access-request-section-title">Pending requests</h2>
 
-            @if (hasRequestableWorkspaces)
+                <ul class="access-request-pending-list">
+                    @foreach (var request in Model.PendingRequests)
+                    {
+                        <li class="access-request-pending-item">
+                            <strong>@request.WorkspaceName</strong> — @request.Status
+                            <span class="access-request-pending-meta">
+                                Requested @request.RequestedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm").
+                                This request is awaiting review.
+                            </span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        <section class="access-request-section">
+            <h2 class="access-request-section-title">Available workspaces</h2>
+
+            @if (Model.RequestableWorkspaces.Any())
             {
-                <div class="request-field">
-                    <label asp-for="SelectedWorkspaceId" class="request-label">Workspace</label>
-                    <select asp-for="SelectedWorkspaceId" class="request-select">
-                        <option value="">Select a workspace</option>
+                <form asp-action="SubmitWorkspaceAccessRequest"
+                      method="post"
+                      class="access-request-form">
+                    @Html.AntiForgeryToken()
+
+                    <label for="SelectedWorkspaceId" class="access-request-label">
+                        Workspace
+                    </label>
+
+                    <select asp-for="SelectedWorkspaceId"
+                            id="SelectedWorkspaceId"
+                            class="access-request-select">
+                        <option value="">Select workspace</option>
+
                         @foreach (var workspace in Model.RequestableWorkspaces)
                         {
-                            <option value="@workspace.WorkspaceId">@workspace.WorkspaceName</option>
+                            <option value="@workspace.WorkspaceId">
+                                @workspace.WorkspaceName
+                            </option>
                         }
                     </select>
-                </div>
+
+                    <div class="access-request-button-row">
+                        <button type="submit" class="access-request-submit">
+                            Submit request
+                        </button>
+
+                        <a asp-action="Index" class="access-request-secondary">
+                            Back to workspace
+                        </a>
+                    </div>
+                </form>
             }
             else
             {
-                <div class="request-empty-state">
-                    There are currently no additional workspaces available to request.
+                <div class="access-request-empty">
+                    There are currently no workspaces available to request.
+                    Workspaces where you are already a member or already have a pending request are not shown here.
+                </div>
+
+                <div class="access-request-button-row" style="margin-top: 14px;">
+                    <a asp-action="Index" class="access-request-secondary">
+                        Back to workspace
+                    </a>
                 </div>
             }
-
-            <div class="request-actions">
-                <button type="submit" class="request-button" @(hasRequestableWorkspaces ? null : "disabled")>
-                    Request access
-                </button>
-
-                <a asp-action="Index" class="request-secondary-button">Cancel</a>
-            </div>
-        </form>
+        </section>
     </div>
 </div>
