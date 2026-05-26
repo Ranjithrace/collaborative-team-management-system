@@ -1,4 +1,4 @@
-@model CollaborativeSWManagementSystem.Models.ViewModels.HomeIndexViewModel
+﻿@model CollaborativeSWManagementSystem.Models.ViewModels.HomeIndexViewModel
 @using CollaborativeSWManagementSystem.Models
 
 @{
@@ -1071,6 +1071,26 @@
         font-weight: 800;
         cursor: pointer;
     }
+
+    .workspace-message-search-entry {
+        margin-top: 12px;
+        margin-bottom: 10px;
+    }
+
+    .workspace-message-search-link {
+        display: block;
+        border-radius: 12px;
+        padding: 11px 14px;
+        background: rgba(37, 99, 235, 0.18);
+        color: #ffffff;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    .workspace-message-search-link:hover {
+        background: rgba(37, 99, 235, 0.28);
+    }
 </style>
 
 <div class="app-shell">
@@ -1189,6 +1209,12 @@
             <a asp-action="WorkspaceAccessRequest"
                class="workspace-access-request-link">
                 Request workspace access
+            </a>
+        </div>
+        <div class="workspace-message-search-entry">
+            <a asp-action="MessageSearch"
+               class="workspace-message-search-link">
+                Search messages
             </a>
         </div>
         <div class="channel-heading">Channels</div>
@@ -1695,7 +1721,7 @@
                                                 <div>
                                                     <strong>@attachment.OriginalFileName</strong>
                                                     <div>
-                                                        @attachment.FileSizeDisplay · uploaded by @attachment.UploadedBy ·
+                                                        @attachment.FileSizeDisplay &middot; uploaded by @attachment.UploadedBy &middot;
                                                         @attachment.UploadedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")
                                                     </div>
                                                 </div>
@@ -2334,7 +2360,7 @@
                             <div>
                                 <strong>${escapeHtml(originalFileName)}</strong>
                                 <div>
-                                    ${escapeHtml(formatAttachmentSize(fileSizeBytes))} · uploaded by ${escapeHtml(uploadedBy)} ·
+                                    ${escapeHtml(formatAttachmentSize(fileSizeBytes))} - uploaded by ${escapeHtml(uploadedBy)} -
                                     ${escapeHtml(formatAttachmentDate(uploadedAt))}
                                 </div>
                             </div>
@@ -2709,3 +2735,4 @@
         });
     </script>
 }
+
