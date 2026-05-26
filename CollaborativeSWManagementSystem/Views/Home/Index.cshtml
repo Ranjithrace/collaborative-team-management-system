@@ -1721,7 +1721,7 @@
                                                 <div>
                                                     <strong>@attachment.OriginalFileName</strong>
                                                     <div>
-                                                        @attachment.FileSizeDisplay Â· uploaded by @attachment.UploadedBy Â·
+                                                        @attachment.FileSizeDisplay &middot; uploaded by @attachment.UploadedBy &middot;
                                                         @attachment.UploadedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")
                                                     </div>
                                                 </div>
@@ -2360,7 +2360,7 @@
                             <div>
                                 <strong>${escapeHtml(originalFileName)}</strong>
                                 <div>
-                                    ${escapeHtml(formatAttachmentSize(fileSizeBytes))} Â· uploaded by ${escapeHtml(uploadedBy)} Â·
+                                    ${escapeHtml(formatAttachmentSize(fileSizeBytes))} - uploaded by ${escapeHtml(uploadedBy)} -
                                     ${escapeHtml(formatAttachmentDate(uploadedAt))}
                                 </div>
                             </div>
@@ -2735,3 +2735,4 @@
         });
     </script>
 }
+
