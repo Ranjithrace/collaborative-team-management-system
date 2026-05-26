@@ -275,6 +275,8 @@ namespace CollaborativeSWManagementSystem.Services
                 .AsNoTracking()
                 .Include(message => message.Author)
                 .Include(message => message.Channel)
+                .Include(message => message.FileAttachments)
+                    .ThenInclude(attachment => attachment.Uploader)
                 .Where(message =>
                     message.WorkspaceId == workspaceId &&
                     message.ChannelId == channelId &&
@@ -300,7 +302,20 @@ namespace CollaborativeSWManagementSystem.Services
                             .FirstOrDefault()),
                     Content = message.Content,
                     CreatedAt = message.CreatedAt,
-                    EditedAt = message.EditedAt
+                    EditedAt = message.EditedAt,
+                    Attachments = message.FileAttachments
+                        .Where(attachment => !attachment.IsDeleted)
+                        .OrderBy(attachment => attachment.UploadedAt)
+                        .Select(attachment => new FileAttachmentViewModel
+                        {
+                            Id = attachment.Id,
+                            OriginalFileName = attachment.OriginalFileName,
+                            FileSizeBytes = attachment.FileSizeBytes,
+                            ContentType = attachment.ContentType,
+                            UploadedBy = attachment.Uploader.Username,
+                            UploadedAt = attachment.UploadedAt
+                        })
+                        .ToList()
                 })
                 .ToList();
         }
@@ -315,6 +330,49 @@ namespace CollaborativeSWManagementSystem.Services
                 WorkspaceRole.Member => AuthorRank.Member,
                 _ => AuthorRank.User
             };
+        }
+
+        public int AddAttachmentMessage(int workspaceId, int channelId, int authorUserId, string originalFileName)
+        {
+            if (workspaceId <= 0 || channelId <= 0 || authorUserId <= 0)
+            {
+                return 0;
+            }
+
+            var channelExistsInWorkspace = _dbContext.Channels
+                .AsNoTracking()
+                .Any(channel =>
+                    channel.Id == channelId &&
+                    channel.WorkspaceId == workspaceId);
+
+            if (!channelExistsInWorkspace)
+            {
+                return 0;
+            }
+
+            var authorExists = _dbContext.Users
+                .AsNoTracking()
+                .Any(user => user.Id == authorUserId);
+
+            if (!authorExists)
+            {
+                return 0;
+            }
+
+            var message = new DbMessage
+            {
+                WorkspaceId = workspaceId,
+                ChannelId = channelId,
+                AuthorId = authorUserId,
+                Content = $"Uploaded file: {originalFileName}",
+                CreatedAt = DateTimeOffset.UtcNow,
+                IsDeleted = false
+            };
+
+            _dbContext.Messages.Add(message);
+            _dbContext.SaveChanges();
+
+            return message.Id;
         }
     }
 }

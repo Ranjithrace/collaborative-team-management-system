@@ -10,6 +10,8 @@ namespace CollaborativeSWManagementSystem.Services
 
         bool AddMessage(int workspaceId, int channelId, string text, string authorUsername);
 
+        int AddAttachmentMessage(int workspaceId, int channelId, int authorUserId, string originalFileName);
+
         MessageActionResult EditMessage(
             int workspaceId,
             int channelId,
