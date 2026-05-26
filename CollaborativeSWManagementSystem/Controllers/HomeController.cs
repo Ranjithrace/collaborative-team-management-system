@@ -579,6 +579,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                     "WorkspaceAccessRequest",
                     BuildWorkspaceAccessRequestViewModel(authenticatedUserId.Value));
             }
+
             var activeMembershipExists = _dbContext.WorkspaceMemberships
                 .AsNoTracking()
                 .Any(membership =>
