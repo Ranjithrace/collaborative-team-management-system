@@ -1136,7 +1136,7 @@
         }
 
         <ul class="channel-list">
-            @foreach (var channel in Model.Workspace.Channels)
+            @foreach (var channel in Model.Workspace?.Channels ?? Enumerable.Empty<CollaborativeSWManagementSystem.Models.Channel>())
             {
                 <li>
                     <a asp-action="Index"
