@@ -1,4 +1,4 @@
-using CollaborativeSWManagementSystem.Data;
+﻿using CollaborativeSWManagementSystem.Data;
 using CollaborativeSWManagementSystem.Models;
 using Microsoft.EntityFrameworkCore;
 using DbMessage = CollaborativeSWManagementSystem.Data.Entities.Message;
@@ -202,7 +202,6 @@ namespace CollaborativeSWManagementSystem.Services
                     "Message was not found in the selected workspace/channel.");
             }
 
-
             var hasActiveAttachments = _dbContext.FileAttachments
                 .AsNoTracking()
                 .Any(attachment =>
@@ -215,6 +214,7 @@ namespace CollaborativeSWManagementSystem.Services
                     channelId,
                     "Use the file delete action to delete uploaded file messages.");
             }
+
             var actingWorkspaceRole = GetActingWorkspaceRole(workspaceId, actingUserId);
 
             if (actingWorkspaceRole is null)
@@ -298,37 +298,47 @@ namespace CollaborativeSWManagementSystem.Services
                 .ToList()
                 .OrderBy(message => message.CreatedAt)
                 .ThenBy(message => message.Id)
-                .Select(message => new UiMessage
+                .Select(message =>
                 {
-                    Id = message.Id,
-                    WorkspaceId = message.WorkspaceId,
-                    ChannelId = message.ChannelId,
-                    AuthorUserId = message.AuthorId,
-                    Author = message.Author.Username,
-                    Rank = MapAuthorRank(
-                        _dbContext.WorkspaceMemberships
-                            .AsNoTracking()
-                            .Where(membership =>
-                                membership.UserId == message.AuthorId &&
-                                membership.WorkspaceId == message.WorkspaceId)
-                            .Select(membership => (WorkspaceRole?)membership.Role)
-                            .FirstOrDefault()),
-                    Content = message.Content,
-                    CreatedAt = message.CreatedAt,
-                    EditedAt = message.EditedAt,
-                    Attachments = message.FileAttachments
-                        .Where(attachment => !attachment.IsDeleted)
-                        .OrderBy(attachment => attachment.UploadedAt)
-                        .Select(attachment => new FileAttachmentViewModel
-                        {
-                            Id = attachment.Id,
-                            OriginalFileName = attachment.OriginalFileName,
-                            FileSizeBytes = attachment.FileSizeBytes,
-                            ContentType = attachment.ContentType,
-                            UploadedBy = attachment.Uploader.Username,
-                            UploadedAt = attachment.UploadedAt
-                        })
-                        .ToList()
+                    var authorMembership = _dbContext.WorkspaceMemberships
+                        .AsNoTracking()
+                        .Include(membership => membership.CustomDisplayRole)
+                        .FirstOrDefault(membership =>
+                            membership.UserId == message.AuthorId &&
+                            membership.WorkspaceId == message.WorkspaceId);
+
+                    var customDisplayRole = authorMembership?.CustomDisplayRole;
+
+                    return new UiMessage
+                    {
+                        Id = message.Id,
+                        WorkspaceId = message.WorkspaceId,
+                        ChannelId = message.ChannelId,
+                        AuthorUserId = message.AuthorId,
+                        Author = message.Author.Username,
+                        Rank = MapAuthorRank(authorMembership?.Role),
+                        CustomDisplayRoleName = customDisplayRole?.Name ?? string.Empty,
+                        CustomDisplayRoleColorHex = customDisplayRole?.ColorHex ?? string.Empty,
+                        CustomDisplayRoleTextColor = customDisplayRole is null
+                            ? string.Empty
+                            : CustomDisplayRoleRules.GetReadableTextColor(customDisplayRole.ColorHex),
+                        Content = message.Content,
+                        CreatedAt = message.CreatedAt,
+                        EditedAt = message.EditedAt,
+                        Attachments = message.FileAttachments
+                            .Where(attachment => !attachment.IsDeleted)
+                            .OrderBy(attachment => attachment.UploadedAt)
+                            .Select(attachment => new FileAttachmentViewModel
+                            {
+                                Id = attachment.Id,
+                                OriginalFileName = attachment.OriginalFileName,
+                                FileSizeBytes = attachment.FileSizeBytes,
+                                ContentType = attachment.ContentType,
+                                UploadedBy = attachment.Uploader.Username,
+                                UploadedAt = attachment.UploadedAt
+                            })
+                            .ToList()
+                    };
                 })
                 .ToList();
         }

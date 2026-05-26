@@ -1,4 +1,4 @@
-@model CollaborativeSWManagementSystem.Models.ViewModels.AdminMembershipManagementViewModel
+﻿@model CollaborativeSWManagementSystem.Models.ViewModels.AdminMembershipManagementViewModel
 @using CollaborativeSWManagementSystem.Models
 
 @{
@@ -285,7 +285,7 @@
                 Selected workspace: <strong>@Model.WorkspaceName</strong>
                 @if (Model.SelectedWorkspaceRole is not null)
                 {
-                    <span> · Your role: <strong>@Model.SelectedWorkspaceRole</strong></span>
+                    <span> &middot; Your role: <strong>@Model.SelectedWorkspaceRole</strong></span>
                 }
             </p>
         </header>
@@ -560,7 +560,11 @@
         </section>
 
         <div class="membership-actions">
-            <a asp-action="Index" class="membership-secondary-button">Back to workspace</a>
+            <a asp-action="CustomDisplayRoles" class="membership-secondary-button">
+    Manage custom display roles
+</a>
+<a asp-action="Index" class="membership-secondary-button">Back to workspace</a>
         </div>
     </div>
 </div>
+

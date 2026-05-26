@@ -1,0 +1,399 @@
+﻿@model CollaborativeSWManagementSystem.Models.ViewModels.CustomDisplayRolesViewModel
+@using CollaborativeSWManagementSystem.Models
+
+@{
+    ViewData["Title"] = "Custom display roles";
+    var statusMessage = TempData["CustomDisplayRoleStatusMessage"] as string;
+}
+
+<style>
+    body {
+        margin: 0;
+        background: #f4f6f8;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .custom-role-shell {
+        min-height: 100vh;
+        padding: 32px;
+        box-sizing: border-box;
+    }
+
+    .custom-role-page {
+        max-width: 1080px;
+        margin: 0 auto;
+    }
+
+    .custom-role-header {
+        margin-bottom: 24px;
+    }
+
+    .custom-role-title {
+        margin: 0 0 8px;
+        font-size: 30px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .custom-role-subtitle {
+        margin: 0;
+        color: #6b7280;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .custom-role-status {
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1d4ed8;
+        font-size: 14px;
+        margin-bottom: 24px;
+    }
+
+    .custom-role-section {
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .custom-role-section-title {
+        margin: 0 0 16px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .custom-role-note {
+        margin: 12px 0 0;
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .custom-role-form {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: end;
+    }
+
+    .custom-role-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 180px;
+    }
+
+    .custom-role-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .custom-role-input,
+    .custom-role-select {
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        padding: 9px 10px;
+        font-size: 14px;
+        background: #ffffff;
+        color: #111827;
+    }
+
+    .custom-role-color-input {
+        width: 70px;
+        min-height: 39px;
+        padding: 4px;
+    }
+
+    .custom-role-button,
+    .custom-role-delete-button,
+    .custom-role-secondary-button {
+        border: none;
+        border-radius: 10px;
+        padding: 9px 13px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .custom-role-button {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .custom-role-delete-button {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .custom-role-secondary-button {
+        display: inline-block;
+        background: #e5e7eb;
+        color: #111827;
+        margin-top: 12px;
+    }
+
+    .custom-role-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .custom-role-table th,
+    .custom-role-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .custom-role-table th {
+        color: #374151;
+        font-weight: 700;
+        background: #f9fafb;
+    }
+
+    .custom-role-empty {
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    .custom-display-role-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        border: 1px solid rgba(17, 24, 39, 0.12);
+    }
+
+    .built-in-role-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        background: #e5e7eb;
+        color: #111827;
+    }
+
+    .custom-role-inline-form {
+        margin: 0;
+        display: inline-flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+</style>
+
+<div class="custom-role-shell">
+    <div class="custom-role-page">
+        <header class="custom-role-header">
+            <h1 class="custom-role-title">Custom display roles</h1>
+            <p class="custom-role-subtitle">
+                Selected workspace: <strong>@Model.WorkspaceName</strong>.
+                Custom roles are display-only badges and do not change Owner/Admin/Member/Coder permissions.
+            </p>
+        </header>
+
+        @if (!string.IsNullOrWhiteSpace(statusMessage))
+        {
+            <div class="custom-role-status" role="status" aria-live="polite">
+                @statusMessage
+            </div>
+        }
+
+        <section class="custom-role-section">
+            <h2 class="custom-role-section-title">Create custom display role</h2>
+
+            <form asp-action="CreateCustomDisplayRole"
+                  method="post"
+                  class="custom-role-form">
+                @Html.AntiForgeryToken()
+
+                <div class="custom-role-field">
+                    <label for="roleName" class="custom-role-label">Role name</label>
+                    <input id="roleName"
+                           name="roleName"
+                           class="custom-role-input"
+                           maxlength="@CustomDisplayRoleRules.MaxRoleNameLength"
+                           placeholder="Example: Designer" />
+                </div>
+
+                <div class="custom-role-field">
+                    <label for="roleColorHex" class="custom-role-label">Badge color</label>
+                    <input id="roleColorHex"
+                           name="roleColorHex"
+                           type="color"
+                           class="custom-role-input custom-role-color-input"
+                           value="#2563EB" />
+                </div>
+
+                <button type="submit" class="custom-role-button">
+                    Create role
+                </button>
+            </form>
+
+            <p class="custom-role-note">
+                Protected built-in permission roles cannot be recreated or deleted here:
+                Owner, Admin, Member, and Coder. Custom display roles keep Member-level permissions by default.
+            </p>
+        </section>
+
+        <section class="custom-role-section">
+            <h2 class="custom-role-section-title">Existing custom display roles</h2>
+
+            @if (Model.CustomRoles.Any())
+            {
+                <table class="custom-role-table">
+                    <thead>
+                        <tr>
+                            <th>Badge</th>
+                            <th>Color</th>
+                            <th>Assigned members</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var role in Model.CustomRoles)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="custom-display-role-badge"
+                                          style="background-color:@role.ColorHex; color:@role.TextColorHex;">
+                                        @role.Name
+                                    </span>
+                                </td>
+                                <td>@role.ColorHex</td>
+                                <td>@role.AssignedMemberCount</td>
+                                <td>
+                                    <form asp-action="DeleteCustomDisplayRole"
+                                          method="post"
+                                          class="custom-role-inline-form">
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden" name="customDisplayRoleId" value="@role.Id" />
+
+                                        <button type="submit" class="custom-role-delete-button">
+                                            Delete custom role
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="custom-role-empty">
+                    This workspace does not have any custom display roles yet.
+                </div>
+            }
+        </section>
+
+        <section class="custom-role-section">
+            <h2 class="custom-role-section-title">Assign display roles to members</h2>
+
+            @if (Model.Members.Any())
+            {
+                <table class="custom-role-table">
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Built-in workspace role</th>
+                            <th>Current display role</th>
+                            <th>Assign custom display role</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var member in Model.Members)
+                        {
+                            <tr>
+                                <td>@member.Username</td>
+                                <td>
+                                    <span class="built-in-role-badge">@member.BuiltInRole</span>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(member.CustomDisplayRoleName))
+                                    {
+                                        <span class="custom-display-role-badge"
+                                              style="background-color:@member.CustomDisplayRoleColorHex; color:@member.CustomDisplayRoleTextColorHex;">
+                                            @member.CustomDisplayRoleName
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="built-in-role-badge">Member-level display</span>
+                                    }
+                                </td>
+                                <td>
+                                    <form asp-action="AssignCustomDisplayRole"
+                                          method="post"
+                                          class="custom-role-inline-form">
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden" name="membershipId" value="@member.MembershipId" />
+
+                                        <select name="customDisplayRoleId" class="custom-role-select">
+                                            @if (member.CustomDisplayRoleId is null)
+                                            {
+                                                <option value="" selected>Member-level display</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="">Member-level display</option>
+                                            }
+
+                                            @foreach (var role in Model.CustomRoles)
+                                            {
+                                                if (member.CustomDisplayRoleId == role.Id)
+                                                {
+                                                    <option value="@role.Id" selected>@role.Name</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@role.Id">@role.Name</option>
+                                                }
+                                            }
+                                        </select>
+
+                                        <button type="submit" class="custom-role-button">
+                                            Update display role
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="custom-role-empty">
+                    This workspace does not have any members to assign.
+                </div>
+            }
+        </section>
+
+        <a asp-action="AdminMembershipManagement" class="custom-role-secondary-button">
+            Back to membership management
+        </a>
+
+        <a asp-action="Index" class="custom-role-secondary-button">
+            Back to workspace
+        </a>
+    </div>
+</div>

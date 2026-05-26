@@ -28,6 +28,8 @@ namespace CollaborativeSWManagementSystem.Data
 
         public DbSet<FileAttachment> FileAttachments => Set<FileAttachment>();
 
+        public DbSet<CustomWorkspaceDisplayRole> CustomWorkspaceDisplayRoles => Set<CustomWorkspaceDisplayRole>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -65,6 +67,30 @@ namespace CollaborativeSWManagementSystem.Data
                     .HasMaxLength(100);
             });
 
+
+            modelBuilder.Entity<CustomWorkspaceDisplayRole>(entity =>
+            {
+                entity.HasKey(role => role.Id);
+
+                entity.Property(role => role.Name)
+                    .IsRequired()
+                    .HasMaxLength(CollaborativeSWManagementSystem.Models.CustomDisplayRoleRules.MaxRoleNameLength);
+
+                entity.Property(role => role.ColorHex)
+                    .IsRequired()
+                    .HasMaxLength(7);
+
+                entity.Property(role => role.CreatedAt)
+                    .IsRequired();
+
+                entity.HasIndex(role => new { role.WorkspaceId, role.Name })
+                    .IsUnique();
+
+                entity.HasOne(role => role.Workspace)
+                    .WithMany(workspace => workspace.CustomDisplayRoles)
+                    .HasForeignKey(role => role.WorkspaceId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
             modelBuilder.Entity<WorkspaceMembership>(entity =>
             {
                 entity.HasKey(membership => membership.Id);
@@ -86,6 +112,10 @@ namespace CollaborativeSWManagementSystem.Data
                     .WithMany(workspace => workspace.WorkspaceMemberships)
                     .HasForeignKey(membership => membership.WorkspaceId)
                     .OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(membership => membership.CustomDisplayRole)
+                    .WithMany(role => role.WorkspaceMemberships)
+                    .HasForeignKey(membership => membership.CustomDisplayRoleId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             modelBuilder.Entity<WorkspaceAccessRequest>(entity =>
@@ -227,3 +257,5 @@ namespace CollaborativeSWManagementSystem.Data
         }
     }
 }
+
+

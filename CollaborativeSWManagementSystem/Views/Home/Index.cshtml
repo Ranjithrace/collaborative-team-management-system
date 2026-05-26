@@ -1091,6 +1091,16 @@
     .workspace-message-search-link:hover {
         background: rgba(37, 99, 235, 0.28);
     }
+
+    .custom-message-role-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        border: 1px solid rgba(17, 24, 39, 0.12);
+    }
 </style>
 
 <div class="app-shell">
@@ -1695,9 +1705,19 @@
                                     <div class="message-author-block">
                                         <span class="message-author">@message.Author</span>
 
-                                        <span class="rank-badge rank-@message.Rank.ToString().ToLowerInvariant()">
-                                            @message.Rank
-                                        </span>
+                                        @if (message.HasCustomDisplayRole)
+                                        {
+                                            <span class="custom-message-role-badge"
+                                                  style="background-color:@message.CustomDisplayRoleColorHex; color:@message.CustomDisplayRoleTextColor;">
+                                                @message.CustomDisplayRoleName
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="rank-badge rank-@message.Rank.ToString().ToLowerInvariant()">
+                                                @message.Rank
+                                            </span>
+                                        }
 
                                         @if (message.EditedAt is not null)
                                         {
@@ -2421,7 +2441,24 @@
                 rank.textContent = message.rank;
 
                 authorBlock.appendChild(author);
-                authorBlock.appendChild(rank);
+
+                const hasCustomDisplayRole =
+                    message.hasCustomDisplayRole || message.HasCustomDisplayRole;
+
+                if (hasCustomDisplayRole) {
+                    const customRoleBadge = document.createElement("span");
+                    customRoleBadge.className = "custom-message-role-badge";
+                    customRoleBadge.textContent =
+                        message.customDisplayRoleName || message.CustomDisplayRoleName || "Member";
+                    customRoleBadge.style.backgroundColor =
+                        message.customDisplayRoleColorHex || message.CustomDisplayRoleColorHex || "#dbeafe";
+                    customRoleBadge.style.color =
+                        message.customDisplayRoleTextColor || message.CustomDisplayRoleTextColor || "#111827";
+
+                    authorBlock.appendChild(customRoleBadge);
+                } else {
+                    authorBlock.appendChild(rank);
+                }
 
                 if (message.editedAtIso) {
                     const editedIndicator = document.createElement("span");
@@ -2735,4 +2772,7 @@
         });
     </script>
 }
+
+
+
 

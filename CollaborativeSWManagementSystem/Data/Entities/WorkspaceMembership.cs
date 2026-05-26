@@ -12,8 +12,12 @@ namespace CollaborativeSWManagementSystem.Data.Entities
 
         public WorkspaceRole Role { get; set; } = WorkspaceRole.Member;
 
+        public int? CustomDisplayRoleId { get; set; }
+
         public User User { get; set; } = null!;
 
         public Workspace Workspace { get; set; } = null!;
+
+        public CustomWorkspaceDisplayRole? CustomDisplayRole { get; set; }
     }
 }
