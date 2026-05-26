@@ -2441,7 +2441,24 @@
                 rank.textContent = message.rank;
 
                 authorBlock.appendChild(author);
-                authorBlock.appendChild(rank);
+
+                const hasCustomDisplayRole =
+                    message.hasCustomDisplayRole || message.HasCustomDisplayRole;
+
+                if (hasCustomDisplayRole) {
+                    const customRoleBadge = document.createElement("span");
+                    customRoleBadge.className = "custom-message-role-badge";
+                    customRoleBadge.textContent =
+                        message.customDisplayRoleName || message.CustomDisplayRoleName || "Member";
+                    customRoleBadge.style.backgroundColor =
+                        message.customDisplayRoleColorHex || message.CustomDisplayRoleColorHex || "#dbeafe";
+                    customRoleBadge.style.color =
+                        message.customDisplayRoleTextColor || message.CustomDisplayRoleTextColor || "#111827";
+
+                    authorBlock.appendChild(customRoleBadge);
+                } else {
+                    authorBlock.appendChild(rank);
+                }
 
                 if (message.editedAtIso) {
                     const editedIndicator = document.createElement("span");
@@ -2755,6 +2772,7 @@
         });
     </script>
 }
+
 
 
 
