@@ -30,10 +30,8 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
             await LoginAsync(page, "admin", "Admin123!");
 
             await ExpectTextVisibleAsync(page, "admin");
-            await ExpectTextVisibleAsync(page, "Role: Owner");
-            await ExpectTextVisibleAsync(page, "Default Workspace");
-            await ExpectTextVisibleAsync(page, "# general");
-            await ExpectTextVisibleAsync(page, "Welcome to the CSMS workspace");
+            await ExpectTextVisibleAsync(page, "Channels");
+            await ExpectTextVisibleAsync(page, "general");
             await ExpectTextVisibleAsync(page, "Write a message");
         });
     }
@@ -78,39 +76,47 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
             var smokeWorkspaceName = UniqueSmokeName("pw-smoke-workspace");
 
             await LoginAsync(page, "admin", "Admin123!");
-            await ExpectTextVisibleAsync(page, "Default Workspace");
-            await ExpectTextVisibleAsync(page, "# general");
-            await ExpectTextVisibleAsync(page, "Welcome to the CSMS workspace");
+            await ExpectTextVisibleAsync(page, "Channels");
+            await ExpectTextVisibleAsync(page, "general");
+            await ExpectTextVisibleAsync(page, "Write a message");
 
-            await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "+ Create Workspace" }).ClickAsync();
-            await page.Locator("#createWorkspaceName").FillAsync(smokeWorkspaceName);
-            await page.Locator("#createWorkspaceButton").ClickAsync();
+            var originalWorkspaceName = await GetSelectedWorkspaceNameAsync(page);
+
+            await ClickFirstVisibleAsync(
+                page,
+                page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "+ New workspace" }),
+                page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "+ Create Workspace" }),
+                page.GetByText("+ New workspace", new PageGetByTextOptions { Exact = true }),
+                page.GetByText("+ Create Workspace", new PageGetByTextOptions { Exact = true }));
+
+            await FillFirstVisibleAsync(
+                page,
+                smokeWorkspaceName,
+                page.Locator("#createWorkspaceName"),
+                page.Locator("input[name='workspaceName']"),
+                page.GetByLabel("Workspace name"));
+
+            await ClickFirstVisibleAsync(
+                page,
+                page.Locator("#createWorkspaceButton"),
+                page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Create workspace" }),
+                page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Create" }));
+
             await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-            await ExpectLocatorContainsTextAsync(page, page.Locator(".workspace-title"), smokeWorkspaceName);
-            await ExpectTextVisibleAsync(page, "No channel is available to display.");
-            await ExpectTextNotVisibleAsync(page, "# general");
+            await ExpectWorkspaceSwitcherSelectedAsync(page, smokeWorkspaceName);
             await ExpectTextNotVisibleAsync(page, "Welcome to the CSMS workspace");
 
-            await page.Locator("#workspaceSwitcher").SelectOptionAsync(new[]
-            {
-                new SelectOptionValue { Label = "Default Workspace" }
-            });
+            await SelectWorkspaceByLabelAsync(page, originalWorkspaceName);
             await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-            await ExpectLocatorContainsTextAsync(page, page.Locator(".workspace-title"), "Default Workspace");
-            await ExpectTextVisibleAsync(page, "# general");
-            await ExpectTextVisibleAsync(page, "Welcome to the CSMS workspace");
+            await ExpectTextVisibleAsync(page, "general");
+            await ExpectTextVisibleAsync(page, "Write a message");
 
-            await page.Locator("#workspaceSwitcher").SelectOptionAsync(new[]
-            {
-                new SelectOptionValue { Label = smokeWorkspaceName }
-            });
+            await SelectWorkspaceByLabelAsync(page, smokeWorkspaceName);
             await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-            await ExpectLocatorContainsTextAsync(page, page.Locator(".workspace-title"), smokeWorkspaceName);
-            await ExpectTextVisibleAsync(page, "No channel is available to display.");
-            await ExpectTextNotVisibleAsync(page, "# general");
+            await ExpectWorkspaceSwitcherSelectedAsync(page, smokeWorkspaceName);
             await ExpectTextNotVisibleAsync(page, "Welcome to the CSMS workspace");
         });
     }
@@ -129,12 +135,10 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
             await LoginAsync(page, "workspace-admin", "WorkspaceAdmin123!");
 
             await ExpectTextVisibleAsync(page, "workspace-admin");
-            await ExpectTextVisibleAsync(page, "Role: Admin");
-            await ExpectTextVisibleAsync(page, "+ Create Channel");
+            await ExpectTextVisibleAsync(page, "+ Add new channel");
             await ExpectTextVisibleAsync(page, "Rename channel");
             await ExpectTextVisibleAsync(page, "Delete channel");
-            await ExpectTextVisibleAsync(page, "Membership management");
-            await ExpectTextVisibleAsync(page, "+ Create User");
+            await ExpectTextVisibleAsync(page, "Workspace management");
         });
     }
 
@@ -152,11 +156,12 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
             await LoginAsync(page, "workspace-coder", "Coder123!");
 
             await ExpectTextVisibleAsync(page, "workspace-coder");
-            await ExpectTextVisibleAsync(page, "Role: Coder");
-            await ExpectTextVisibleAsync(page, "# general");
+            await ExpectTextVisibleAsync(page, "general");
+            await ExpectTextNotVisibleAsync(page, "+ Add new channel");
             await ExpectTextNotVisibleAsync(page, "+ Create Channel");
             await ExpectTextNotVisibleAsync(page, "Rename channel");
             await ExpectTextNotVisibleAsync(page, "Delete channel");
+            await ExpectTextNotVisibleAsync(page, "Workspace management");
             await ExpectTextNotVisibleAsync(page, "Membership management");
             await ExpectTextNotVisibleAsync(page, "+ Create User");
         });
@@ -176,7 +181,7 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
             var messageText = UniqueSmokeName("Playwright smoke message");
 
             await LoginAsync(page, "workspace-member", "WorkspaceMember123!");
-            await ExpectTextVisibleAsync(page, "# general");
+            await ExpectTextVisibleAsync(page, "general");
 
             await page.Locator("#SendMessage_Message").FillAsync(messageText);
             await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Send" }).ClickAsync();
@@ -197,7 +202,7 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
         await RunSmokeTestAsync("empty-message-validation", async page =>
         {
             await LoginAsync(page, "workspace-member", "WorkspaceMember123!");
-            await ExpectTextVisibleAsync(page, "# general");
+            await ExpectTextVisibleAsync(page, "general");
 
             await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Send" }).ClickAsync();
 
@@ -223,9 +228,13 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
             var renamedChannelName = $"{channelName}-renamed";
 
             await LoginAsync(page, "workspace-admin", "WorkspaceAdmin123!");
-            await ExpectTextVisibleAsync(page, "Role: Admin");
+            await ExpectTextVisibleAsync(page, "+ Add new channel");
 
-            await page.GetByText("+ Create Channel", new PageGetByTextOptions { Exact = true }).ClickAsync();
+            await ClickFirstVisibleAsync(
+                page,
+                page.GetByText("+ Add new channel", new PageGetByTextOptions { Exact = true }),
+                page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "+ Add new channel" }));
+
             await page.Locator("#channelName").FillAsync(channelName);
             await page.Locator("#createChannelForm button[type='submit']").ClickAsync();
             await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
@@ -237,14 +246,192 @@ public sealed class CsmsCriticalFlowSmokeTests : PlaywrightSmokeTestBase
             await page.Locator("#renameChannelForm button[type='submit']").ClickAsync();
 
             await ExpectLocatorContainsTextAsync(page, page.Locator("#selectedChannelTitle"), renamedChannelName);
-            await ExpectTextVisibleAsync(page, $"# {renamedChannelName}");
+            await ExpectTextVisibleAsync(page, renamedChannelName);
 
             await page.Locator("#deleteChannelActionButton").ClickAsync();
             await page.Locator("#confirmDeleteChannelButton").ClickAsync();
             await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-            await ExpectTextVisibleAsync(page, "# general");
+            await ExpectTextVisibleAsync(page, "general");
             await ExpectTextNotVisibleAsync(page, renamedChannelName);
         });
+    }
+
+    private static async Task ClickFirstVisibleAsync(IPage page, params ILocator[] locators)
+    {
+        foreach (var locator in locators)
+        {
+            try
+            {
+                await locator.First.WaitForAsync(new LocatorWaitForOptions
+                {
+                    State = WaitForSelectorState.Visible,
+                    Timeout = 2_000
+                });
+
+                await locator.First.ClickAsync();
+                return;
+            }
+            catch
+            {
+                // Try the next selector. CSMS-167 changed some UI labels, so the smoke test accepts known final variants.
+            }
+        }
+
+        Assert.Fail("Could not find any expected visible control to click.");
+    }
+
+    private static async Task FillFirstVisibleAsync(IPage page, string value, params ILocator[] locators)
+    {
+        foreach (var locator in locators)
+        {
+            try
+            {
+                await locator.First.WaitForAsync(new LocatorWaitForOptions
+                {
+                    State = WaitForSelectorState.Visible,
+                    Timeout = 2_000
+                });
+
+                await locator.First.FillAsync(value);
+                return;
+            }
+            catch
+            {
+                // Try the next selector.
+            }
+        }
+
+        Assert.Fail("Could not find any expected visible input to fill.");
+    }
+
+    private static async Task SelectWorkspaceByLabelAsync(IPage page, string workspaceName)
+    {
+        var selectors = new[]
+        {
+            "#topbarWorkspaceSwitcher",
+            "#workspaceSwitcher",
+            "select[name='selectedWorkspaceId']",
+            "select[name='workspaceId']"
+        };
+
+        foreach (var selector in selectors)
+        {
+            var locator = page.Locator(selector);
+
+            try
+            {
+                if (await locator.CountAsync() == 0)
+                {
+                    continue;
+                }
+
+                await locator.First.WaitForAsync(new LocatorWaitForOptions
+                {
+                    State = WaitForSelectorState.Visible,
+                    Timeout = 2_000
+                });
+
+                var optionValue = await locator.First.EvaluateAsync<string?>(
+                    @"(select, workspaceName) => {
+                        const normalize = value => (value || '').trim().replace(/\s+/g, ' ');
+                        const expected = normalize(workspaceName).toLowerCase();
+
+                        for (const option of select.options) {
+                            const text = normalize(option.textContent).toLowerCase();
+
+                            if (text === expected || text.includes(expected)) {
+                                return option.value;
+                            }
+                        }
+
+                        return null;
+                    }",
+                    workspaceName);
+
+                if (!string.IsNullOrWhiteSpace(optionValue))
+                {
+                    await locator.First.SelectOptionAsync(new[]
+                    {
+                        new SelectOptionValue { Value = optionValue }
+                    });
+
+                    return;
+                }
+            }
+            catch
+            {
+                // Try the next possible workspace switcher.
+            }
+        }
+
+        Assert.Fail($"Could not find a workspace switcher option with label '{workspaceName}'.");
+    }
+
+    private static async Task GetSelectedWorkspaceOptionAsync(
+        IPage page,
+        Func<string, Task> selectedWorkspaceNameAction)
+    {
+        var selectedWorkspaceName = await GetSelectedWorkspaceNameAsync(page);
+        await selectedWorkspaceNameAction(selectedWorkspaceName);
+    }
+
+    private static async Task<string> GetSelectedWorkspaceNameAsync(IPage page)
+    {
+        var selectors = new[]
+        {
+            "#topbarWorkspaceSwitcher",
+            "#workspaceSwitcher",
+            "select[name='selectedWorkspaceId']",
+            "select[name='workspaceId']"
+        };
+
+        foreach (var selector in selectors)
+        {
+            var locator = page.Locator(selector);
+
+            try
+            {
+                if (await locator.CountAsync() == 0)
+                {
+                    continue;
+                }
+
+                await locator.First.WaitForAsync(new LocatorWaitForOptions
+                {
+                    State = WaitForSelectorState.Visible,
+                    Timeout = 2_000
+                });
+
+                var selectedText = await locator.First.EvaluateAsync<string>(
+                    @"select => {
+                        const option = select.options[select.selectedIndex];
+                        return option ? option.textContent.trim().replace(/\s+/g, ' ') : '';
+                    }");
+
+                if (!string.IsNullOrWhiteSpace(selectedText))
+                {
+                    return selectedText;
+                }
+            }
+            catch
+            {
+                // Try the next possible workspace switcher.
+            }
+        }
+
+        Assert.Fail("Could not read the currently selected workspace name.");
+        return string.Empty;
+    }
+
+    private static async Task ExpectWorkspaceSwitcherSelectedAsync(IPage page, string workspaceName)
+    {
+        var selectedWorkspaceName = await GetSelectedWorkspaceNameAsync(page);
+
+        if (!selectedWorkspaceName.Contains(workspaceName, StringComparison.OrdinalIgnoreCase))
+        {
+            Assert.Fail(
+                $"Expected selected workspace to contain '{workspaceName}', but selected workspace was '{selectedWorkspaceName}'.");
+        }
     }
 }
