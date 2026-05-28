@@ -45,40 +45,252 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
     <style>
+        body {
+            margin: 0;
+        }
+
         .app-topbar {
-            padding: 12px 20px;
+            min-height: 52px;
+            padding: 8px 16px;
             display: flex;
-            justify-content: flex-end;
             align-items: center;
             gap: 12px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 50;
+        }
+
+        .topbar-workspace-actions {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+
+        .topbar-workspace-actions:empty {
+            display: none;
+        }
+
+        .topbar-workspace-actions > * {
+            flex: 0 0 auto;
+            margin: 0 !important;
+        }
+
+        .topbar-workspace-actions form,
+        .topbar-workspace-actions details,
+        .topbar-workspace-actions div {
+            margin: 0 !important;
+        }
+
+        .topbar-action-button,
+        .topbar-workspace-actions a,
+        .topbar-workspace-actions button,
+        .topbar-workspace-actions summary {
+            min-height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 11px;
+            padding: 9px 13px;
+            background: #e5e7eb;
+            color: #111827;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            list-style: none;
+            list-style-type: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .topbar-workspace-actions summary::marker,
+        .topbar-workspace-actions summary::-webkit-details-marker,
+        .account-menu summary::marker,
+        .account-menu summary::-webkit-details-marker {
+            content: "";
+            display: none;
+            font-size: 0;
+        }
+
+        .topbar-action-primary {
+            background: #2563eb !important;
+            color: #ffffff !important;
+        }
+
+        .topbar-action-search {
+            background: #dbeafe !important;
+            color: #1d4ed8 !important;
+        }
+
+        .topbar-action-admin {
+            background: #eef2ff !important;
+            color: #3730a3 !important;
+        }
+
+        .topbar-action-danger {
+            background: #fee2e2 !important;
+            color: #991b1b !important;
+        }
+
+        .topbar-workspace-switcher select,
+        .topbar-action-dropdown input[type="text"] {
+            min-height: 38px;
+            border-radius: 11px;
+            border: 1px solid #d1d5db;
+            padding: 8px 10px;
+            font-size: 13px;
+            max-width: 220px;
+        }
+
+        .topbar-action-dropdown {
+            position: relative;
+        }
+
+        .topbar-action-dropdown-panel {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 260px;
+            padding: 12px;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 14px 35px rgba(15, 23, 42, 0.16);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 70;
+        }
+
+        .topbar-action-dropdown:not([open]) .topbar-action-dropdown-panel {
+            display: none;
+        }
+
+        .topbar-action-dropdown-panel label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #374151;
+        }
+
+        .topbar-action-dropdown-panel input {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .topbar-action-dropdown-panel p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 12px;
+            line-height: 1.35;
+        }
+
+        .topbar-action-dropdown-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .account-menu {
+            flex: 0 0 auto;
+            position: relative;
+        }
+
+        .account-menu summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 14px;
+            padding: 7px 10px;
+            background: #f3f4f6;
+            cursor: pointer;
+            min-width: 190px;
+            justify-content: space-between;
+        }
+
+        .account-menu summary:hover {
+            background: #e5e7eb;
+        }
+
+        .account-summary-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+            min-width: 0;
         }
 
         .auth-username {
-            font-weight: 700;
+            font-weight: 900;
             color: #111827;
+            font-size: 14px;
+            overflow-wrap: anywhere;
         }
 
         .auth-role {
             color: #6b7280;
+            font-size: 12px;
         }
 
-        .logout-button {
+        .account-chevron {
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .account-menu-panel {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            min-width: 210px;
+            padding: 10px;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 14px 35px rgba(15, 23, 42, 0.16);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 80;
+        }
+
+        .account-menu:not([open]) .account-menu-panel {
+            display: none;
+        }
+
+        .topbar-button {
             border: none;
-            border-radius: 8px;
-            padding: 8px 12px;
+            border-radius: 10px;
+            padding: 9px 12px;
             background: #e5e7eb;
             color: #111827;
             cursor: pointer;
-            font-weight: 600;
+            font-weight: 800;
+            font-size: 13px;
+            text-decoration: none;
+            text-align: left;
+            width: 100%;
         }
 
-            .logout-button:hover {
-                background: #d1d5db;
-            }
+        .topbar-button:hover {
+            background: #d1d5db;
+            color: #111827;
+            text-decoration: none;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
 
         .global-password-status-message {
             max-width: 900px;
-            margin: 0 auto 16px;
+            margin: 12px auto 16px;
             padding: 12px 14px;
             border-radius: 12px;
             background: #eff6ff;
@@ -87,56 +299,99 @@
             font-size: 14px;
         }
     </style>
+    <script id="csms-theme-early-loader">
+        try {
+            var csmsThemeId = sessionStorage.getItem("csms-theme-id") || "default";
+            document.documentElement.setAttribute("data-csms-theme", csmsThemeId);
+
+            if (csmsThemeId === "custom") {
+                var customThemeRaw = sessionStorage.getItem("csms-custom-theme-vars");
+
+                if (customThemeRaw) {
+                    var customThemeVars = JSON.parse(customThemeRaw);
+
+                    Object.keys(customThemeVars).forEach(function (key) {
+                        document.documentElement.style.setProperty(key, customThemeVars[key]);
+                    });
+                }
+            }
+        } catch (error) {
+            document.documentElement.setAttribute("data-csms-theme", "default");
+        }
+    </script>
+<link rel="stylesheet" href="~/css/csms-themes.css" asp-append-version="true" />
 </head>
-<body>
-    @if (currentUserRecord is null)
+<body class='@(authenticatedUser is not null && currentUserRecord is not null ? "csms-authenticated-page" : "csms-public-page")'>
+    @if (currentUserRecord is not null)
     {
         <div class="app-topbar">
-            <a asp-controller="Home" asp-action="Login">Log in</a>
+            <div class="topbar-workspace-actions" aria-label="Workspace actions">
+                @await RenderSectionAsync("TopbarActions", required: false)
+            </div>
+
+            <details class="account-menu">
+                <summary>
+                    <span class="account-summary-text">
+                        <span class="auth-username">@currentUserRecord.Username</span>
+
+                        @if (!string.IsNullOrWhiteSpace(displayedRole))
+                        {
+                            <span class="auth-role">@displayedRoleLabel: @displayedRole</span>
+                        }
+
+                        @if (currentUserRecord.RequiresPasswordChange)
+                        {
+                            <span class="auth-role">Password change required</span>
+                        }
+                    </span>
+
+                    <span class="account-chevron">▾</span>
+                </summary>
+
+                <div class="account-menu-panel">
+                    @if (!currentUserRecord.RequiresPasswordChange)
+                    {
+                        <a asp-controller="Home"
+                           asp-action="ChangePassword"
+                           class="topbar-button">
+                            Change password
+                        </a>
+                    }
+                    <button type="button"
+                            class="topbar-button theme-menu-button"
+                            data-csms-theme-open>
+                        Change theme
+                    </button>
+
+
+
+                    <form asp-controller="Home"
+                          asp-action="Logout"
+                          method="post"
+                          class="logout-form">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="topbar-button">
+                            Log out
+                        </button>
+                    </form>
+                </div>
+            </details>
         </div>
     }
-    else
+
+    @if (!string.IsNullOrWhiteSpace(passwordManagementStatusMessage) && shouldShowGlobalPasswordStatus)
     {
-        <div class="app-topbar">
-            <span class="auth-username">@currentUserRecord.Username</span>
-
-            @if (!string.IsNullOrWhiteSpace(displayedRole))
-            {
-                <span class="auth-role">@displayedRoleLabel: @displayedRole</span>
-            }
-
-            @if (currentUserRecord.RequiresPasswordChange)
-            {
-                <span class="auth-role">Password change required</span>
-            }
-            else
-            {
-                <a asp-controller="Home"
-                   asp-action="ChangePassword"
-                   class="logout-button"
-                   style="text-decoration:none;">
-                    Change password
-                </a>
-            }
-
-            <form asp-controller="Home" asp-action="Logout" method="post" style="margin: 0;">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="logout-button">Log out</button>
-            </form>
-        </div>
-    }
-
-    @if (shouldShowGlobalPasswordStatus && !string.IsNullOrWhiteSpace(passwordManagementStatusMessage))
-    {
-        <div class="global-password-status-message" role="status" aria-live="polite">
-            @passwordManagementStatusMessage
-        </div>
-    }
+}
 
     @RenderBody()
+    <link rel="stylesheet" href="~/css/csms-theme-final-overrides.css" asp-append-version="true" />
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/csms-themes.js" asp-append-version="true"></script>
+    <script src="~/js/csms-theme-preferences.js" asp-append-version="true"></script>
 </body>
 </html>

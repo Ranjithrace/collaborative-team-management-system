@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using CollaborativeSWManagementSystem.Models;
 
@@ -7,6 +7,8 @@ namespace CollaborativeSWManagementSystem.Models.ViewModels
     public class WorkspaceAccessRequestViewModel
     {
         public int? SelectedWorkspaceId { get; set; }
+
+        public string WorkspaceName { get; set; } = string.Empty;
 
         public List<WorkspaceAccessRequestOptionViewModel> RequestableWorkspaces { get; set; } = new();
 

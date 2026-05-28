@@ -1,4 +1,4 @@
-﻿@model CollaborativeSWManagementSystem.Models.ViewModels.RegisterViewModel
+@model CollaborativeSWManagementSystem.Models.ViewModels.RegisterViewModel
 
 @{
     ViewData["Title"] = "Register";
@@ -95,6 +95,11 @@
         color: #374151;
     }
 
+    .register-password-row {
+        display: flex;
+        gap: 8px;
+    }
+
     .register-input {
         width: 100%;
         box-sizing: border-box;
@@ -118,6 +123,16 @@
         font-size: 13px;
         color: #6b7280;
         line-height: 1.4;
+    }
+
+    .password-toggle-button {
+        border: none;
+        border-radius: 12px;
+        padding: 0 12px;
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 700;
+        cursor: pointer;
     }
 
     .register-actions {
@@ -193,13 +208,35 @@
 
             <div class="register-field">
                 <label asp-for="Password" class="register-label">Password</label>
-                <input asp-for="Password" type="password" class="register-input" autocomplete="new-password" />
+                <div class="register-password-row">
+                    <input asp-for="Password"
+                           id="registerPassword"
+                           type="password"
+                           class="register-input"
+                           autocomplete="new-password" />
+                    <button type="button"
+                            class="password-toggle-button"
+                            data-password-toggle="registerPassword">
+                        Show
+                    </button>
+                </div>
                 <p class="register-help">@Model.PasswordRequirementsText</p>
             </div>
 
             <div class="register-field">
                 <label asp-for="ConfirmPassword" class="register-label">Confirm password</label>
-                <input asp-for="ConfirmPassword" type="password" class="register-input" autocomplete="new-password" />
+                <div class="register-password-row">
+                    <input asp-for="ConfirmPassword"
+                           id="registerConfirmPassword"
+                           type="password"
+                           class="register-input"
+                           autocomplete="new-password" />
+                    <button type="button"
+                            class="password-toggle-button"
+                            data-password-toggle="registerConfirmPassword">
+                        Show
+                    </button>
+                </div>
             </div>
 
             <div class="register-actions">
@@ -209,3 +246,17 @@
         </form>
     </div>
 </div>
+
+<script>
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-password-toggle]");
+        if (!button) return;
+
+        const input = document.getElementById(button.getAttribute("data-password-toggle"));
+        if (!input) return;
+
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        button.textContent = isHidden ? "Hide" : "Show";
+    });
+</script>

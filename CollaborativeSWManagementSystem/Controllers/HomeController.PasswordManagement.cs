@@ -19,7 +19,9 @@ namespace CollaborativeSWManagementSystem.Controllers
                 nameof(Logout),
                 nameof(ChangePassword),
                 nameof(ForgotPassword),
-                nameof(Error)
+                nameof(Error),
+                nameof(GetThemePreference),
+                nameof(SaveThemePreference)
             };
 
             if (allowedWhilePasswordChangeRequired.Contains(actionName ?? string.Empty))
@@ -60,8 +62,17 @@ namespace CollaborativeSWManagementSystem.Controllers
                 return View(new ForgotPasswordRequestViewModel());
             }
 
+            var userEntity = _dbContext.Users
+                .FirstOrDefault(user => EF.Functions.Collate(user.Username, "NOCASE") == submittedUsername);
+
+            if (userEntity is not null)
+            {
+                userEntity.PasswordResetRequestedAt = DateTimeOffset.UtcNow;
+                _dbContext.SaveChanges();
+            }
+
             TempData["ForgotPasswordStatusMessage"] =
-                "If this username exists, ask a workspace Owner or Admin to reset the password. Email recovery is not implemented in CSMS.";
+                "If this username exists, a password reset request is now visible to workspace Owners/Admins. Email recovery is not implemented in CSMS.";
 
             return View(new ForgotPasswordRequestViewModel());
         }
@@ -146,8 +157,7 @@ namespace CollaborativeSWManagementSystem.Controllers
                 RequiresPasswordChange = false
             });
 
-            TempData["PasswordManagementStatusMessage"] =
-                "Password was changed successfully.";
+            TempData["MessageManagementStatusMessage"] = "Password was changed successfully.";
 
             return RedirectToAction(nameof(Index));
         }
@@ -237,6 +247,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             membership.User.PasswordHash = _passwordHashService.HashPassword(temporaryPassword);
             membership.User.RequiresPasswordChange = true;
+            membership.User.PasswordResetRequestedAt = null;
 
             _dbContext.SaveChanges();
 

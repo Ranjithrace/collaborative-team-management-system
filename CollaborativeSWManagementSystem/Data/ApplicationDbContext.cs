@@ -1,4 +1,4 @@
-﻿using CollaborativeSWManagementSystem.Data.Entities;
+using CollaborativeSWManagementSystem.Data.Entities;
 using ChannelConstraints = CollaborativeSWManagementSystem.Models.ChannelConstraints;
 using MessageConstraints = CollaborativeSWManagementSystem.Models.MessageConstraints;
 using WorkspaceRole = CollaborativeSWManagementSystem.Models.WorkspaceRole;
@@ -56,6 +56,16 @@ namespace CollaborativeSWManagementSystem.Data
                 entity.Property(user => user.RequiresPasswordChange)
                     .IsRequired()
                     .HasDefaultValue(false);
+
+                entity.Property(user => user.PasswordResetRequestedAt);
+
+
+                entity.Property(user => user.ThemePreference)
+                    .HasMaxLength(80);
+
+                entity.Property(user => user.ThemeCustomColorsJson)
+                    .HasMaxLength(4000);
+
             });
 
             modelBuilder.Entity<Workspace>(entity =>

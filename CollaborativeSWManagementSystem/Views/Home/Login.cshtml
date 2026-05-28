@@ -1,13 +1,10 @@
-﻿@model CollaborativeSWManagementSystem.Models.ViewModels.LoginViewModel
+@model CollaborativeSWManagementSystem.Models.ViewModels.LoginViewModel
 
 @{
     ViewData["Title"] = "Login";
 
     var loginValidationMessage = ViewData["LoginValidationMessage"] as string;
     var registrationSuccessMessage = TempData["RegistrationSuccessMessage"] as string;
-    var loginValidationClass = string.IsNullOrWhiteSpace(loginValidationMessage)
-        ? "login-validation-area login-validation-area-empty"
-        : "login-validation-area login-validation-area-error";
 }
 
 <style>
@@ -56,7 +53,6 @@
     }
 
     .login-validation-area {
-        min-height: 44px;
         margin-bottom: 4px;
         padding: 10px 12px;
         border-radius: 12px;
@@ -65,16 +61,16 @@
         line-height: 1.4;
     }
 
-    .login-validation-area-empty {
-        background: #f9fafb;
-        border: 1px solid #e5e7eb;
-        color: transparent;
-    }
-
     .login-validation-area-error {
         background: #fef2f2;
         border: 1px solid #fecaca;
         color: #991b1b;
+    }
+
+    .login-validation-area-success {
+        background: #ecfdf5;
+        border: 1px solid #bbf7d0;
+        color: #166534;
     }
 
     .login-field {
@@ -87,6 +83,11 @@
         font-size: 14px;
         font-weight: 600;
         color: #374151;
+    }
+
+    .login-password-row {
+        display: flex;
+        gap: 8px;
     }
 
     .login-input {
@@ -102,10 +103,20 @@
         outline: none;
     }
 
-        .login-input:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
+    .login-input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .password-toggle-button {
+        border: none;
+        border-radius: 12px;
+        padding: 0 12px;
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 700;
+        cursor: pointer;
+    }
 
     .login-actions {
         display: flex;
@@ -131,30 +142,16 @@
         flex: 1;
     }
 
-        .login-button:hover {
-            background: #1d4ed8;
-        }
-
     .login-secondary-button {
         background: #e5e7eb;
         color: #111827;
         flex: 1;
     }
 
-        .login-secondary-button:hover {
-            background: #d1d5db;
-        }
-
     .forgot-password-link {
         margin: 0;
         font-size: 14px;
         color: #6b7280;
-    }
-
-    .login-validation-area-success {
-        background: #ecfdf5;
-        border: 1px solid #bbf7d0;
-        color: #166534;
     }
 </style>
 
@@ -172,11 +169,15 @@
             </div>
         }
 
+        @if (!string.IsNullOrWhiteSpace(loginValidationMessage))
+        {
+            <div class="login-validation-area login-validation-area-error" role="alert" aria-live="polite">
+                @loginValidationMessage
+            </div>
+        }
+
         <form asp-controller="Home" asp-action="Login" method="post" class="login-form">
             @Html.AntiForgeryToken()
-            <div class="@loginValidationClass" aria-live="polite">
-                @(loginValidationMessage ?? "\u00A0")
-            </div>
 
             <div class="login-field">
                 <label asp-for="Username" class="login-label">Username</label>
@@ -185,7 +186,18 @@
 
             <div class="login-field">
                 <label asp-for="Password" class="login-label">Password</label>
-                <input asp-for="Password" type="password" class="login-input" autocomplete="current-password" />
+                <div class="login-password-row">
+                    <input asp-for="Password"
+                           id="loginPassword"
+                           type="password"
+                           class="login-input"
+                           autocomplete="current-password" />
+                    <button type="button"
+                            class="password-toggle-button"
+                            data-password-toggle="loginPassword">
+                        Show
+                    </button>
+                </div>
             </div>
 
             <div class="login-actions">
@@ -200,3 +212,17 @@
         </form>
     </div>
 </div>
+
+<script>
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-password-toggle]");
+        if (!button) return;
+
+        const input = document.getElementById(button.getAttribute("data-password-toggle"));
+        if (!input) return;
+
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        button.textContent = isHidden ? "Hide" : "Show";
+    });
+</script>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using CollaborativeSWManagementSystem.Models;
 
@@ -19,6 +19,8 @@ namespace CollaborativeSWManagementSystem.Models.ViewModels
         public List<AdminMembershipPendingRequestViewModel> PendingRequests { get; set; } = new();
 
         public List<AddableWorkspaceUserViewModel> AddableUsers { get; set; } = new();
+
+        public AdminCreateUserViewModel AdminCreateUser { get; set; } = new();
     }
 
     public class AdminMembershipMemberViewModel
@@ -32,6 +34,8 @@ namespace CollaborativeSWManagementSystem.Models.ViewModels
         public WorkspaceRole Role { get; set; }
 
         public bool RequiresPasswordChange { get; set; }
+
+        public DateTimeOffset? PasswordResetRequestedAt { get; set; }
     }
 
     public class AdminMembershipPendingRequestViewModel

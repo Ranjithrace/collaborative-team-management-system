@@ -1,0 +1,2299 @@
+/* CSMS-167 final theme overrides.
+   Loaded after RenderBody so it can override page-level style blocks.
+   Scoped to authenticated pages only. */
+
+html[data-csms-theme] body.csms-authenticated-page {
+    --csms-final-danger-bg: color-mix(in srgb, #dc2626 13%, var(--csms-theme-card));
+    --csms-final-danger-bg-hover: color-mix(in srgb, #dc2626 21%, var(--csms-theme-card));
+    --csms-final-danger-text: #b91c1c;
+    --csms-final-danger-border: color-mix(in srgb, #dc2626 34%, var(--csms-theme-border));
+
+    --csms-final-warning-bg: color-mix(in srgb, #f59e0b 16%, var(--csms-theme-card));
+    --csms-final-warning-text: color-mix(in srgb, #92400e 75%, var(--csms-theme-text));
+    --csms-final-status-bg: color-mix(in srgb, var(--csms-theme-accent) 14%, var(--csms-theme-card));
+    --csms-final-status-border: color-mix(in srgb, var(--csms-theme-accent) 35%, var(--csms-theme-border));
+}
+
+html[data-csms-theme="discord"] body.csms-authenticated-page,
+html[data-csms-theme="midnight"] body.csms-authenticated-page,
+html[data-csms-theme="graphite"] body.csms-authenticated-page,
+html[data-csms-theme="forest"] body.csms-authenticated-page,
+html[data-csms-theme="coffee"] body.csms-authenticated-page,
+html[data-csms-theme="nord"] body.csms-authenticated-page,
+html[data-csms-theme="terminal"] body.csms-authenticated-page,
+html[data-csms-theme="cyberpunk"] body.csms-authenticated-page {
+    --csms-final-danger-bg: color-mix(in srgb, #ef4444 18%, var(--csms-theme-card));
+    --csms-final-danger-bg-hover: color-mix(in srgb, #ef4444 28%, var(--csms-theme-card));
+    --csms-final-danger-text: #fecaca;
+    --csms-final-danger-border: color-mix(in srgb, #ef4444 42%, var(--csms-theme-border));
+
+    --csms-final-warning-bg: color-mix(in srgb, #f59e0b 22%, var(--csms-theme-card));
+    --csms-final-warning-text: #fde68a;
+}
+
+/* Channel rename/delete popups and forms. */
+html[data-csms-theme] body.csms-authenticated-page .rename-channel-form,
+html[data-csms-theme] body.csms-authenticated-page .delete-channel-confirmation,
+html[data-csms-theme] body.csms-authenticated-page .topbar-action-dropdown-panel,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirmation-form,
+html[data-csms-theme] body.csms-authenticated-page .password-card,
+html[data-csms-theme] body.csms-authenticated-page .password-form {
+    background: var(--csms-theme-card) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-theme-border) !important;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .rename-channel-form-label,
+html[data-csms-theme] body.csms-authenticated-page .password-title,
+html[data-csms-theme] body.csms-authenticated-page .password-label,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirmation-label,
+html[data-csms-theme] body.csms-authenticated-page .topbar-action-dropdown-panel label {
+    color: var(--csms-theme-text) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .password-subtitle,
+html[data-csms-theme] body.csms-authenticated-page .password-help,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirmation-help,
+html[data-csms-theme] body.csms-authenticated-page .topbar-action-dropdown-panel p {
+    color: var(--csms-theme-muted) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .rename-channel-form-input,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirmation-input,
+html[data-csms-theme] body.csms-authenticated-page .password-input,
+html[data-csms-theme] body.csms-authenticated-page .topbar-action-dropdown-panel input {
+    background: var(--csms-theme-card) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-theme-border) !important;
+}
+
+/* Primary action buttons. */
+html[data-csms-theme] body.csms-authenticated-page .rename-channel-form-confirm-button,
+html[data-csms-theme] body.csms-authenticated-page .topbar-action-primary,
+html[data-csms-theme] body.csms-authenticated-page .password-submit-button {
+    background: var(--csms-theme-accent) !important;
+    color: var(--csms-theme-accent-text) !important;
+    border-color: var(--csms-theme-accent) !important;
+}
+
+/* Neutral/cancel buttons. */
+html[data-csms-theme] body.csms-authenticated-page .rename-channel-form-cancel-button,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-cancel-button,
+html[data-csms-theme] body.csms-authenticated-page .password-secondary-button,
+html[data-csms-theme] body.csms-authenticated-page .message-action-button:not(.message-delete-button),
+html[data-csms-theme] body.csms-authenticated-page .message-edit-button,
+html[data-csms-theme] body.csms-authenticated-page .message-save-edit-button,
+html[data-csms-theme] body.csms-authenticated-page .message-cancel-edit-button,
+html[data-csms-theme] body.csms-authenticated-page .attachment-open-button {
+    background: var(--csms-theme-soft-2) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-theme-border) !important;
+}
+
+/* Danger buttons, but make them theme-aware and less janky than fixed bright pink. */
+html[data-csms-theme] body.csms-authenticated-page .delete-channel-button-inline,
+html[data-csms-theme] body.csms-authenticated-page .delete-channel-confirm-button,
+html[data-csms-theme] body.csms-authenticated-page .message-delete-button,
+html[data-csms-theme] body.csms-authenticated-page .message-confirm-delete-button,
+html[data-csms-theme] body.csms-authenticated-page .attachment-delete-toggle,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-toggle-button,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirm-button,
+html[data-csms-theme] body.csms-authenticated-page button[class*="delete" i]:not(.csms-theme-modal-close),
+html[data-csms-theme] body.csms-authenticated-page a[class*="delete" i] {
+    background: var(--csms-final-danger-bg) !important;
+    color: var(--csms-final-danger-text) !important;
+    border: 1px solid var(--csms-final-danger-border) !important;
+    box-shadow: none !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .delete-channel-button-inline:hover,
+html[data-csms-theme] body.csms-authenticated-page .delete-channel-confirm-button:hover,
+html[data-csms-theme] body.csms-authenticated-page .message-delete-button:hover,
+html[data-csms-theme] body.csms-authenticated-page .message-confirm-delete-button:hover,
+html[data-csms-theme] body.csms-authenticated-page .attachment-delete-toggle:hover,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-toggle-button:hover,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirm-button:not(:disabled):hover,
+html[data-csms-theme] body.csms-authenticated-page button[class*="delete" i]:not(:disabled):hover,
+html[data-csms-theme] body.csms-authenticated-page a[class*="delete" i]:hover {
+    background: var(--csms-final-danger-bg-hover) !important;
+    color: var(--csms-final-danger-text) !important;
+    border-color: var(--csms-final-danger-border) !important;
+}
+
+/* Disabled danger submit should still be readable. */
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirm-button:disabled,
+html[data-csms-theme] body.csms-authenticated-page .message-confirm-delete-button:disabled {
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
+}
+
+/* Status/success/warning messages. */
+html[data-csms-theme] body.csms-authenticated-page .workspace-management-access-denied,
+html[data-csms-theme] body.csms-authenticated-page .message-management-status,
+html[data-csms-theme] body.csms-authenticated-page .membership-status-message,
+html[data-csms-theme] body.csms-authenticated-page .custom-role-status-message,
+html[data-csms-theme] body.csms-authenticated-page .password-status {
+    background: var(--csms-final-status-bg) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-final-status-border) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .membership-reset-inline-message {
+    color: var(--csms-final-warning-text) !important;
+}
+
+/* Password page shell for authenticated password change/forced change. */
+html[data-csms-theme] body.csms-authenticated-page .password-shell,
+html[data-csms-theme] body.csms-authenticated-page .password-page {
+    background: var(--csms-theme-bg) !important;
+    color: var(--csms-theme-text) !important;
+}
+
+/* Validation text remains red and visible. */
+html[data-csms-theme] body.csms-authenticated-page .rename-channel-form-validation,
+html[data-csms-theme] body.csms-authenticated-page .password-validation,
+html[data-csms-theme] body.csms-authenticated-page .field-validation-error,
+html[data-csms-theme] body.csms-authenticated-page .text-danger {
+    color: #ef4444 !important;
+}
+
+/* File/action buttons in attachment cards. */
+html[data-csms-theme] body.csms-authenticated-page .message-attachment-actions .attachment-action-button {
+    background: var(--csms-theme-soft-2) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-theme-border) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .message-attachment-actions .attachment-delete-toggle {
+    background: var(--csms-final-danger-bg) !important;
+    color: var(--csms-final-danger-text) !important;
+    border-color: var(--csms-final-danger-border) !important;
+}
+
+/* Do not override built-in/custom role display badge colors. */
+/* csms167-final-theme-control-polish */
+
+/* Make danger actions calmer and more theme-integrated.
+   Still readable as danger, but less bright red/pink. */
+html[data-csms-theme] body.csms-authenticated-page {
+    --csms-final-danger-bg: color-mix(in srgb, #dc2626 7%, var(--csms-theme-card));
+    --csms-final-danger-bg-hover: color-mix(in srgb, #dc2626 13%, var(--csms-theme-card));
+    --csms-final-danger-text: color-mix(in srgb, #b91c1c 78%, var(--csms-theme-text));
+    --csms-final-danger-border: color-mix(in srgb, #dc2626 30%, var(--csms-theme-border));
+
+    --csms-final-subtle-panel-bg: color-mix(in srgb, var(--csms-theme-soft) 72%, var(--csms-theme-card));
+    --csms-final-subtle-danger-panel-bg: color-mix(in srgb, #dc2626 5%, var(--csms-theme-card));
+    --csms-final-subtle-warning-panel-bg: color-mix(in srgb, #f59e0b 7%, var(--csms-theme-card));
+}
+
+html[data-csms-theme="discord"] body.csms-authenticated-page,
+html[data-csms-theme="midnight"] body.csms-authenticated-page,
+html[data-csms-theme="graphite"] body.csms-authenticated-page,
+html[data-csms-theme="forest"] body.csms-authenticated-page,
+html[data-csms-theme="coffee"] body.csms-authenticated-page,
+html[data-csms-theme="nord"] body.csms-authenticated-page,
+html[data-csms-theme="terminal"] body.csms-authenticated-page,
+html[data-csms-theme="cyberpunk"] body.csms-authenticated-page {
+    --csms-final-danger-bg: color-mix(in srgb, #ef4444 8%, var(--csms-theme-card));
+    --csms-final-danger-bg-hover: color-mix(in srgb, #ef4444 15%, var(--csms-theme-card));
+    --csms-final-danger-text: #fecaca;
+    --csms-final-danger-border: color-mix(in srgb, #ef4444 34%, var(--csms-theme-border));
+
+    --csms-final-subtle-danger-panel-bg: color-mix(in srgb, #ef4444 7%, var(--csms-theme-card));
+    --csms-final-subtle-warning-panel-bg: color-mix(in srgb, #f59e0b 9%, var(--csms-theme-card));
+}
+
+/* Message delete confirmation panel should not stay white/pink. */
+html[data-csms-theme] body.csms-authenticated-page .message-delete-confirmation-inline {
+    background: var(--csms-final-subtle-danger-panel-bg) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-final-danger-border) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .message-delete-confirmation-inline p {
+    color: var(--csms-theme-text) !important;
+}
+
+/* Attach-mode file area should follow the composer theme. */
+html[data-csms-theme] body.csms-authenticated-page .csms167-attach-mode-file-area {
+    background: var(--csms-theme-card) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-theme-border) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .csms167-file-picker-label {
+    background: var(--csms-theme-soft-2) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-theme-border) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .csms167-file-name {
+    color: var(--csms-theme-muted) !important;
+}
+
+/* Request workspace access secondary button. */
+html[data-csms-theme] body.csms-authenticated-page .access-request-secondary {
+    background: var(--csms-theme-soft-2) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-theme-border) !important;
+    text-decoration: none !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .access-request-secondary:hover {
+    background: color-mix(in srgb, var(--csms-theme-accent) 12%, var(--csms-theme-soft-2)) !important;
+    color: var(--csms-theme-text) !important;
+    text-decoration: none !important;
+}
+
+/* Workspace delete confirmation panel should match theme, not hardcoded red/pink. */
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirmation-form {
+    background: var(--csms-final-subtle-danger-panel-bg) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-final-danger-border) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirmation-label,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirmation-label strong {
+    color: var(--csms-theme-text) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirmation-help {
+    color: var(--csms-theme-muted) !important;
+}
+
+/* Reset-password expanded area should not stay yellow. */
+html[data-csms-theme] body.csms-authenticated-page .membership-reset-fields {
+    background: var(--csms-final-subtle-warning-panel-bg) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: color-mix(in srgb, #f59e0b 24%, var(--csms-theme-border)) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .membership-reset-fields .membership-password-input {
+    background: var(--csms-theme-card) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-theme-border) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .membership-reset-inline-message {
+    color: var(--csms-theme-muted) !important;
+}
+
+/* Calm danger buttons globally after previous stronger rules. */
+html[data-csms-theme] body.csms-authenticated-page .delete-channel-button-inline,
+html[data-csms-theme] body.csms-authenticated-page .delete-channel-confirm-button,
+html[data-csms-theme] body.csms-authenticated-page .message-delete-button,
+html[data-csms-theme] body.csms-authenticated-page .message-confirm-delete-button,
+html[data-csms-theme] body.csms-authenticated-page .attachment-delete-toggle,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-toggle-button,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirm-button,
+html[data-csms-theme] body.csms-authenticated-page .membership-reset-confirm-button,
+html[data-csms-theme] body.csms-authenticated-page button[class*="delete" i]:not(.csms-theme-modal-close),
+html[data-csms-theme] body.csms-authenticated-page a[class*="delete" i] {
+    background: var(--csms-final-danger-bg) !important;
+    color: var(--csms-final-danger-text) !important;
+    border: 1px solid var(--csms-final-danger-border) !important;
+    box-shadow: none !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .delete-channel-button-inline:hover,
+html[data-csms-theme] body.csms-authenticated-page .delete-channel-confirm-button:hover,
+html[data-csms-theme] body.csms-authenticated-page .message-delete-button:hover,
+html[data-csms-theme] body.csms-authenticated-page .message-confirm-delete-button:hover,
+html[data-csms-theme] body.csms-authenticated-page .attachment-delete-toggle:hover,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-toggle-button:hover,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirm-button:not(:disabled):hover,
+html[data-csms-theme] body.csms-authenticated-page .membership-reset-confirm-button:not(:disabled):hover,
+html[data-csms-theme] body.csms-authenticated-page button[class*="delete" i]:not(:disabled):hover,
+html[data-csms-theme] body.csms-authenticated-page a[class*="delete" i]:hover {
+    background: var(--csms-final-danger-bg-hover) !important;
+    color: var(--csms-final-danger-text) !important;
+    border-color: var(--csms-final-danger-border) !important;
+}
+
+/* Neutral cancel buttons that appear inside delete/reset forms. */
+html[data-csms-theme] body.csms-authenticated-page .delete-channel-cancel-button,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-cancel-button,
+html[data-csms-theme] body.csms-authenticated-page .membership-reset-cancel-button {
+    background: var(--csms-theme-soft-2) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-theme-border) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .delete-channel-cancel-button:hover,
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-cancel-button:hover,
+html[data-csms-theme] body.csms-authenticated-page .membership-reset-cancel-button:hover {
+    background: color-mix(in srgb, var(--csms-theme-accent) 12%, var(--csms-theme-soft-2)) !important;
+    color: var(--csms-theme-text) !important;
+}
+
+/* Disabled danger/confirm buttons should look disabled, not like broken colors. */
+html[data-csms-theme] body.csms-authenticated-page .workspace-delete-confirm-button:disabled,
+html[data-csms-theme] body.csms-authenticated-page .membership-reset-confirm-button:disabled,
+html[data-csms-theme] body.csms-authenticated-page .message-confirm-delete-button:disabled {
+    opacity: 0.52 !important;
+    cursor: not-allowed !important;
+}
+
+/* Do not touch role/custom display badges. */
+
+
+
+/* csms167-theme-muted-text-and-role-badge-restore-final */
+
+/* Missed muted/help text classes. */
+html[data-csms-theme] body.csms-authenticated-page .message-edited-indicator,
+html[data-csms-theme] body.csms-authenticated-page .access-request-pending-meta,
+html[data-csms-theme] body.csms-authenticated-page .loading-older {
+    color: var(--csms-theme-muted) !important;
+}
+
+/* Restore built-in role badges.
+   These should NOT follow the selected theme colors. */
+html[data-csms-theme] body.csms-authenticated-page .rank-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 999px !important;
+    padding: 3px 8px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    border: 1px solid transparent !important;
+    white-space: nowrap !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .rank-badge.rank-owner {
+    background: #fef3c7 !important;
+    color: #92400e !important;
+    border-color: #fde68a !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .rank-badge.rank-admin {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+    border-color: #bfdbfe !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .rank-badge.rank-coder {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+    border-color: #bbf7d0 !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .rank-badge.rank-member {
+    background: #e5e7eb !important;
+    color: #374151 !important;
+    border-color: #d1d5db !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .rank-badge.rank-user {
+    background: #f3f4f6 !important;
+    color: #4b5563 !important;
+    border-color: #e5e7eb !important;
+}
+
+/* Custom display role badges should be left to their own stored/custom styling.
+   This block only prevents generic theme text rules from removing their pill shape. */
+html[data-csms-theme] body.csms-authenticated-page .custom-display-role-badge,
+html[data-csms-theme] body.csms-authenticated-page .custom-message-role-badge,
+html[data-csms-theme] body.csms-authenticated-page .built-in-role-badge,
+html[data-csms-theme] body.csms-authenticated-page .role-badge,
+html[data-csms-theme] body.csms-authenticated-page .message-role-badge,
+html[data-csms-theme] body.csms-authenticated-page .membership-role-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 999px !important;
+    padding: 3px 8px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+}
+
+
+
+/* csms167-card-outline-and-attachment-safe-final */
+
+/* Subtle card outlines for authenticated internal pages.
+   This restores visible separation in themes without changing role badges. */
+html[data-csms-theme] body.csms-authenticated-page :where(
+    .membership-section,
+    .membership-card,
+    .membership-panel,
+    .membership-management-card,
+    .workspace-membership-section,
+    .workspace-lifecycle-card,
+    .custom-role-section,
+    .custom-role-card,
+    .custom-role-panel,
+    .access-request-card,
+    .access-request-panel,
+    .message-search-card,
+    .message-search-panel,
+    .password-card,
+    .settings-card,
+    .settings-panel,
+    .admin-card,
+    .admin-panel
+) {
+    border: 1px solid var(--csms-theme-border) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08) !important;
+    background-clip: padding-box !important;
+}
+
+/* Slightly stronger separation in dark themes. */
+html[data-csms-theme="discord"] body.csms-authenticated-page :where(
+    .membership-section,
+    .membership-card,
+    .membership-panel,
+    .membership-management-card,
+    .workspace-membership-section,
+    .workspace-lifecycle-card,
+    .custom-role-section,
+    .custom-role-card,
+    .custom-role-panel,
+    .access-request-card,
+    .access-request-panel,
+    .message-search-card,
+    .message-search-panel,
+    .password-card,
+    .settings-card,
+    .settings-panel,
+    .admin-card,
+    .admin-panel
+),
+html[data-csms-theme="midnight"] body.csms-authenticated-page :where(
+    .membership-section,
+    .membership-card,
+    .membership-panel,
+    .membership-management-card,
+    .workspace-membership-section,
+    .workspace-lifecycle-card,
+    .custom-role-section,
+    .custom-role-card,
+    .custom-role-panel,
+    .access-request-card,
+    .access-request-panel,
+    .message-search-card,
+    .message-search-panel,
+    .password-card,
+    .settings-card,
+    .settings-panel,
+    .admin-card,
+    .admin-panel
+),
+html[data-csms-theme="graphite"] body.csms-authenticated-page :where(
+    .membership-section,
+    .membership-card,
+    .membership-panel,
+    .membership-management-card,
+    .workspace-membership-section,
+    .workspace-lifecycle-card,
+    .custom-role-section,
+    .custom-role-card,
+    .custom-role-panel,
+    .access-request-card,
+    .access-request-panel,
+    .message-search-card,
+    .message-search-panel,
+    .password-card,
+    .settings-card,
+    .settings-panel,
+    .admin-card,
+    .admin-panel
+),
+html[data-csms-theme="forest"] body.csms-authenticated-page :where(
+    .membership-section,
+    .membership-card,
+    .membership-panel,
+    .membership-management-card,
+    .workspace-membership-section,
+    .workspace-lifecycle-card,
+    .custom-role-section,
+    .custom-role-card,
+    .custom-role-panel,
+    .access-request-card,
+    .access-request-panel,
+    .message-search-card,
+    .message-search-panel,
+    .password-card,
+    .settings-card,
+    .settings-panel,
+    .admin-card,
+    .admin-panel
+),
+html[data-csms-theme="terminal"] body.csms-authenticated-page :where(
+    .membership-section,
+    .membership-card,
+    .membership-panel,
+    .membership-management-card,
+    .workspace-membership-section,
+    .workspace-lifecycle-card,
+    .custom-role-section,
+    .custom-role-card,
+    .custom-role-panel,
+    .access-request-card,
+    .access-request-panel,
+    .message-search-card,
+    .message-search-panel,
+    .password-card,
+    .settings-card,
+    .settings-panel,
+    .admin-card,
+    .admin-panel
+) {
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Attachment safe fix:
+   The square/pointy rectangle is likely the wrapper .message-attachments being themed.
+   Make only that wrapper transparent and let the real .message-attachment-card draw the rounded surface. */
+html[data-csms-theme] body.csms-authenticated-page article.message-card .message-attachments,
+html[data-csms-theme] body.csms-authenticated-page .message-card .message-attachments {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Keep the actual file card as the only visible attachment surface. */
+html[data-csms-theme] body.csms-authenticated-page article.message-card .message-attachment-card,
+html[data-csms-theme] body.csms-authenticated-page .message-card .message-attachment-card {
+    background: var(--csms-theme-soft) !important;
+    color: var(--csms-theme-text) !important;
+    border: 1px solid var(--csms-theme-border) !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    background-clip: padding-box !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+}
+
+/* Do not let the preview button/image create a second visible box. */
+html[data-csms-theme] body.csms-authenticated-page .message-card .message-attachment-card .attachment-preview-button {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .message-card .message-attachment-card .attachment-thumbnail {
+    border-radius: 10px !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Re-apply attachment action button surfaces only. */
+html[data-csms-theme] body.csms-authenticated-page .message-card .message-attachment-card .attachment-open-button {
+    background: var(--csms-theme-soft-2) !important;
+    color: var(--csms-theme-text) !important;
+    border: 1px solid var(--csms-theme-border) !important;
+}
+
+html[data-csms-theme] body.csms-authenticated-page .message-card .message-attachment-card .attachment-delete-toggle {
+    background: var(--csms-final-danger-bg) !important;
+    color: var(--csms-final-danger-text) !important;
+    border: 1px solid var(--csms-final-danger-border) !important;
+}
+
+
+
+/* csms167-animated-glass-safe-final */
+
+/* Animated themes only. No topbar/sidebar/account positioning changes. */
+
+/* Main chat animation layer. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .chat-area {
+    position: relative !important;
+    isolation: isolate !important;
+    overflow: hidden !important;
+    background: var(--csms-theme-bg) !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .chat-area::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Message list scrolls, animation stays behind it. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page #messageScrollContainer,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .message-scroll-container {
+    position: relative !important;
+    z-index: 2 !important;
+    background: transparent !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page #messageScrollContainer > *,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .message-scroll-container > * {
+    position: relative !important;
+    z-index: 3 !important;
+}
+
+/* Glassy selected-channel header and composer area. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .chat-header,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .composer-panel {
+    position: relative !important;
+    z-index: 3 !important;
+    background: color-mix(in srgb, var(--csms-theme-card) 74%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 78%, transparent) !important;
+    backdrop-filter: blur(16px) saturate(1.12) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.12) !important;
+}
+
+/* Keep typing surfaces readable while still slightly integrated. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .composer-panel textarea,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .composer-panel input:not([type="file"]):not([type="hidden"]),
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .message-input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page #messageContent,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page #messageText {
+    background: color-mix(in srgb, var(--csms-theme-card) 88%, transparent) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-theme-border) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+}
+
+/* Make message cards a little glassy, not invisible. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .message-card,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .message-attachment-card {
+    background: color-mix(in srgb, var(--csms-theme-card) 86%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 82%, transparent) !important;
+    backdrop-filter: blur(12px) saturate(1.08) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(1.08) !important;
+}
+
+/* Internal page animation shells. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page :where(
+    .membership-shell,
+    .membership-management-shell,
+    .custom-role-shell,
+    .access-request-page,
+    .access-request-shell,
+    .workspace-access-page,
+    .workspace-access-shell,
+    .password-shell,
+    .password-page
+) {
+    position: relative !important;
+    isolation: isolate !important;
+    background: transparent !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page :where(
+    .membership-shell,
+    .membership-management-shell,
+    .custom-role-shell,
+    .access-request-page,
+    .access-request-shell,
+    .workspace-access-page,
+    .workspace-access-shell,
+    .password-shell,
+    .password-page
+)::before,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page :where(
+    .membership-shell,
+    .membership-management-shell,
+    .custom-role-shell,
+    .access-request-page,
+    .access-request-shell,
+    .workspace-access-page,
+    .workspace-access-shell,
+    .password-shell,
+    .password-page
+)::after {
+    content: "" !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Page wrappers should not cover the fixed animated layer. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page :where(
+    main,
+    .main-content,
+    .page-content,
+    .page-wrapper,
+    .page-container,
+    .membership-page,
+    .membership-management-page,
+    .custom-role-page,
+    .workspace-access-page,
+    .workspace-access-shell,
+    .access-request-page,
+    .access-request-shell,
+    .password-page
+) {
+    background: transparent !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page :where(
+    .membership-shell,
+    .membership-management-shell,
+    .custom-role-shell,
+    .access-request-page,
+    .access-request-shell,
+    .workspace-access-page,
+    .workspace-access-shell,
+    .password-shell,
+    .password-page
+) > * {
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+/* Internal cards become glassy only for animated themes. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page :where(
+    .membership-section,
+    .membership-card,
+    .membership-panel,
+    .workspace-lifecycle-card,
+    .membership-empty-state,
+    .custom-role-section,
+    .custom-role-card,
+    .custom-role-empty,
+    .access-request-card,
+    .access-request-pending-item,
+    .access-request-empty,
+    .password-card,
+    .message-search-card,
+    .message-search-panel
+) {
+    background: color-mix(in srgb, var(--csms-theme-card) 82%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 80%, transparent) !important;
+    backdrop-filter: blur(16px) saturate(1.12) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.12) !important;
+}
+
+/* ---------- Singularity ---------- */
+html[data-csms-theme="animated-singularity"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-singularity"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before {
+    background:
+        radial-gradient(circle at 68% 25%, #000000 0 58px, rgba(0,0,0,0.98) 59px 76px, rgba(2,6,23,0.22) 78px, transparent 190px),
+        radial-gradient(ellipse at 68% 25%, transparent 0 68px, rgba(34,211,238,0.52) 82px, rgba(168,85,247,0.46) 112px, rgba(244,114,182,0.28) 145px, transparent 260px),
+        radial-gradient(circle at 68% 25%, rgba(168,85,247,0.22), transparent 430px),
+        radial-gradient(circle at 12% 18%, rgba(255,255,255,0.75) 0 1px, transparent 2px),
+        radial-gradient(circle at 22% 72%, rgba(255,255,255,0.62) 0 1px, transparent 2px),
+        linear-gradient(115deg, transparent 0 40%, rgba(34,211,238,0.10) 42%, transparent 47%),
+        linear-gradient(115deg, transparent 0 58%, rgba(168,85,247,0.10) 60%, transparent 65%),
+        #020617 !important;
+    animation: csmsGlassSingularityDrift 22s linear infinite, csmsGlassGlowPulse 6s ease-in-out infinite alternate !important;
+}
+
+html[data-csms-theme="animated-singularity"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-singularity"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+    width: 360px !important;
+    height: 220px !important;
+    left: calc(68% - 180px) !important;
+    top: calc(25% - 110px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    border-radius: 50% !important;
+    background:
+        radial-gradient(circle at 50% 50%, #000000 0 26%, transparent 28%),
+        conic-gradient(from 0deg, rgba(34,211,238,0), rgba(34,211,238,0.90), rgba(168,85,247,0.90), rgba(236,72,153,0.55), rgba(34,211,238,0.86), rgba(34,211,238,0)) !important;
+    filter: blur(8px) saturate(1.25) brightness(1.05) !important;
+    opacity: 0.86 !important;
+    transform-origin: center !important;
+    animation: csmsGlassDiskSpin 8s linear infinite, csmsGlassDiskBreathe 4.5s ease-in-out infinite alternate !important;
+}
+
+/* ---------- Razer Chroma ---------- */
+html[data-csms-theme="animated-razer"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-razer"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before {
+    background:
+        linear-gradient(90deg, rgba(34,197,94,0.16) 1px, transparent 1px),
+        linear-gradient(rgba(6,182,212,0.10) 1px, transparent 1px),
+        radial-gradient(circle at 18% 26%, rgba(34,197,94,0.20), transparent 32%),
+        radial-gradient(circle at 82% 72%, rgba(6,182,212,0.17), transparent 34%),
+        #020617 !important;
+    background-size: 28px 28px, 28px 28px, auto, auto, auto !important;
+    animation: csmsGlassRazerGrid 4.2s linear infinite !important;
+}
+
+html[data-csms-theme="animated-razer"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-razer"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+    background:
+        linear-gradient(90deg, transparent, rgba(34,197,94,0.30), rgba(6,182,212,0.24), transparent),
+        linear-gradient(135deg, transparent 0 48%, rgba(34,197,94,0.16) 50%, transparent 54%) !important;
+    opacity: 0.88 !important;
+    animation: csmsGlassSweep 3s ease-in-out infinite !important;
+}
+
+/* ---------- Neon Rain ---------- */
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before {
+    inset: -35% !important;
+    background:
+        repeating-linear-gradient(115deg, transparent 0 22px, rgba(56,189,248,0.32) 24px 25px, transparent 28px 48px),
+        repeating-linear-gradient(115deg, transparent 0 38px, rgba(236,72,153,0.28) 40px 41px, transparent 44px 72px),
+        radial-gradient(circle at 20% 20%, rgba(236,72,153,0.14), transparent 32%),
+        #030712 !important;
+    animation: csmsGlassNeonRain 2s linear infinite !important;
+}
+
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+    inset: -35% !important;
+    background:
+        repeating-linear-gradient(115deg, transparent 0 44px, rgba(56,189,248,0.16) 47px 49px, transparent 52px 96px),
+        repeating-linear-gradient(115deg, transparent 0 54px, rgba(236,72,153,0.16) 58px 60px, transparent 64px 116px) !important;
+    filter: blur(5px) !important;
+    opacity: 0.70 !important;
+    animation: csmsGlassNeonRain 3.2s linear infinite reverse !important;
+}
+
+/* ---------- Aurora Dream ---------- */
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before {
+    inset: -18% !important;
+    background:
+        radial-gradient(circle at 20% 78%, rgba(45,212,191,0.34), transparent 34%),
+        radial-gradient(circle at 72% 18%, rgba(240,171,252,0.34), transparent 38%),
+        linear-gradient(120deg, transparent, rgba(45,212,191,0.24), rgba(240,171,252,0.22), transparent),
+        #08111f !important;
+    filter: saturate(1.18) blur(0.2px) !important;
+    animation: csmsGlassAuroraWave 7.5s ease-in-out infinite alternate !important;
+}
+
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+    inset: -25% !important;
+    background:
+        linear-gradient(100deg, transparent, rgba(45,212,191,0.18), rgba(168,85,247,0.16), rgba(240,171,252,0.18), transparent) !important;
+    filter: blur(14px) saturate(1.18) !important;
+    opacity: 0.72 !important;
+    animation: csmsGlassAuroraRibbon 9s ease-in-out infinite alternate !important;
+}
+
+/* ---------- Solar Storm ---------- */
+html[data-csms-theme="animated-solar"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-solar"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before {
+    background:
+        radial-gradient(circle at 74% 22%, rgba(255,246,196,0.32), transparent 15%),
+        radial-gradient(circle at 74% 22%, rgba(255,122,24,0.44), transparent 34%),
+        radial-gradient(circle at 18% 82%, rgba(255,224,102,0.16), transparent 28%),
+        linear-gradient(135deg, #170601 0%, #3b0802 35%, #7a1e05 68%, #170601 100%) !important;
+    animation: csmsGlassSolarGlow 5s ease-in-out infinite alternate !important;
+}
+
+html[data-csms-theme="animated-solar"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-solar"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+    width: 420px !important;
+    height: 420px !important;
+    left: calc(74% - 210px) !important;
+    top: calc(22% - 210px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    border-radius: 50% !important;
+    background:
+        conic-gradient(from 0deg, transparent 0deg 12deg, rgba(255,230,120,0.36) 13deg 26deg, transparent 27deg 48deg, rgba(255,106,20,0.40) 49deg 70deg, transparent 71deg 102deg, rgba(255,210,90,0.30) 103deg 118deg, transparent 119deg 156deg, rgba(255,65,10,0.36) 157deg 182deg, transparent 183deg 232deg, rgba(255,175,40,0.32) 233deg 252deg, transparent 253deg 300deg, rgba(255,90,10,0.36) 301deg 324deg, transparent 325deg 360deg),
+        radial-gradient(circle at 50% 50%, rgba(255,255,230,0.90) 0 9%, rgba(255,235,135,0.86) 10% 18%, rgba(255,177,38,0.76) 19% 34%, rgba(230,73,12,0.48) 35% 56%, transparent 58%) !important;
+    filter: blur(4px) saturate(1.16) !important;
+    opacity: 0.62 !important;
+    animation: csmsGlassSolarRays 16s linear infinite, csmsGlassSolarPulse 4s ease-in-out infinite alternate !important;
+}
+
+/* Keyframes */
+@keyframes csmsGlassSingularityDrift {
+    from { background-position: 0 0, 0 0, 0 0, -700px -300px, -900px -400px, 0 0, 0 0, 0 0; }
+    to { background-position: 0 0, 0 0, 0 0, 700px 300px, 900px 400px, 70px 38px, -55px 76px, 0 0; }
+}
+
+@keyframes csmsGlassGlowPulse {
+    from { filter: saturate(1.02) brightness(0.94); }
+    to { filter: saturate(1.22) brightness(1.12); }
+}
+
+@keyframes csmsGlassDiskSpin {
+    from { transform: rotate(-8deg) scale(1); }
+    to { transform: rotate(352deg) scale(1); }
+}
+
+@keyframes csmsGlassDiskBreathe {
+    from { opacity: 0.78; filter: blur(8px) saturate(1.12) brightness(0.96); }
+    to { opacity: 0.96; filter: blur(10px) saturate(1.34) brightness(1.14); }
+}
+
+@keyframes csmsGlassRazerGrid {
+    from { background-position: 0 0, 0 0, center, center, center; }
+    to { background-position: 28px 28px, 28px 28px, center, center, center; }
+}
+
+@keyframes csmsGlassSweep {
+    0%, 100% { transform: translateX(-70%); opacity: 0.28; }
+    50% { transform: translateX(70%); opacity: 0.88; }
+}
+
+@keyframes csmsGlassNeonRain {
+    from { transform: translateY(-90px); }
+    to { transform: translateY(160px); }
+}
+
+@keyframes csmsGlassAuroraWave {
+    from { transform: translateX(-2%) scale(1.02) rotate(-1.5deg); filter: hue-rotate(-8deg) saturate(1.05); }
+    to { transform: translateX(2%) scale(1.05) rotate(1.5deg); filter: hue-rotate(12deg) saturate(1.24); }
+}
+
+@keyframes csmsGlassAuroraRibbon {
+    from { transform: translateX(-8%) rotate(-4deg); }
+    to { transform: translateX(8%) rotate(4deg); }
+}
+
+@keyframes csmsGlassSolarGlow {
+    from { filter: brightness(0.96) saturate(1.05); transform: scale(1); }
+    to { filter: brightness(1.10) saturate(1.20); transform: scale(1.03); }
+}
+
+@keyframes csmsGlassSolarRays {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes csmsGlassSolarPulse {
+    from { opacity: 0.48; filter: blur(4px) saturate(1.04); }
+    to { opacity: 0.72; filter: blur(5px) saturate(1.24); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-csms-theme^="animated-"] body.csms-authenticated-page .chat-area::before,
+    html[data-csms-theme^="animated-"] body.csms-authenticated-page .chat-area::after,
+    html[data-csms-theme^="animated-"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before,
+    html[data-csms-theme^="animated-"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+        animation: none !important;
+    }
+}
+
+
+
+/* csms167-animated-glass-polish-final */
+
+/* More transparent internal page surfaces for animated themes only.
+   Does not affect normal/custom themes and does not move topbar/sidebar/account UI. */
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page :where(
+    .membership-page,
+    .membership-management-page,
+    .membership-header,
+    .custom-role-page,
+    .access-request-page,
+    .access-request-section,
+    .password-page,
+    .password-form,
+    .password-field
+) {
+    background: transparent !important;
+}
+
+/* Workspace management was too opaque because section + inner lifecycle cards stacked on top of each other. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page :where(
+    .membership-section,
+    .workspace-lifecycle-card
+) {
+    background: color-mix(in srgb, var(--csms-theme-card) 68%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 76%, transparent) !important;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.18) !important;
+    backdrop-filter: blur(18px) saturate(1.15) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
+}
+
+/* Make inner workspace-setting cards a bit more see-through than the outer section. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-lifecycle-card {
+    background: color-mix(in srgb, var(--csms-theme-card) 62%, transparent) !important;
+}
+
+/* Join a workspace pending sections and change-password field wrappers. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page :where(
+    .access-request-section,
+    .access-request-pending-item,
+    .access-request-empty,
+    .password-card
+) {
+    background: color-mix(in srgb, var(--csms-theme-card) 70%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 76%, transparent) !important;
+    backdrop-filter: blur(16px) saturate(1.12) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.12) !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-field {
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+/* Keep actual inputs readable. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page :where(
+    .workspace-lifecycle-card input,
+    .access-request-section input,
+    .password-input,
+    .membership-section input,
+    .membership-section select,
+    .membership-section textarea
+) {
+    background: color-mix(in srgb, var(--csms-theme-card) 90%, transparent) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: var(--csms-theme-border) !important;
+}
+
+/* Slightly more glass on main chat header/composer while keeping readability. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .chat-header,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .composer-panel {
+    background: color-mix(in srgb, var(--csms-theme-card) 66%, transparent) !important;
+}
+
+/* ---------- Razer Chroma polish: slower seamless grid + node lights ---------- */
+
+html[data-csms-theme="animated-razer"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-razer"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before {
+    background:
+        linear-gradient(90deg, rgba(34,197,94,0.14) 1px, transparent 1px),
+        linear-gradient(rgba(6,182,212,0.10) 1px, transparent 1px),
+        radial-gradient(circle at 12% 24%, rgba(34,197,94,0.70) 0 2px, transparent 3px),
+        radial-gradient(circle at 28% 68%, rgba(6,182,212,0.58) 0 2px, transparent 3px),
+        radial-gradient(circle at 74% 32%, rgba(34,197,94,0.62) 0 2px, transparent 3px),
+        radial-gradient(circle at 86% 76%, rgba(6,182,212,0.46) 0 2px, transparent 3px),
+        radial-gradient(circle at 18% 26%, rgba(34,197,94,0.20), transparent 32%),
+        radial-gradient(circle at 82% 72%, rgba(6,182,212,0.17), transparent 34%),
+        #020617 !important;
+    background-size:
+        44px 44px,
+        44px 44px,
+        420px 320px,
+        480px 360px,
+        520px 380px,
+        560px 420px,
+        auto,
+        auto,
+        auto !important;
+    animation: csmsPolishRazerGrid 12s linear infinite, csmsPolishRazerNodes 4.8s ease-in-out infinite alternate !important;
+}
+
+html[data-csms-theme="animated-razer"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-razer"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+    background:
+        linear-gradient(90deg, transparent 0%, rgba(34,197,94,0.00) 24%, rgba(34,197,94,0.28) 46%, rgba(6,182,212,0.22) 54%, rgba(34,197,94,0.00) 76%, transparent 100%),
+        linear-gradient(135deg, transparent 0 46%, rgba(34,197,94,0.14) 50%, transparent 54%) !important;
+    opacity: 0.72 !important;
+    animation: csmsPolishRazerSweep 8s ease-in-out infinite !important;
+}
+
+/* ---------- Neon Rain polish: slower background-position loop instead of transform teleport ---------- */
+
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before {
+    inset: -30% !important;
+    transform: none !important;
+    background:
+        repeating-linear-gradient(115deg, transparent 0 24px, rgba(56,189,248,0.28) 26px 27px, transparent 30px 56px),
+        repeating-linear-gradient(115deg, transparent 0 42px, rgba(236,72,153,0.24) 45px 46px, transparent 49px 84px),
+        radial-gradient(circle at 20% 20%, rgba(236,72,153,0.14), transparent 32%),
+        #030712 !important;
+    background-size:
+        220px 220px,
+        320px 320px,
+        auto,
+        auto !important;
+    animation: csmsPolishNeonRainA 9s linear infinite !important;
+}
+
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+    inset: -30% !important;
+    transform: none !important;
+    background:
+        repeating-linear-gradient(115deg, transparent 0 48px, rgba(56,189,248,0.14) 52px 54px, transparent 58px 108px),
+        repeating-linear-gradient(115deg, transparent 0 62px, rgba(236,72,153,0.14) 66px 68px, transparent 72px 132px) !important;
+    background-size:
+        260px 260px,
+        380px 380px !important;
+    filter: blur(5px) !important;
+    opacity: 0.66 !important;
+    animation: csmsPolishNeonRainB 14s linear infinite !important;
+}
+
+/* ---------- Aurora polish: wider, less zoomed, more ribbon-like ---------- */
+
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before {
+    inset: -42% !important;
+    background:
+        radial-gradient(ellipse at 18% 76%, rgba(45,212,191,0.24), transparent 42%),
+        radial-gradient(ellipse at 76% 22%, rgba(240,171,252,0.24), transparent 46%),
+        radial-gradient(ellipse at 48% 54%, rgba(56,189,248,0.14), transparent 54%),
+        linear-gradient(105deg, transparent 0%, rgba(45,212,191,0.18) 30%, rgba(168,85,247,0.14) 48%, rgba(240,171,252,0.16) 66%, transparent 100%),
+        #08111f !important;
+    filter: saturate(1.16) blur(0.3px) !important;
+    animation: csmsPolishAuroraWide 12s ease-in-out infinite alternate !important;
+}
+
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+    inset: -45% !important;
+    background:
+        linear-gradient(96deg, transparent 0%, rgba(45,212,191,0.12) 24%, rgba(56,189,248,0.15) 42%, rgba(168,85,247,0.14) 58%, rgba(240,171,252,0.13) 74%, transparent 100%),
+        linear-gradient(72deg, transparent 0%, rgba(45,212,191,0.10) 34%, rgba(240,171,252,0.12) 64%, transparent 100%) !important;
+    filter: blur(18px) saturate(1.22) !important;
+    opacity: 0.78 !important;
+    animation: csmsPolishAuroraRibbon 15s ease-in-out infinite alternate !important;
+}
+
+/* New animation keyframes. */
+@keyframes csmsPolishRazerGrid {
+    from {
+        background-position:
+            0 0,
+            0 0,
+            0 0,
+            0 0,
+            0 0,
+            0 0,
+            center,
+            center,
+            center;
+    }
+    to {
+        background-position:
+            44px 44px,
+            44px 44px,
+            26px 18px,
+            -32px 24px,
+            34px -20px,
+            -28px -18px,
+            center,
+            center,
+            center;
+    }
+}
+
+@keyframes csmsPolishRazerNodes {
+    from { filter: brightness(0.90) saturate(1.0); }
+    to { filter: brightness(1.15) saturate(1.28); }
+}
+
+@keyframes csmsPolishRazerSweep {
+    0%, 100% {
+        transform: translateX(-115%);
+        opacity: 0.26;
+    }
+    50% {
+        transform: translateX(115%);
+        opacity: 0.78;
+    }
+}
+
+@keyframes csmsPolishNeonRainA {
+    from {
+        background-position:
+            0 0,
+            0 0,
+            center,
+            center;
+    }
+    to {
+        background-position:
+            220px 220px,
+            320px 320px,
+            center,
+            center;
+    }
+}
+
+@keyframes csmsPolishNeonRainB {
+    from {
+        background-position:
+            0 0,
+            0 0;
+    }
+    to {
+        background-position:
+            260px 260px,
+            380px 380px;
+    }
+}
+
+@keyframes csmsPolishAuroraWide {
+    from {
+        transform: translateX(-3%) translateY(1%) scale(1.00) rotate(-1.8deg);
+        filter: hue-rotate(-8deg) saturate(1.08);
+    }
+    to {
+        transform: translateX(3%) translateY(-1%) scale(1.04) rotate(1.8deg);
+        filter: hue-rotate(12deg) saturate(1.24);
+    }
+}
+
+@keyframes csmsPolishAuroraRibbon {
+    from {
+        transform: translateX(-9%) rotate(-4deg);
+        opacity: 0.62;
+    }
+    to {
+        transform: translateX(9%) rotate(4deg);
+        opacity: 0.86;
+    }
+}
+
+
+
+/* csms167-neon-aurora-animation-polish-final */
+
+/* Only polish Neon Rain and Aurora Dream.
+   Razer Chroma is left unchanged because it currently looks good. */
+
+/* ---------- Neon Rain: less solid, slower, more visible moving streaks ---------- */
+
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before {
+    inset: -70% !important;
+    transform: translate3d(0, 0, 0) !important;
+    opacity: 0.78 !important;
+    background:
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 34px,
+            rgba(56, 189, 248, 0.00) 35px,
+            rgba(56, 189, 248, 0.34) 38px,
+            rgba(56, 189, 248, 0.00) 42px,
+            transparent 43px 96px
+        ),
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 58px,
+            rgba(236, 72, 153, 0.00) 60px,
+            rgba(236, 72, 153, 0.26) 64px,
+            rgba(236, 72, 153, 0.00) 69px,
+            transparent 70px 142px
+        ),
+        radial-gradient(circle at 18% 20%, rgba(236,72,153,0.13), transparent 28%),
+        radial-gradient(circle at 82% 76%, rgba(56,189,248,0.11), transparent 32%),
+        #030712 !important;
+    background-size:
+        360px 360px,
+        520px 520px,
+        auto,
+        auto,
+        auto !important;
+    animation: csmsNeonRainLayerMoveA 12s linear infinite !important;
+}
+
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+    inset: -70% !important;
+    transform: translate3d(0, 0, 0) !important;
+    opacity: 0.52 !important;
+    filter: blur(4px) saturate(1.22) !important;
+    background:
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 72px,
+            rgba(56, 189, 248, 0.00) 74px,
+            rgba(56, 189, 248, 0.18) 79px,
+            rgba(56, 189, 248, 0.00) 84px,
+            transparent 85px 168px
+        ),
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 92px,
+            rgba(236, 72, 153, 0.00) 96px,
+            rgba(236, 72, 153, 0.16) 102px,
+            rgba(236, 72, 153, 0.00) 108px,
+            transparent 109px 216px
+        ) !important;
+    background-size:
+        460px 460px,
+        640px 640px !important;
+    animation: csmsNeonRainLayerMoveB 18s linear infinite !important;
+}
+
+/* ---------- Aurora Dream: more clusters, wider ribbons, less two-blob look ---------- */
+
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before {
+    inset: -55% !important;
+    opacity: 0.86 !important;
+    background:
+        radial-gradient(ellipse at 12% 76%, rgba(45,212,191,0.18), transparent 34%),
+        radial-gradient(ellipse at 32% 24%, rgba(56,189,248,0.15), transparent 30%),
+        radial-gradient(ellipse at 56% 68%, rgba(168,85,247,0.17), transparent 35%),
+        radial-gradient(ellipse at 78% 28%, rgba(240,171,252,0.18), transparent 34%),
+        radial-gradient(ellipse at 88% 82%, rgba(45,212,191,0.13), transparent 28%),
+        linear-gradient(104deg, transparent 0%, rgba(45,212,191,0.15) 22%, rgba(56,189,248,0.13) 38%, rgba(168,85,247,0.12) 55%, rgba(240,171,252,0.13) 72%, transparent 100%),
+        linear-gradient(76deg, transparent 0%, rgba(45,212,191,0.10) 28%, rgba(240,171,252,0.11) 64%, transparent 100%),
+        #08111f !important;
+    filter: blur(0.4px) saturate(1.20) !important;
+    animation: csmsAuroraMultiClusterA 18s ease-in-out infinite alternate !important;
+}
+
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+    inset: -60% !important;
+    opacity: 0.72 !important;
+    background:
+        linear-gradient(96deg, transparent 0%, rgba(45,212,191,0.10) 18%, rgba(56,189,248,0.16) 35%, rgba(168,85,247,0.12) 52%, rgba(240,171,252,0.14) 70%, transparent 100%),
+        linear-gradient(118deg, transparent 0%, rgba(14,165,233,0.08) 22%, rgba(45,212,191,0.13) 42%, rgba(217,70,239,0.10) 68%, transparent 100%),
+        linear-gradient(70deg, transparent 0%, rgba(240,171,252,0.10) 24%, rgba(45,212,191,0.10) 54%, transparent 100%) !important;
+    filter: blur(20px) saturate(1.28) !important;
+    animation: csmsAuroraMultiRibbonB 22s ease-in-out infinite alternate !important;
+}
+
+/* New keyframes for smoother movement. */
+
+@keyframes csmsNeonRainLayerMoveA {
+    from {
+        transform: translate3d(-120px, -120px, 0);
+        background-position:
+            0 0,
+            0 0,
+            center,
+            center,
+            center;
+    }
+    to {
+        transform: translate3d(120px, 120px, 0);
+        background-position:
+            360px 360px,
+            520px 520px,
+            center,
+            center,
+            center;
+    }
+}
+
+@keyframes csmsNeonRainLayerMoveB {
+    from {
+        transform: translate3d(120px, -120px, 0);
+        background-position:
+            0 0,
+            0 0;
+    }
+    to {
+        transform: translate3d(-120px, 120px, 0);
+        background-position:
+            460px 460px,
+            640px 640px;
+    }
+}
+
+@keyframes csmsAuroraMultiClusterA {
+    0% {
+        transform: translateX(-4%) translateY(2%) scale(1.00) rotate(-2deg);
+        filter: hue-rotate(-10deg) saturate(1.08) blur(0.4px);
+    }
+    50% {
+        transform: translateX(1%) translateY(-2%) scale(1.035) rotate(0.8deg);
+        filter: hue-rotate(6deg) saturate(1.24) blur(0.5px);
+    }
+    100% {
+        transform: translateX(4%) translateY(1%) scale(1.06) rotate(2deg);
+        filter: hue-rotate(14deg) saturate(1.18) blur(0.4px);
+    }
+}
+
+@keyframes csmsAuroraMultiRibbonB {
+    0% {
+        transform: translateX(-10%) translateY(2%) rotate(-5deg) scale(1.00);
+        opacity: 0.52;
+    }
+    50% {
+        transform: translateX(2%) translateY(-2%) rotate(1deg) scale(1.06);
+        opacity: 0.78;
+    }
+    100% {
+        transform: translateX(10%) translateY(1%) rotate(5deg) scale(1.02);
+        opacity: 0.68;
+    }
+}
+
+
+
+/* csms167-neon-aurora-v2-final */
+
+/* Only override Neon Rain and Aurora Dream.
+   Razer Chroma is intentionally left unchanged. */
+
+/* ---------- Neon Rain v2: visible moving rain, less solid/static ---------- */
+
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before {
+    inset: -85% !important;
+    opacity: 0.72 !important;
+    background:
+        repeating-linear-gradient(
+            112deg,
+            transparent 0 52px,
+            rgba(56, 189, 248, 0.00) 53px,
+            rgba(56, 189, 248, 0.42) 55px,
+            rgba(56, 189, 248, 0.00) 58px,
+            transparent 59px 128px
+        ),
+        repeating-linear-gradient(
+            112deg,
+            transparent 0 86px,
+            rgba(236, 72, 153, 0.00) 88px,
+            rgba(236, 72, 153, 0.32) 91px,
+            rgba(236, 72, 153, 0.00) 95px,
+            transparent 96px 190px
+        ),
+        radial-gradient(circle at 18% 24%, rgba(236,72,153,0.10), transparent 28%),
+        radial-gradient(circle at 86% 72%, rgba(56,189,248,0.10), transparent 32%),
+        #030712 !important;
+    background-size:
+        420px 420px,
+        620px 620px,
+        auto,
+        auto,
+        auto !important;
+    background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat !important;
+    will-change: background-position !important;
+    animation: csmsNeonRainV2Main 10s linear infinite !important;
+}
+
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+    inset: -85% !important;
+    opacity: 0.46 !important;
+    filter: blur(4px) saturate(1.26) !important;
+    background:
+        repeating-linear-gradient(
+            112deg,
+            transparent 0 74px,
+            rgba(56, 189, 248, 0.00) 76px,
+            rgba(56, 189, 248, 0.24) 81px,
+            rgba(56, 189, 248, 0.00) 86px,
+            transparent 87px 170px
+        ),
+        repeating-linear-gradient(
+            112deg,
+            transparent 0 118px,
+            rgba(236, 72, 153, 0.00) 120px,
+            rgba(236, 72, 153, 0.20) 126px,
+            rgba(236, 72, 153, 0.00) 132px,
+            transparent 133px 250px
+        ) !important;
+    background-size:
+        520px 520px,
+        760px 760px !important;
+    background-repeat: repeat, repeat !important;
+    will-change: background-position !important;
+    animation: csmsNeonRainV2Glow 14s linear infinite !important;
+}
+
+/* ---------- Aurora Dream v2: more small clusters + layered ribbons ---------- */
+
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::before {
+    inset: -65% !important;
+    opacity: 0.88 !important;
+    background:
+        radial-gradient(ellipse at 10% 72%, rgba(45,212,191,0.15), transparent 26%),
+        radial-gradient(ellipse at 24% 28%, rgba(56,189,248,0.13), transparent 24%),
+        radial-gradient(ellipse at 38% 82%, rgba(34,211,238,0.12), transparent 26%),
+        radial-gradient(ellipse at 52% 38%, rgba(168,85,247,0.14), transparent 28%),
+        radial-gradient(ellipse at 66% 70%, rgba(45,212,191,0.13), transparent 26%),
+        radial-gradient(ellipse at 80% 26%, rgba(240,171,252,0.14), transparent 28%),
+        radial-gradient(ellipse at 92% 78%, rgba(56,189,248,0.11), transparent 24%),
+        linear-gradient(104deg, transparent 0%, rgba(45,212,191,0.12) 18%, rgba(56,189,248,0.13) 34%, rgba(168,85,247,0.11) 52%, rgba(240,171,252,0.12) 70%, transparent 100%),
+        linear-gradient(78deg, transparent 0%, rgba(45,212,191,0.08) 26%, rgba(240,171,252,0.10) 62%, transparent 100%),
+        #08111f !important;
+    filter: blur(0.4px) saturate(1.22) !important;
+    animation: csmsAuroraV2Clusters 20s ease-in-out infinite alternate !important;
+}
+
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-aurora"] body.csms-authenticated-page :where(.membership-shell,.membership-management-shell,.custom-role-shell,.access-request-page,.access-request-shell,.workspace-access-page,.workspace-access-shell,.password-shell,.password-page)::after {
+    inset: -70% !important;
+    opacity: 0.70 !important;
+    background:
+        linear-gradient(95deg, transparent 0%, rgba(45,212,191,0.10) 16%, rgba(56,189,248,0.15) 34%, rgba(168,85,247,0.12) 54%, rgba(240,171,252,0.13) 72%, transparent 100%),
+        linear-gradient(118deg, transparent 0%, rgba(14,165,233,0.08) 22%, rgba(45,212,191,0.12) 42%, rgba(217,70,239,0.10) 68%, transparent 100%),
+        linear-gradient(68deg, transparent 0%, rgba(240,171,252,0.09) 24%, rgba(45,212,191,0.10) 54%, transparent 100%),
+        linear-gradient(138deg, transparent 0%, rgba(56,189,248,0.08) 30%, rgba(168,85,247,0.11) 58%, transparent 100%) !important;
+    filter: blur(20px) saturate(1.30) !important;
+    animation: csmsAuroraV2Ribbons 26s ease-in-out infinite alternate !important;
+}
+
+/* v2 keyframes */
+
+@keyframes csmsNeonRainV2Main {
+    0% {
+        background-position:
+            0 0,
+            0 0,
+            center,
+            center,
+            center;
+    }
+
+    100% {
+        background-position:
+            420px 420px,
+            620px 620px,
+            center,
+            center,
+            center;
+    }
+}
+
+@keyframes csmsNeonRainV2Glow {
+    0% {
+        background-position:
+            0 0,
+            0 0;
+    }
+
+    100% {
+        background-position:
+            520px 520px,
+            760px 760px;
+    }
+}
+
+@keyframes csmsAuroraV2Clusters {
+    0% {
+        transform: translateX(-5%) translateY(2%) scale(1.00) rotate(-2deg);
+        filter: hue-rotate(-10deg) saturate(1.08) blur(0.4px);
+    }
+    33% {
+        transform: translateX(-1%) translateY(-2%) scale(1.035) rotate(-0.5deg);
+        filter: hue-rotate(2deg) saturate(1.20) blur(0.5px);
+    }
+    66% {
+        transform: translateX(2%) translateY(1%) scale(1.05) rotate(1deg);
+        filter: hue-rotate(10deg) saturate(1.26) blur(0.4px);
+    }
+    100% {
+        transform: translateX(5%) translateY(-1%) scale(1.07) rotate(2deg);
+        filter: hue-rotate(16deg) saturate(1.18) blur(0.4px);
+    }
+}
+
+@keyframes csmsAuroraV2Ribbons {
+    0% {
+        transform: translateX(-12%) translateY(3%) rotate(-5deg) scale(1.00);
+        opacity: 0.52;
+    }
+    35% {
+        transform: translateX(-3%) translateY(-2%) rotate(-1deg) scale(1.05);
+        opacity: 0.76;
+    }
+    70% {
+        transform: translateX(5%) translateY(2%) rotate(2deg) scale(1.08);
+        opacity: 0.82;
+    }
+    100% {
+        transform: translateX(12%) translateY(-1%) rotate(5deg) scale(1.03);
+        opacity: 0.66;
+    }
+}
+
+
+
+
+/* Final Neon Rain-only movement fix.
+   Uses CSS translate instead of transform so older transform: ... !important rules do not freeze it.
+   Does not touch other animated themes, layout, topbar, sidebar, or account menu. */
+
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(
+    .membership-shell,
+    .membership-management-shell,
+    .custom-role-shell,
+    .access-request-page,
+    .access-request-shell,
+    .workspace-access-page,
+    .workspace-access-shell,
+    .password-shell,
+    .password-page
+)::before {
+    inset: -140% !important;
+    opacity: 0.78 !important;
+    filter: saturate(1.16) brightness(1.04) !important;
+    background:
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 34px,
+            rgba(56, 189, 248, 0.00) 35px,
+            rgba(56, 189, 248, 0.36) 38px,
+            rgba(56, 189, 248, 0.00) 42px,
+            transparent 43px 96px
+        ),
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 58px,
+            rgba(236, 72, 153, 0.00) 60px,
+            rgba(236, 72, 153, 0.30) 64px,
+            rgba(236, 72, 153, 0.00) 69px,
+            transparent 70px 142px
+        ),
+        radial-gradient(circle at 18% 20%, rgba(236,72,153,0.14), transparent 28%),
+        radial-gradient(circle at 82% 76%, rgba(56,189,248,0.12), transparent 32%),
+        #030712 !important;
+    background-size:
+        360px 360px,
+        360px 360px,
+        auto,
+        auto,
+        auto !important;
+    background-repeat:
+        repeat,
+        repeat,
+        no-repeat,
+        no-repeat,
+        no-repeat !important;
+    will-change: translate, background-position, filter !important;
+    animation:
+        csmsNeonRainLiveTranslateA 4.8s linear infinite,
+        csmsNeonRainLivePulse 5.8s ease-in-out infinite alternate !important;
+}
+
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(
+    .membership-shell,
+    .membership-management-shell,
+    .custom-role-shell,
+    .access-request-page,
+    .access-request-shell,
+    .workspace-access-page,
+    .workspace-access-shell,
+    .password-shell,
+    .password-page
+)::after {
+    inset: -140% !important;
+    opacity: 0.50 !important;
+    filter: blur(5px) saturate(1.28) brightness(1.08) !important;
+    background:
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 72px,
+            rgba(56, 189, 248, 0.00) 74px,
+            rgba(56, 189, 248, 0.20) 79px,
+            rgba(56, 189, 248, 0.00) 84px,
+            transparent 85px 168px
+        ),
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 92px,
+            rgba(236, 72, 153, 0.00) 96px,
+            rgba(236, 72, 153, 0.17) 102px,
+            rgba(236, 72, 153, 0.00) 108px,
+            transparent 109px 216px
+        ) !important;
+    background-size:
+        360px 360px,
+        360px 360px !important;
+    background-repeat:
+        repeat,
+        repeat !important;
+    will-change: translate, background-position, opacity !important;
+    animation:
+        csmsNeonRainLiveTranslateB 7.2s linear infinite,
+        csmsNeonRainLiveGlow 6.6s ease-in-out infinite alternate !important;
+}
+
+@keyframes csmsNeonRainLiveTranslateA {
+    0% {
+        translate: -360px -360px;
+        background-position:
+            0 0,
+            0 0,
+            center,
+            center,
+            center;
+    }
+
+    100% {
+        translate: 0 0;
+        background-position:
+            90px 90px,
+            -120px -120px,
+            center,
+            center,
+            center;
+    }
+}
+
+@keyframes csmsNeonRainLiveTranslateB {
+    0% {
+        translate: -360px -360px;
+        background-position:
+            0 0,
+            0 0;
+    }
+
+    100% {
+        translate: 0 0;
+        background-position:
+            -120px -120px,
+            140px 140px;
+    }
+}
+
+@keyframes csmsNeonRainLivePulse {
+    from {
+        filter: saturate(1.04) brightness(0.94);
+    }
+
+    to {
+        filter: saturate(1.28) brightness(1.12);
+    }
+}
+
+@keyframes csmsNeonRainLiveGlow {
+    from {
+        opacity: 0.38;
+    }
+
+    to {
+        opacity: 0.62;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::before,
+    html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::after,
+    html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(
+        .membership-shell,
+        .membership-management-shell,
+        .custom-role-shell,
+        .access-request-page,
+        .access-request-shell,
+        .workspace-access-page,
+        .workspace-access-shell,
+        .password-shell,
+        .password-page
+    )::before,
+    html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(
+        .membership-shell,
+        .membership-management-shell,
+        .custom-role-shell,
+        .access-request-page,
+        .access-request-shell,
+        .workspace-access-page,
+        .workspace-access-shell,
+        .password-shell,
+        .password-page
+    )::after {
+        animation: none !important;
+    }
+}
+
+
+
+/* csms167-neon-rain-continuous-layer-final */
+
+/* Final Neon Rain-only fix:
+   - no square background-size tiles
+   - no background-position tiling blocks
+   - no transform animation fighting older transform: ... !important rules
+   - movement uses the independent CSS translate property on huge continuous layers */
+
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::before,
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(
+    .membership-shell,
+    .membership-management-shell,
+    .custom-role-shell,
+    .access-request-page,
+    .access-request-shell,
+    .workspace-access-page,
+    .workspace-access-shell,
+    .password-shell,
+    .password-page
+)::before {
+    inset: -180% !important;
+    transform: none !important;
+    translate: -220px -220px;
+    opacity: 0.78 !important;
+    filter: saturate(1.16) brightness(1.04) !important;
+    background:
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 34px,
+            rgba(56, 189, 248, 0.00) 35px,
+            rgba(56, 189, 248, 0.36) 38px,
+            rgba(56, 189, 248, 0.00) 42px,
+            transparent 43px 96px
+        ),
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 58px,
+            rgba(236, 72, 153, 0.00) 60px,
+            rgba(236, 72, 153, 0.30) 64px,
+            rgba(236, 72, 153, 0.00) 69px,
+            transparent 70px 142px
+        ),
+        radial-gradient(circle at 18% 20%, rgba(236,72,153,0.14), transparent 28%),
+        radial-gradient(circle at 82% 76%, rgba(56,189,248,0.12), transparent 32%),
+        #030712 !important;
+    background-size: auto, auto, auto, auto, auto !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
+    will-change: translate, filter !important;
+    animation:
+        csmsNeonRainContinuousLayerA 4.8s linear infinite,
+        csmsNeonRainContinuousPulse 5.8s ease-in-out infinite alternate !important;
+}
+
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::after,
+html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(
+    .membership-shell,
+    .membership-management-shell,
+    .custom-role-shell,
+    .access-request-page,
+    .access-request-shell,
+    .workspace-access-page,
+    .workspace-access-shell,
+    .password-shell,
+    .password-page
+)::after {
+    inset: -180% !important;
+    transform: none !important;
+    translate: -300px -300px;
+    opacity: 0.50 !important;
+    filter: blur(5px) saturate(1.28) brightness(1.08) !important;
+    background:
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 72px,
+            rgba(56, 189, 248, 0.00) 74px,
+            rgba(56, 189, 248, 0.20) 79px,
+            rgba(56, 189, 248, 0.00) 84px,
+            transparent 85px 168px
+        ),
+        repeating-linear-gradient(
+            115deg,
+            transparent 0 92px,
+            rgba(236, 72, 153, 0.00) 96px,
+            rgba(236, 72, 153, 0.17) 102px,
+            rgba(236, 72, 153, 0.00) 108px,
+            transparent 109px 216px
+        ) !important;
+    background-size: auto, auto !important;
+    background-repeat: no-repeat, no-repeat !important;
+    will-change: translate, opacity !important;
+    animation:
+        csmsNeonRainContinuousLayerB 7.2s linear infinite,
+        csmsNeonRainContinuousGlow 6.6s ease-in-out infinite alternate !important;
+}
+
+@keyframes csmsNeonRainContinuousLayerA {
+    0% {
+        translate: -220px -220px;
+    }
+
+    100% {
+        translate: 0 0;
+    }
+}
+
+@keyframes csmsNeonRainContinuousLayerB {
+    0% {
+        translate: -300px -300px;
+    }
+
+    100% {
+        translate: 0 0;
+    }
+}
+
+@keyframes csmsNeonRainContinuousPulse {
+    from {
+        filter: saturate(1.04) brightness(0.94);
+    }
+
+    to {
+        filter: saturate(1.28) brightness(1.12);
+    }
+}
+
+@keyframes csmsNeonRainContinuousGlow {
+    from {
+        opacity: 0.38;
+    }
+
+    to {
+        opacity: 0.62;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::before,
+    html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page .chat-area::after,
+    html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(
+        .membership-shell,
+        .membership-management-shell,
+        .custom-role-shell,
+        .access-request-page,
+        .access-request-shell,
+        .workspace-access-page,
+        .workspace-access-shell,
+        .password-shell,
+        .password-page
+    )::before,
+    html[data-csms-theme="animated-neon-rain"] body.csms-authenticated-page :where(
+        .membership-shell,
+        .membership-management-shell,
+        .custom-role-shell,
+        .access-request-page,
+        .access-request-shell,
+        .workspace-access-page,
+        .workspace-access-shell,
+        .password-shell,
+        .password-page
+    )::after {
+        animation: none !important;
+    }
+}
+
+
+
+/* csms167-all-animated-glass-final */
+
+/* Final animated-theme transparency pass.
+   Applies to ALL animated themes, not only Aurora.
+   Does not affect normal themes or custom theme.
+   Does not move topbar/sidebar/account layout. */
+
+/* Outer page wrappers should not cover animated backgrounds. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-shell,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-page,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-management-shell,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-management-page,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-shell,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-page,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-page,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-shell,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-access-page,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-access-shell,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-shell,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-page {
+    background: transparent !important;
+}
+
+/* Main internal page cards/panels. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-section,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-card,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-panel,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-lifecycle-card,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-section,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-card,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-section,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-card,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-form {
+    background: color-mix(in srgb, var(--csms-theme-card) 58%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 78%, transparent) !important;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24) !important;
+    backdrop-filter: blur(18px) saturate(1.16) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.16) !important;
+}
+
+/* Nested cards should be slightly more transparent so stacked panels do not become fully opaque. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-section .workspace-lifecycle-card,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-section .membership-empty-state,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-section .membership-reset-fields,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-section .custom-role-empty,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-section .custom-role-card,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card .access-request-pending-item,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card .access-request-empty,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card .access-request-info,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card .access-request-status {
+    background: color-mix(in srgb, var(--csms-theme-card) 48%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 76%, transparent) !important;
+    backdrop-filter: blur(16px) saturate(1.12) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.12) !important;
+}
+
+/* Table headers / table areas that can still look like solid blocks. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-table,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-table,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-table thead,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-table thead,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-table th,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-table th {
+    background: color-mix(in srgb, var(--csms-theme-card) 48%, transparent) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 72%, transparent) !important;
+}
+
+/* Table rows/cells should stay readable but not fully solid. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-table td,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-table td {
+    background: color-mix(in srgb, var(--csms-theme-card) 34%, transparent) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 70%, transparent) !important;
+}
+
+/* Password page had older stronger solid rules. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-field {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Workspace delete confirmation / reset areas. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-delete-confirmation-form,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .message-delete-confirmation-inline,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-reset-fields {
+    background: color-mix(in srgb, var(--csms-theme-card) 54%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 76%, transparent) !important;
+    backdrop-filter: blur(16px) saturate(1.12) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.12) !important;
+}
+
+/* Keep inputs readable. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-section input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-section select,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-section textarea,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-lifecycle-card input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-lifecycle-card select,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-section input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-section select,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card select,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-input {
+    background: color-mix(in srgb, var(--csms-theme-card) 86%, transparent) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 88%, transparent) !important;
+}
+
+/* Keep action buttons solid enough to read. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .membership-section button,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-lifecycle-card button,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .custom-role-section button,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card button,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card a,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-card button,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-card a {
+    backdrop-filter: blur(8px) saturate(1.08) !important;
+    -webkit-backdrop-filter: blur(8px) saturate(1.08) !important;
+}
+
+/* Status/info blocks in Join workspace page. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-pending-meta,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-helper,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card p {
+    color: var(--csms-theme-text) !important;
+}
+
+/* Final safety: do not recolor custom/built-in role badges. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .rank-badge.rank-owner {
+    background: #fef3c7 !important;
+    color: #92400e !important;
+    border-color: #fde68a !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .rank-badge.rank-admin {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+    border-color: #bfdbfe !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .rank-badge.rank-coder {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+    border-color: #bbf7d0 !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .rank-badge.rank-member {
+    background: #e5e7eb !important;
+    color: #374151 !important;
+    border-color: #d1d5db !important;
+}
+
+
+
+/* csms167-join-password-animated-glass-fix */
+
+/* Follow-up for animated themes only:
+   Workspace management was fixed, but Join workspace and Change password still had stronger solid surfaces. */
+
+/* Join a workspace: outer card/page surfaces. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-page,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-shell,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-access-page,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-access-shell {
+    background: transparent !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-page .access-request-card,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-access-page .access-request-card,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card {
+    background: color-mix(in srgb, var(--csms-theme-card) 56%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 76%, transparent) !important;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24) !important;
+    backdrop-filter: blur(18px) saturate(1.16) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.16) !important;
+}
+
+/* Join a workspace: sections and pending request blocks. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-page .access-request-section,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-access-page .access-request-section,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card .access-request-section,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-section {
+    background: color-mix(in srgb, var(--csms-theme-card) 46%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 74%, transparent) !important;
+    backdrop-filter: blur(16px) saturate(1.12) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.12) !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-section .access-request-pending-list,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-section .access-request-pending-item,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-section .access-request-empty,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-section .access-request-info,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-section .access-request-status {
+    background: color-mix(in srgb, var(--csms-theme-card) 40%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 70%, transparent) !important;
+    backdrop-filter: blur(14px) saturate(1.10) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.10) !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-section-title,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-pending-item,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-pending-meta,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card p,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card label {
+    color: var(--csms-theme-text) !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-section input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-input {
+    background: color-mix(in srgb, var(--csms-theme-card) 84%, transparent) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 88%, transparent) !important;
+}
+
+/* Change password: beat older .password-card/.password-form solid rules. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-shell,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-page {
+    background: transparent !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-shell .password-card,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-page .password-card,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-card {
+    background: color-mix(in srgb, var(--csms-theme-card) 56%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 76%, transparent) !important;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24) !important;
+    backdrop-filter: blur(18px) saturate(1.16) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.16) !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-card .password-form,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-form {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-card .password-field,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-form .password-field,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-field {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-card .password-input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-form .password-input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-input {
+    background: color-mix(in srgb, var(--csms-theme-card) 84%, transparent) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 88%, transparent) !important;
+    backdrop-filter: blur(10px) saturate(1.08) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(1.08) !important;
+}
+
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-title,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-subtitle,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-label,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-help {
+    color: var(--csms-theme-text) !important;
+}
+
+
+
+/* csms167-clear-inner-animated-panels-final */
+
+/* Animated themes only.
+   Remove visible inner section/form boxes from Join workspace and Change password.
+   Keep outer cards, inputs and buttons readable. */
+
+/* Join a workspace: sections should not draw their own rectangular panels. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card .access-request-section,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-page .access-request-section,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .workspace-access-page .access-request-section,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-section {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* Lists/wrappers should also be transparent so there is no large box around the content. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-pending-list,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-form,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-section form {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Keep the actual pending request/info boxes readable, but make them much lighter than before. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-pending-item,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-info,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-status,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-empty {
+    background: color-mix(in srgb, var(--csms-theme-card) 26%, transparent) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 58%, transparent) !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(10px) saturate(1.06) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(1.06) !important;
+}
+
+/* If you want the pending/info boxes completely borderless too, these two lines are the ones to change to none. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-pending-item {
+    border-width: 1px !important;
+}
+
+/* Change password: form and field wrappers should not draw inner blocks. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-card .password-form,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-form,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-card .password-field,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-form .password-field,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-field {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* Keep the actual password inputs readable. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-card .password-input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-form .password-input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-section input,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-input {
+    background: color-mix(in srgb, var(--csms-theme-card) 82%, transparent) !important;
+    color: var(--csms-theme-text) !important;
+    border-color: color-mix(in srgb, var(--csms-theme-border) 86%, transparent) !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(8px) saturate(1.06) !important;
+    -webkit-backdrop-filter: blur(8px) saturate(1.06) !important;
+}
+
+/* Make helper text readable without drawing another surface. */
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .password-help,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-pending-meta,
+html[data-csms-theme^="animated-"] body.csms-authenticated-page .access-request-card p {
+    color: var(--csms-theme-text) !important;
+}
+

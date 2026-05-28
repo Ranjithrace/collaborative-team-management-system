@@ -190,6 +190,9 @@ namespace CollaborativeSWManagementSystem.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTimeOffset?>("PasswordResetRequestedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("RequiresPasswordChange")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
@@ -198,6 +201,14 @@ namespace CollaborativeSWManagementSystem.Migrations
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ThemeCustomColorsJson")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ThemePreference")
+                        .HasMaxLength(80)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Username")
