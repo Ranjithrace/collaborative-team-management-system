@@ -1,7 +1,7 @@
-﻿@model CollaborativeSWManagementSystem.Models.ViewModels.WorkspaceAccessRequestViewModel
+@model CollaborativeSWManagementSystem.Models.ViewModels.WorkspaceAccessRequestViewModel
 
 @{
-    ViewData["Title"] = "Request workspace access";
+    ViewData["Title"] = "Join a workspace";
 
     var statusMessage = TempData["WorkspaceAccessRequestStatusMessage"] as string;
     var validationMessage = ViewData["WorkspaceAccessRequestValidationMessage"] as string;
@@ -34,7 +34,8 @@
         line-height: 1.5;
     }
 
-    .access-request-status {
+    .access-request-status,
+    .access-request-empty {
         margin-bottom: 18px;
         padding: 12px 14px;
         border-radius: 12px;
@@ -42,6 +43,7 @@
         border: 1px solid #bfdbfe;
         color: #1d4ed8;
         font-size: 14px;
+        line-height: 1.5;
     }
 
     .access-request-validation {
@@ -75,7 +77,7 @@
         color: #374151;
     }
 
-    .access-request-select {
+    .access-request-input {
         width: 100%;
         border: 1px solid #d1d5db;
         border-radius: 12px;
@@ -111,15 +113,6 @@
         color: #111827;
     }
 
-    .access-request-empty {
-        padding: 14px 16px;
-        border-radius: 12px;
-        background: #f9fafb;
-        border: 1px solid #e5e7eb;
-        color: #4b5563;
-        line-height: 1.5;
-    }
-
     .access-request-pending-list {
         display: flex;
         flex-direction: column;
@@ -147,10 +140,11 @@
 
 <div class="access-request-page">
     <div class="access-request-card">
-        <h1 class="access-request-title">Request workspace access</h1>
+        <h1 class="access-request-title">Join a workspace</h1>
 
         <p class="access-request-subtitle">
-            Select a workspace to request access. Workspace Owners or Admins can review pending requests from membership management.
+            Enter the exact workspace name provided by a teammate or workspace administrator.
+            This avoids showing a full list of existing workspaces to users who are not members yet.
         </p>
 
         @if (!string.IsNullOrWhiteSpace(statusMessage))
@@ -179,7 +173,7 @@
                             <strong>@request.WorkspaceName</strong> — @request.Status
                             <span class="access-request-pending-meta">
                                 Requested @request.RequestedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm").
-                                This request is awaiting review.
+                                Waiting for a workspace Owner/Admin to review.
                             </span>
                         </li>
                     }
@@ -188,56 +182,36 @@
         }
 
         <section class="access-request-section">
-            <h2 class="access-request-section-title">Available workspaces</h2>
+            <h2 class="access-request-section-title">Join another workspace</h2>
 
-            @if (Model.RequestableWorkspaces.Any())
-            {
-                <form asp-action="SubmitWorkspaceAccessRequest"
-                      method="post"
-                      class="access-request-form">
-                    @Html.AntiForgeryToken()
+            <form asp-action="SubmitWorkspaceAccessRequestByName"
+                  method="post"
+                  class="access-request-form">
+                @Html.AntiForgeryToken()
 
-                    <label for="SelectedWorkspaceId" class="access-request-label">
-                        Workspace
-                    </label>
+                <label asp-for="WorkspaceName" class="access-request-label">
+                    Workspace name
+                </label>
 
-                    <select asp-for="SelectedWorkspaceId"
-                            id="SelectedWorkspaceId"
-                            class="access-request-select">
-                        <option value="">Select workspace</option>
+                <input asp-for="WorkspaceName"
+                       class="access-request-input"
+                       autocomplete="off"
+                       placeholder="Enter exact workspace name" />
 
-                        @foreach (var workspace in Model.RequestableWorkspaces)
-                        {
-                            <option value="@workspace.WorkspaceId">
-                                @workspace.WorkspaceName
-                            </option>
-                        }
-                    </select>
-
-                    <div class="access-request-button-row">
-                        <button type="submit" class="access-request-submit">
-                            Submit request
-                        </button>
-
-                        <a asp-action="Index" class="access-request-secondary">
-                            Back to workspace
-                        </a>
-                    </div>
-                </form>
-            }
-            else
-            {
                 <div class="access-request-empty">
-                    There are currently no workspaces available to request.
-                    Workspaces where you are already a member or already have a pending request are not shown here.
+                    If the workspace exists and you are not already a member, a pending request will be sent to workspace Owners/Admins.
                 </div>
 
-                <div class="access-request-button-row" style="margin-top: 14px;">
+                <div class="access-request-button-row">
+                    <button type="submit" class="access-request-submit">
+                        Send join request
+                    </button>
+
                     <a asp-action="Index" class="access-request-secondary">
                         Back to workspace
                     </a>
                 </div>
-            }
+            </form>
         </section>
     </div>
 </div>

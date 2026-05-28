@@ -1,4 +1,4 @@
-﻿using CollaborativeSWManagementSystem.Data;
+using CollaborativeSWManagementSystem.Data;
 using CollaborativeSWManagementSystem.Models;
 using CollaborativeSWManagementSystem.Models.Auth;
 using CollaborativeSWManagementSystem.Models.ViewModels;
@@ -31,7 +31,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             "You do not have permission to manage workspace members in the selected workspace. Only workspace Owners and Admins can manage workspace members.";
 
         private const string WorkspaceAccessRequestManagementAccessDeniedMessage =
-            "You do not have permission to manage workspace access requests in the selected workspace. Only workspace Owners and Admins can approve or reject workspace access requests.";
+            "You do not have permission to manage join requests in the selected workspace. Only workspace Owners and Admins can approve or reject join requests.";
 
         private const string WorkspaceRenameAccessDeniedMessage =
             "You do not have permission to rename the selected workspace. Only workspace Owners and Admins can rename a workspace.";
@@ -622,7 +622,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             if (pendingRequestExists)
             {
                 ViewData["WorkspaceAccessRequestValidationMessage"] =
-                    "A pending access request already exists for the selected workspace.";
+                    "A pending join request already exists for the selected workspace.";
 
                 return View(
                     "WorkspaceAccessRequest",
@@ -641,7 +641,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             _dbContext.SaveChanges();
 
             TempData["WorkspaceAccessRequestStatusMessage"] =
-                "Workspace access request submitted. Status: Pending.";
+                "Join request submitted. Status: Pending.";
 
             return RedirectToAction(nameof(WorkspaceAccessRequest));
         }
@@ -1440,7 +1440,8 @@ namespace CollaborativeSWManagementSystem.Controllers
                     UserId = membership.UserId,
                     Username = membership.User.Username,
                     Role = membership.Role,
-                    RequiresPasswordChange = membership.User.RequiresPasswordChange
+                    RequiresPasswordChange = membership.User.RequiresPasswordChange,
+                    PasswordResetRequestedAt = membership.User.PasswordResetRequestedAt
                 })
                 .ToList();
 
@@ -1593,7 +1594,7 @@ namespace CollaborativeSWManagementSystem.Controllers
 
             TempData["WorkspaceMembershipManagementStatusMessage"] =
                 pendingAccessRequestsToResolve.Any()
-                    ? "User was added to the selected workspace and the pending access request was resolved."
+                    ? "User was added to the selected workspace and the pending join request was resolved."
                     : "User was added to the selected workspace.";
 
             return RedirectToAction(nameof(AdminMembershipManagement));
@@ -1768,7 +1769,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             if (accessRequest is null)
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
-                    "Workspace access request was not found.";
+                    "Join request was not found.";
 
                 return RedirectToAction(nameof(AdminMembershipManagement));
             }
@@ -1776,7 +1777,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             if (accessRequest.Status != WorkspaceAccessRequestStatus.Pending)
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
-                    "Workspace access request has already been processed.";
+                    "Join request has already been processed.";
 
                 return RedirectToAction(nameof(AdminMembershipManagement));
             }
@@ -1801,8 +1802,8 @@ namespace CollaborativeSWManagementSystem.Controllers
             _dbContext.SaveChanges();
 
             TempData["WorkspaceMembershipManagementStatusMessage"] = membershipExists
-                ? "Workspace access request approved. The user was already a workspace member."
-                : "Workspace access request approved. The user was added as a workspace Member.";
+                ? "Join request approved. The user was already a workspace member."
+                : "Join request approved. The user was added as a workspace Member.";
 
             return RedirectToAction(nameof(AdminMembershipManagement));
         }
@@ -1838,7 +1839,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             if (accessRequest is null)
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
-                    "Workspace access request was not found.";
+                    "Join request was not found.";
 
                 return RedirectToAction(nameof(AdminMembershipManagement));
             }
@@ -1846,7 +1847,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             if (accessRequest.Status != WorkspaceAccessRequestStatus.Pending)
             {
                 TempData["WorkspaceMembershipManagementStatusMessage"] =
-                    "Workspace access request has already been processed.";
+                    "Join request has already been processed.";
 
                 return RedirectToAction(nameof(AdminMembershipManagement));
             }
@@ -1856,7 +1857,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             _dbContext.SaveChanges();
 
             TempData["WorkspaceMembershipManagementStatusMessage"] =
-                "Workspace access request rejected. No workspace membership was created.";
+                "Join request rejected. No workspace membership was created.";
 
             return RedirectToAction(nameof(AdminMembershipManagement));
         }

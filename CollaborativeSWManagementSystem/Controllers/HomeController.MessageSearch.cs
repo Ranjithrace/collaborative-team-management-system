@@ -1,4 +1,4 @@
-﻿using CollaborativeSWManagementSystem.Models;
+using CollaborativeSWManagementSystem.Models;
 using CollaborativeSWManagementSystem.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +28,52 @@ namespace CollaborativeSWManagementSystem.Controllers
             var viewModel = BuildMessageSearchViewModel(q, workspaceSelectionContext);
 
             return View(viewModel);
+        }
+
+        [HttpGet]
+        public IActionResult InlineMessageSearch(string? q)
+        {
+            var unauthenticatedRedirect = RedirectUnauthenticatedUserToLogin();
+            if (unauthenticatedRedirect is not null)
+            {
+                return Unauthorized(new
+                {
+                    success = false,
+                    validationMessage = "You must be logged in before searching messages."
+                });
+            }
+
+            var workspaceSelectionContext = GetAuthenticatedWorkspaceSelectionContext();
+
+            SetSelectedWorkspaceRoleForLayout(workspaceSelectionContext.SelectedWorkspaceRole);
+
+            var viewModel = BuildMessageSearchViewModel(q, workspaceSelectionContext);
+
+            return Json(new
+            {
+                success = string.IsNullOrWhiteSpace(viewModel.ValidationMessage),
+                query = viewModel.Query,
+                validationMessage = viewModel.ValidationMessage,
+                hasSearched = viewModel.HasSearched,
+                hasResults = viewModel.HasResults,
+                maxResults = viewModel.MaxResults,
+                selectedWorkspaceName = viewModel.SelectedWorkspaceName,
+                results = viewModel.Results.Select(result =>
+                {
+                    var openUrl = Url.Action(nameof(Index), new { channelId = result.ChannelId }) ?? "/";
+
+                    return new
+                    {
+                        messageId = result.MessageId,
+                        channelId = result.ChannelId,
+                        channelName = result.ChannelName,
+                        author = result.Author,
+                        createdAtDisplay = result.CreatedAtDisplay,
+                        snippet = result.Snippet,
+                        openUrl = $"{openUrl}#message-{result.MessageId}"
+                    };
+                })
+            });
         }
 
         private MessageSearchViewModel BuildMessageSearchViewModel(
@@ -79,7 +125,7 @@ namespace CollaborativeSWManagementSystem.Controllers
             var selectedWorkspaceId = workspaceSelectionContext.SelectedWorkspace.Id;
             var normalizedQuery = query.ToLower();
 
-            viewModel.Results = _dbContext.Messages
+            var matchingMessages = _dbContext.Messages
                 .AsNoTracking()
                 .Include(message => message.Channel)
                 .Include(message => message.Author)
@@ -88,6 +134,9 @@ namespace CollaborativeSWManagementSystem.Controllers
                     message.Channel.WorkspaceId == selectedWorkspaceId &&
                     !message.IsDeleted &&
                     message.Content.ToLower().Contains(normalizedQuery))
+                .ToList();
+
+            viewModel.Results = matchingMessages
                 .OrderByDescending(message => message.CreatedAt)
                 .Take(MessageSearchMaxResults)
                 .Select(message => new MessageSearchResultViewModel
@@ -141,4 +190,3 @@ namespace CollaborativeSWManagementSystem.Controllers
         }
     }
 }
-

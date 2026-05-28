@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace CollaborativeSWManagementSystem.Data.Entities
@@ -22,6 +23,13 @@ namespace CollaborativeSWManagementSystem.Data.Entities
         public string Role { get; set; } = string.Empty;
 
         public bool RequiresPasswordChange { get; set; }
+
+        public DateTimeOffset? PasswordResetRequestedAt { get; set; }
+
+
+        public string? ThemePreference { get; set; }
+
+        public string? ThemeCustomColorsJson { get; set; }
 
         public ICollection<Message> Messages { get; set; } = new List<Message>();
 

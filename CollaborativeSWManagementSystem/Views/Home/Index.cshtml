@@ -1,4 +1,4 @@
-﻿@model CollaborativeSWManagementSystem.Models.ViewModels.HomeIndexViewModel
+@model CollaborativeSWManagementSystem.Models.ViewModels.HomeIndexViewModel
 @using CollaborativeSWManagementSystem.Models
 
 @{
@@ -72,6 +72,80 @@
     var shouldShowRenameWorkspaceForm =
         !string.IsNullOrWhiteSpace(renameWorkspaceValidationMessage);
 }
+
+@section TopbarActions {
+    <details class="topbar-action-dropdown" @(shouldShowCreateWorkspaceForm ? "open" : "")>
+        <summary class="topbar-action-button topbar-action-primary">+ New workspace</summary>
+
+        <form class="topbar-action-dropdown-panel"
+              method="post"
+              asp-action="CreateWorkspace"
+              autocomplete="off">
+            @Html.AntiForgeryToken()
+
+            <label for="topbarCreateWorkspaceName">Workspace name</label>
+
+            <input id="topbarCreateWorkspaceName"
+                   name="workspaceName"
+                   type="text"
+                   value="@createWorkspaceName"
+                   maxlength="80"
+                   placeholder="Enter workspace name" />
+
+            @if (!string.IsNullOrWhiteSpace(createWorkspaceValidationMessage))
+            {
+                <p class="text-danger">@createWorkspaceValidationMessage</p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(createWorkspaceFailureMessage))
+            {
+                <p class="text-danger">@createWorkspaceFailureMessage</p>
+            }
+
+            <p>Creates a new workspace and adds you as the workspace Owner.</p>
+
+            <div class="topbar-action-dropdown-row">
+                <button type="submit" class="topbar-action-button topbar-action-primary">Create</button>
+            </div>
+        </form>
+    </details>
+
+    @if (Model.AvailableWorkspaces != null && Model.AvailableWorkspaces.Any())
+    {
+        <form method="post"
+              asp-action="SwitchWorkspace"
+              class="topbar-workspace-switcher">
+            @Html.AntiForgeryToken()
+
+            <select id="topbarWorkspaceSwitcher"
+                    name="selectedWorkspaceId"
+                    onchange="this.form.submit()">
+                @foreach (var workspace in Model.AvailableWorkspaces)
+                {
+                    <option value="@workspace.Id"
+                            selected="@(workspace.Id == Model.SelectedWorkspaceId ? "selected" : null)">
+                        @workspace.Name
+                    </option>
+                }
+            </select>
+        </form>
+    }
+
+    <a asp-action="WorkspaceAccessRequest"
+       class="topbar-action-button">
+        Join a workspace
+    </a>
+@if (Model.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin)
+    {
+        <a asp-controller="Home"
+           asp-action="AdminMembershipManagement"
+           class="topbar-action-button topbar-action-admin">
+            Workspace management
+        </a>
+    }
+}
+
+
 
 <style>
     body {
@@ -510,7 +584,7 @@
 
     .message-meta {
         display: flex;
-        justify-content: space-between;
+        justify-content: flex-start;
         align-items: flex-start;
         gap: 12px;
         flex-wrap: wrap;
@@ -1092,6 +1166,77 @@
         background: rgba(37, 99, 235, 0.28);
     }
 
+    .attachment-composer-panel {
+        margin-top: 8px;
+    }
+
+    .attachment-toggle-button {
+        cursor: pointer;
+        font-weight: 700;
+        color: #2563eb;
+        list-style: none;
+    }
+
+    .attachment-toggle-button::-webkit-details-marker {
+        display: none;
+    }
+
+    .attachment-composer-row {
+        align-items: center;
+    }
+
+    .styled-file-picker {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 12px;
+        padding: 10px 14px;
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .visually-hidden-file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .selected-file-name {
+        flex: 1;
+        min-width: 160px;
+        color: #374151;
+        overflow-wrap: anywhere;
+    }
+
+    .upload-file-feedback {
+        font-size: 13px;
+        color: #6b7280;
+    }
+
+    .upload-file-feedback-error {
+        color: #991b1b;
+        font-weight: 700;
+    }
+
+    .attachment-delete-confirmation {
+        margin-top: 8px;
+    }
+
+    .attachment-delete-confirmation summary {
+        cursor: pointer;
+        color: #991b1b;
+        font-weight: 700;
+    }
+
+    .attachment-delete-confirmation button {
+        margin-top: 6px;
+    }
+
     .custom-message-role-badge {
         display: inline-flex;
         align-items: center;
@@ -1100,6 +1245,4219 @@
         font-size: 12px;
         font-weight: 800;
         border: 1px solid rgba(17, 24, 39, 0.12);
+    }
+
+    html,
+    body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    body {
+        background: #f4f6f8;
+    }
+
+    .app-shell {
+        width: 100vw;
+        max-width: none;
+        height: calc(100vh - 48px);
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        display: flex;
+        overflow: hidden;
+    }
+
+    .sidebar {
+        flex: 0 0 280px;
+        width: 280px;
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 0;
+    }
+
+    .chat-area {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 100%;
+        max-width: none;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 0;
+    }
+
+    .workspace-command-bar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 16px;
+        padding: 10px 18px;
+        border-bottom: 1px solid #e5e7eb;
+        background: #ffffff;
+        flex-wrap: wrap;
+    }
+
+    .workspace-command-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 180px;
+    }
+
+    .workspace-command-label {
+        color: #6b7280;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .workspace-command-name {
+        color: #111827;
+        font-size: 18px;
+        font-weight: 900;
+        overflow-wrap: anywhere;
+    }
+
+    .workspace-command-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .workspace-command-actions > * {
+        margin: 0 !important;
+    }
+
+    .workspace-command-actions form,
+    .workspace-command-actions details,
+    .workspace-command-actions div {
+        margin: 0 !important;
+    }
+
+    .workspace-command-actions a,
+    .workspace-command-actions button,
+    .workspace-command-actions summary {
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        padding: 9px 12px;
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .workspace-command-actions select,
+    .workspace-command-actions input[type="text"] {
+        min-height: 38px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        padding: 8px 10px;
+        font-size: 13px;
+        max-width: 220px;
+    }
+
+    .workspace-command-actions .workspace-access-request-link,
+    .workspace-command-actions .workspace-message-search-link,
+    .workspace-command-actions a {
+        background: #e5e7eb;
+        color: #111827;
+    }
+
+    .workspace-command-actions .workspace-message-search-link {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .workspace-command-actions .workspace-access-request-link {
+        background: #f3f4f6;
+        color: #111827;
+    }
+
+    .workspace-command-actions .membership-management-link,
+    .workspace-command-actions a[href*="AdminMembershipManagement"] {
+        background: #eef2ff;
+        color: #3730a3;
+    }
+
+    .workspace-command-actions button[type="submit"] {
+        border: none;
+    }
+
+    .chat-header {
+        flex: 0 0 auto;
+    }
+
+    #messageScrollContainer,
+    .message-scroll-container {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .composer-panel {
+        flex: 0 0 auto;
+    }
+
+    .channel-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+
+    .channel-list::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .channel-list::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 999px;
+    }
+
+    .channel-heading {
+        flex: 0 0 auto;
+        margin-top: 16px;
+    }
+
+    .workspace-command-actions .channel-list,
+    .workspace-command-actions .channel-heading {
+        display: none;
+    }
+
+    .sidebar-layout-note {
+        color: #9ca3af;
+        font-size: 12px;
+        margin-top: 10px;
+        line-height: 1.35;
+    }
+
+    .message-actions {
+        opacity: 0.92;
+    }
+
+    .message-card:hover .message-actions,
+    .message-card:focus-within .message-actions {
+        opacity: 1;
+    }
+
+    .message-composer {
+        max-width: 980px;
+        margin: 0 auto;
+    }
+
+    .composer-row {
+        align-items: stretch;
+    }
+
+    .message-input {
+        min-height: 74px;
+    }
+
+    .attachment-composer-panel {
+        max-width: 980px;
+        margin-left: auto;
+        margin-right: auto;
+        width: 100%;
+    }
+
+    @@media (max-width: 900px) {
+        html,
+        body {
+            overflow: auto;
+        }
+
+        .app-shell {
+            width: 100%;
+            height: auto;
+            min-height: calc(100vh - 48px);
+            flex-direction: column;
+            overflow: visible;
+        }
+
+        .sidebar {
+            width: 100%;
+            flex: 0 0 auto;
+            height: auto;
+            max-height: none;
+            overflow: visible;
+        }
+
+        .chat-area {
+            height: auto;
+            min-height: 70vh;
+            overflow: visible;
+        }
+
+        .workspace-command-bar {
+            align-items: flex-start;
+        }
+
+        .workspace-command-actions {
+            justify-content: flex-start;
+        }
+    }
+
+    summary {
+        list-style: none;
+    }
+
+    summary::marker {
+        content: "";
+        display: none;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .workspace-command-actions details > summary::before,
+    .attachment-toggle-button::before {
+        content: "";
+    }
+
+    .composer-main-row {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .composer-attach-left {
+        flex: 0 0 auto;
+        align-self: end;
+    }
+
+    .composer-text-area-wrap {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .compact-attach-button {
+        min-height: 42px;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 14px;
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .compact-attach-button:hover {
+        background: #d1d5db;
+    }
+
+    .csms167-runtime-topbar-polish {
+        display: none;
+    }
+
+    .app-topbar {
+        min-height: 52px;
+        padding: 8px 16px;
+        display: flex !important;
+        align-items: center;
+        gap: 12px;
+        justify-content: space-between !important;
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        position: relative;
+        z-index: 50;
+    }
+
+    .csms-topbar-actions {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+    }
+
+    .csms-topbar-actions > * {
+        margin: 0 !important;
+        flex: 0 0 auto;
+    }
+
+    .csms-topbar-actions form,
+    .csms-topbar-actions details,
+    .csms-topbar-actions div {
+        margin: 0 !important;
+    }
+
+    .csms-topbar-actions a,
+    .csms-topbar-actions button,
+    .csms-topbar-actions summary {
+        list-style: none !important;
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        padding: 9px 13px;
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .csms-topbar-actions summary::marker,
+    .csms-topbar-actions summary::-webkit-details-marker,
+    .csms-account-menu summary::marker,
+    .csms-account-menu summary::-webkit-details-marker,
+    summary::marker,
+    summary::-webkit-details-marker {
+        content: "" !important;
+        display: none !important;
+        font-size: 0 !important;
+    }
+
+    .csms-topbar-actions a,
+    .csms-topbar-actions summary {
+        background: #e5e7eb;
+        color: #111827;
+    }
+
+    .csms-topbar-actions button[type="submit"] {
+        border: none;
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .csms-topbar-actions select,
+    .csms-topbar-actions input[type="text"] {
+        min-height: 38px;
+        border-radius: 11px;
+        border: 1px solid #d1d5db;
+        padding: 8px 10px;
+        font-size: 13px;
+        max-width: 220px;
+    }
+
+    .csms-topbar-actions .workspace-message-search-link {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .csms-topbar-actions .workspace-access-request-link {
+        background: #f3f4f6;
+        color: #111827;
+    }
+
+    .csms-topbar-actions a[href*="AdminMembershipManagement"],
+    .csms-topbar-actions .membership-management-link {
+        background: #eef2ff;
+        color: #3730a3;
+    }
+
+    .workspace-command-bar {
+        display: none !important;
+    }
+
+    .csms-account-menu {
+        flex: 0 0 auto;
+        position: relative;
+    }
+
+    .csms-account-menu summary {
+        list-style: none !important;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 14px;
+        padding: 7px 10px;
+        background: #f3f4f6;
+        cursor: pointer;
+        min-width: 190px;
+        justify-content: space-between;
+    }
+
+    .csms-account-menu summary:hover {
+        background: #e5e7eb;
+    }
+
+    .csms-account-summary-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+        min-width: 0;
+    }
+
+    .csms-account-user {
+        font-weight: 900;
+        color: #111827;
+        font-size: 14px;
+    }
+
+    .csms-account-role {
+        color: #6b7280;
+        font-size: 12px;
+    }
+
+    .csms-account-panel {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 8px);
+        min-width: 210px;
+        padding: 10px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 14px 35px rgba(15, 23, 42, 0.16);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .csms-account-menu:not([open]) .csms-account-panel {
+        display: none;
+    }
+
+    .csms-account-panel a,
+    .csms-account-panel button {
+        border: none;
+        border-radius: 10px;
+        padding: 9px 12px;
+        background: #e5e7eb;
+        color: #111827;
+        cursor: pointer;
+        font-weight: 800;
+        font-size: 13px;
+        text-decoration: none;
+        text-align: left;
+        width: 100%;
+    }
+
+    .inline-attach-file-button {
+        flex: 0 0 auto;
+        min-height: 42px;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 14px;
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        align-self: stretch;
+    }
+
+    .inline-attach-file-button:hover {
+        background: #d1d5db;
+    }
+
+    .inline-attach-file-button .attach-icon {
+        margin-right: 6px;
+    }
+
+    .attachment-composer-panel {
+        display: none;
+        max-width: 980px;
+        margin-left: auto;
+        margin-right: auto;
+        width: 100%;
+    }
+
+    .attachment-composer-panel[open] {
+        display: block;
+    }
+
+    .attachment-composer-panel > summary {
+        display: none !important;
+    }
+
+    /* csms167-attach-mode-v2 */
+    .csms167-attach-mode-file-area {
+        flex: 1 1 auto;
+        min-height: 74px;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: none;
+        align-items: center;
+        gap: 12px;
+        background: #ffffff;
+    }
+
+    .csms167-attach-mode-active .csms167-attach-mode-file-area {
+        display: flex;
+    }
+
+    .csms167-attach-mode-active textarea.message-input {
+        display: none !important;
+    }
+
+    .csms167-file-picker-label {
+        border-radius: 10px;
+        padding: 9px 13px;
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .csms167-file-picker-label:hover {
+        background: #d1d5db;
+    }
+
+    .csms167-file-name {
+        color: #374151;
+        overflow-wrap: anywhere;
+    }
+
+    .csms167-file-name-error {
+        color: #991b1b;
+        font-weight: 800;
+    }
+
+    .attachment-composer-panel,
+    .attachment-composer-panel[open] {
+        display: none !important;
+    }
+
+    .topbar-workspace-actions a,
+    .topbar-workspace-actions button,
+    .topbar-workspace-actions summary,
+    .csms-topbar-actions a,
+    .csms-topbar-actions button,
+    .csms-topbar-actions summary {
+        opacity: 1 !important;
+        visibility: visible !important;
+        color: #111827 !important;
+        background: #e5e7eb !important;
+        list-style: none !important;
+        list-style-type: none !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        border: 0 !important;
+    }
+
+    .topbar-workspace-actions .workspace-message-search-link,
+    .csms-topbar-actions .workspace-message-search-link {
+        background: #dbeafe !important;
+        color: #1d4ed8 !important;
+    }
+
+    .topbar-workspace-actions a[href*="AdminMembershipManagement"],
+    .topbar-workspace-actions .membership-management-link,
+    .csms-topbar-actions a[href*="AdminMembershipManagement"],
+    .csms-topbar-actions .membership-management-link {
+        background: #eef2ff !important;
+        color: #3730a3 !important;
+    }
+
+    .topbar-workspace-actions summary::marker,
+    .topbar-workspace-actions summary::-webkit-details-marker,
+    .csms-topbar-actions summary::marker,
+    .csms-topbar-actions summary::-webkit-details-marker,
+    .account-menu summary::marker,
+    .account-menu summary::-webkit-details-marker,
+    .csms-account-menu summary::marker,
+    .csms-account-menu summary::-webkit-details-marker,
+    summary::marker,
+    summary::-webkit-details-marker {
+        content: "" !important;
+        display: none !important;
+        font-size: 0 !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+
+    .topbar-workspace-actions details,
+    .csms-topbar-actions details {
+        list-style: none !important;
+    }
+
+    .topbar-workspace-actions .workspace-access-request-link,
+    .csms-topbar-actions .workspace-access-request-link {
+        background: #f3f4f6 !important;
+        color: #111827 !important;
+    }
+
+    .topbar-workspace-actions a[style*="display:none"],
+    .topbar-workspace-actions button[style*="display:none"],
+    .csms-topbar-actions a[style*="display:none"],
+    .csms-topbar-actions button[style*="display:none"] {
+        display: none !important;
+    }
+
+    /* csms167-immediate-topbar-v1 */
+    .topbar-workspace-actions summary,
+    .csms-topbar-actions summary,
+    .topbar-workspace-actions details,
+    .csms-topbar-actions details {
+        list-style: none !important;
+        list-style-type: none !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+    }
+
+    .topbar-workspace-actions summary::marker,
+    .topbar-workspace-actions summary::-webkit-details-marker,
+    .csms-topbar-actions summary::marker,
+    .csms-topbar-actions summary::-webkit-details-marker,
+    details > summary::marker,
+    details > summary::-webkit-details-marker {
+        content: "" !important;
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+        font-size: 0 !important;
+        color: transparent !important;
+    }
+
+    .topbar-workspace-actions summary::after,
+    .csms-topbar-actions summary::after {
+        content: "" !important;
+        display: none !important;
+    }
+
+    .topbar-workspace-actions a,
+    .topbar-workspace-actions button,
+    .topbar-workspace-actions summary,
+    .csms-topbar-actions a,
+    .csms-topbar-actions button,
+    .csms-topbar-actions summary {
+        opacity: 1 !important;
+        visibility: visible !important;
+        color: #111827 !important;
+        background: #e5e7eb !important;
+    }
+
+    .topbar-workspace-actions .workspace-message-search-link,
+    .csms-topbar-actions .workspace-message-search-link {
+        background: #dbeafe !important;
+        color: #1d4ed8 !important;
+    }
+
+    .topbar-workspace-actions a[href*="AdminMembershipManagement"],
+    .topbar-workspace-actions .membership-management-link,
+    .csms-topbar-actions a[href*="AdminMembershipManagement"],
+    .csms-topbar-actions .membership-management-link {
+        background: #eef2ff !important;
+        color: #3730a3 !important;
+    }
+
+    .topbar-workspace-actions a[href*="DeleteWorkspace"],
+    .topbar-workspace-actions button[name*="Delete"],
+    .csms-topbar-actions a[href*="DeleteWorkspace"],
+    .csms-topbar-actions button[name*="Delete"] {
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+    }
+
+    /* csms167-remove-topbar-dots-final */
+    #topbarWorkspaceActions > *::before,
+    #topbarWorkspaceActions > *::after,
+    #csmsTopbarActions > *::before,
+    #csmsTopbarActions > *::after,
+    .topbar-workspace-actions > *::before,
+    .topbar-workspace-actions > *::after,
+    .csms-topbar-actions > *::before,
+    .csms-topbar-actions > *::after,
+    .workspace-message-search-entry::before,
+    .workspace-message-search-entry::after,
+    .workspace-access-request-entry::before,
+    .workspace-access-request-entry::after {
+        content: none !important;
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+        font-size: 0 !important;
+    }
+
+    #topbarWorkspaceActions summary::marker,
+    #topbarWorkspaceActions summary::-webkit-details-marker,
+    #csmsTopbarActions summary::marker,
+    #csmsTopbarActions summary::-webkit-details-marker,
+    .topbar-workspace-actions summary::marker,
+    .topbar-workspace-actions summary::-webkit-details-marker,
+    .csms-topbar-actions summary::marker,
+    .csms-topbar-actions summary::-webkit-details-marker {
+        content: "" !important;
+        display: none !important;
+        font-size: 0 !important;
+        color: transparent !important;
+    }
+
+    #topbarWorkspaceActions details,
+    #topbarWorkspaceActions summary,
+    #csmsTopbarActions details,
+    #csmsTopbarActions summary,
+    .topbar-workspace-actions details,
+    .topbar-workspace-actions summary,
+    .csms-topbar-actions details,
+    .csms-topbar-actions summary {
+        list-style: none !important;
+        list-style-type: none !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+    }
+
+    /* csms167-topbar-li-marker-fix */
+    #topbarWorkspaceActions ul,
+    #topbarWorkspaceActions li,
+    #csmsTopbarActions ul,
+    #csmsTopbarActions li,
+    .topbar-workspace-actions ul,
+    .topbar-workspace-actions li,
+    .csms-topbar-actions ul,
+    .csms-topbar-actions li {
+        list-style: none !important;
+        list-style-type: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #topbarWorkspaceActions li::marker,
+    #csmsTopbarActions li::marker,
+    .topbar-workspace-actions li::marker,
+    .csms-topbar-actions li::marker {
+        content: "" !important;
+        display: none !important;
+        font-size: 0 !important;
+        color: transparent !important;
+    }
+
+    #topbarWorkspaceActions li,
+    #csmsTopbarActions li,
+    .topbar-workspace-actions li,
+    .csms-topbar-actions li {
+        display: inline-flex !important;
+        align-items: center !important;
+    }
+
+    /* csms167-static-topbar-final */
+    .workspace-command-bar,
+    .sidebar > .create-workspace-section,
+    .sidebar > .workspace-switcher,
+    .sidebar > .workspace-access-request-entry,
+    .sidebar > .workspace-message-search-entry,
+    .sidebar > ul[aria-label="Workspace management"],
+    .sidebar > section[aria-label="Rename workspace"],
+    .sidebar > #deleteWorkspaceConfirmation {
+        display: none !important;
+    }
+
+    .app-shell {
+        width: 100vw;
+        max-width: none;
+        height: calc(100vh - 52px);
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .sidebar {
+        height: 100%;
+        border-radius: 0;
+    }
+
+    .chat-area {
+        max-width: none;
+        min-width: 0;
+    }
+
+
+    /* csms167-no-runtime-mover-final */
+    .workspace-command-bar,
+    .sidebar > .create-workspace-section,
+    .sidebar > .workspace-switcher,
+    .sidebar > .workspace-access-request-entry,
+    .sidebar > .workspace-message-search-entry,
+    .sidebar > ul[aria-label="Workspace management"],
+    .sidebar > section[aria-label="Rename workspace"],
+    .sidebar > #deleteWorkspaceConfirmation {
+        display: none !important;
+    }
+
+    .topbar-workspace-actions ul,
+    .topbar-workspace-actions li {
+        list-style: none !important;
+        list-style-type: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .topbar-workspace-actions li::marker,
+    .topbar-workspace-actions summary::marker,
+    .topbar-workspace-actions summary::-webkit-details-marker {
+        content: "" !important;
+        display: none !important;
+        font-size: 0 !important;
+        color: transparent !important;
+    }
+
+    .topbar-workspace-actions details,
+    .topbar-workspace-actions summary {
+        list-style: none !important;
+        list-style-type: none !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+    }
+
+    .csms167-attach-mode-file-area {
+        flex: 1 1 auto;
+        min-height: 74px;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: none;
+        align-items: center;
+        gap: 12px;
+        background: #ffffff;
+    }
+
+    .csms167-attach-mode-active .csms167-attach-mode-file-area {
+        display: flex;
+    }
+
+    .csms167-attach-mode-active textarea.message-input {
+        display: none !important;
+    }
+
+    .csms167-file-picker-label {
+        border-radius: 10px;
+        padding: 9px 13px;
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .csms167-file-picker-label:hover {
+        background: #d1d5db;
+    }
+
+    .csms167-file-name {
+        color: #374151;
+        overflow-wrap: anywhere;
+    }
+
+    .csms167-file-name-error {
+        color: #991b1b;
+        font-weight: 800;
+    }
+
+    .attachment-composer-panel,
+    .attachment-composer-panel[open] {
+        display: none !important;
+    }
+
+    .inline-attach-file-button {
+        flex: 0 0 auto;
+        min-height: 42px;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 14px;
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        align-self: stretch;
+    }
+
+    .inline-attach-file-button:hover {
+        background: #d1d5db;
+    }
+
+    .inline-attach-file-button .attach-icon {
+        margin-right: 6px;
+    }
+
+
+
+    /* csms167-attach-fix-final */
+    .csms167-attach-mode-file-area {
+        flex: 1 1 auto;
+        min-height: 74px;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: none;
+        align-items: center;
+        gap: 12px;
+        background: #ffffff;
+    }
+
+    .csms167-attach-mode-active .csms167-attach-mode-file-area {
+        display: flex;
+    }
+
+    .csms167-attach-mode-active textarea.message-input {
+        display: none !important;
+    }
+
+    .csms167-file-picker-label {
+        border-radius: 10px;
+        padding: 9px 13px;
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .csms167-file-picker-label:hover {
+        background: #d1d5db;
+    }
+
+    .csms167-file-name {
+        color: #374151;
+        overflow-wrap: anywhere;
+    }
+
+    .csms167-file-name-error {
+        color: #991b1b;
+        font-weight: 800;
+    }
+
+    .visually-hidden-file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .attachment-composer-panel,
+    .attachment-composer-panel[open] {
+        display: none !important;
+    }
+
+    .inline-attach-file-button {
+        flex: 0 0 auto;
+        min-height: 42px;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 14px;
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        align-self: stretch;
+    }
+
+    .inline-attach-file-button:hover {
+        background: #d1d5db;
+    }
+
+    .inline-attach-file-button .attach-icon {
+        margin-right: 6px;
+    }
+
+
+
+    /* csms167-attach-stable-no-flicker */
+    .composer-row {
+        min-height: 74px;
+        align-items: stretch;
+    }
+
+    .inline-attach-file-button {
+        width: 132px;
+        min-width: 132px;
+        max-width: 132px;
+        justify-content: center;
+    }
+
+    .send-button {
+        min-width: 86px;
+    }
+
+    .message-input {
+        min-height: 74px;
+    }
+
+    .csms167-attach-mode-file-area {
+        min-height: 74px;
+        box-sizing: border-box;
+    }
+
+    .csms167-attach-mode-file-area,
+    .message-input {
+        transition: none !important;
+    }
+
+
+    /* csms167-write-message-button-fix */
+    .inline-attach-file-button {
+        width: 170px !important;
+        min-width: 170px !important;
+        max-width: 170px !important;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .inline-attach-file-button .attach-icon {
+        flex: 0 0 auto;
+        margin-right: 0 !important;
+    }
+
+    .inline-attach-file-button span:last-child {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+
+    /* csms167-char-counter-create-channel-gap-fix */
+    .message-composer,
+    .composer-row {
+        position: relative !important;
+    }
+
+    .message-input {
+        padding-bottom: 30px !important;
+    }
+
+    #charCounter {
+        display: inline-block !important;
+        position: absolute !important;
+        right: 112px !important;
+        bottom: 8px !important;
+        z-index: 5 !important;
+        color: #94a3b8 !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 999px !important;
+        padding: 2px 8px !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1.25 !important;
+        pointer-events: none !important;
+        white-space: nowrap !important;
+    }
+
+    .csms167-attach-mode-active #charCounter {
+        display: none !important;
+    }
+
+    .sidebar {
+        justify-content: flex-start !important;
+    }
+
+    .sidebar .channel-list {
+        flex: 0 0 auto !important;
+        margin-top: 8px !important;
+        margin-bottom: 8px !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    .sidebar .channel-list li {
+        margin-bottom: 8px !important;
+    }
+
+    #createChannelForm[aria-hidden="true"],
+    .create-channel-form[aria-hidden="true"],
+    #createChannelForm[style*="display:none"],
+    .create-channel-form[style*="display:none"],
+    #createChannelForm[style*="display: none"],
+    .create-channel-form[style*="display: none"] {
+        display: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        max-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        overflow: hidden !important;
+    }
+
+    #createChannelForm,
+    .create-channel-form {
+        margin-top: 8px !important;
+        margin-bottom: 10px !important;
+    }
+
+    .channel-heading + .channel-list {
+        margin-top: 6px !important;
+    }
+
+
+    /* csms167-attach-validation-badge-final */
+    .composer-row {
+        position: relative !important;
+        min-height: 74px !important;
+        align-items: stretch !important;
+    }
+
+    .message-input {
+        min-height: 74px !important;
+        padding-bottom: 30px !important;
+    }
+
+    .inline-attach-file-button {
+        width: 170px !important;
+        min-width: 170px !important;
+        max-width: 170px !important;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 10px 14px !important;
+        background: #e5e7eb !important;
+        color: #111827 !important;
+        font-weight: 800 !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+        align-self: stretch !important;
+    }
+
+    .inline-attach-file-button:hover {
+        background: #d1d5db !important;
+    }
+
+    .inline-attach-file-button .attach-icon {
+        flex: 0 0 auto;
+        margin-right: 0 !important;
+    }
+
+    .inline-attach-file-button span:last-child {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .send-button {
+        min-width: 86px !important;
+    }
+
+    .csms167-attach-mode-file-area {
+        flex: 1 1 auto;
+        min-height: 74px;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: none;
+        align-items: center;
+        gap: 12px;
+        background: #ffffff;
+        box-sizing: border-box;
+    }
+
+    .csms167-attach-mode-active .csms167-attach-mode-file-area {
+        display: flex;
+    }
+
+    .csms167-attach-mode-active textarea.message-input {
+        display: none !important;
+    }
+
+    .csms167-file-picker-label {
+        border-radius: 10px;
+        padding: 9px 13px;
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .csms167-file-picker-label:hover {
+        background: #d1d5db;
+    }
+
+    .csms167-file-name {
+        color: #374151;
+        overflow-wrap: anywhere;
+    }
+
+    .csms167-file-name-error {
+        color: #991b1b;
+        font-weight: 800;
+    }
+
+    .visually-hidden-file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .attachment-composer-panel,
+    .attachment-composer-panel[open] {
+        display: none !important;
+    }
+
+    #charCounter {
+        display: inline-block !important;
+        position: absolute !important;
+        right: 112px !important;
+        bottom: 8px !important;
+        z-index: 5 !important;
+        color: #94a3b8 !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 999px !important;
+        padding: 2px 8px !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1.25 !important;
+        pointer-events: none !important;
+        white-space: nowrap !important;
+    }
+
+    .csms167-composer-validation-badge {
+        display: none;
+        position: absolute !important;
+        right: 300px !important;
+        bottom: 8px !important;
+        z-index: 6 !important;
+        max-width: min(470px, calc(100% - 470px)) !important;
+        color: #dc2626 !important;
+        background: rgba(255, 255, 255, 0.78) !important;
+        border: 1px solid rgba(254, 202, 202, 0.75) !important;
+        border-radius: 999px !important;
+        padding: 2px 8px !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        line-height: 1.25 !important;
+        pointer-events: none !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .csms167-composer-validation-badge:not(:empty) {
+        display: inline-block !important;
+    }
+
+    .csms167-attach-mode-active #charCounter,
+    .csms167-attach-mode-active .csms167-composer-validation-badge {
+        display: none !important;
+    }
+
+
+
+    /* csms167-message-input-autogrow */
+    .message-input {
+        resize: none !important;
+        overflow-y: hidden;
+        max-height: 35vh;
+        line-height: 1.45;
+    }
+
+    .composer-row {
+        align-items: stretch !important;
+    }
+
+    .composer-row .send-button,
+    .composer-row .inline-attach-file-button {
+        align-self: stretch !important;
+    }
+
+
+
+    /* csms167-final-validation-hide-autogrow */
+    .field-validation-error[data-valmsg-for="SendMessage.Message"],
+    span[data-valmsg-for="SendMessage.Message"],
+    .message-composer .field-validation-error,
+    .message-composer .message-validation-message {
+        display: none !important;
+    }
+
+    .composer-row {
+        align-items: stretch !important;
+    }
+
+    .message-input {
+        min-height: 74px !important;
+        max-height: 35vh !important;
+        resize: none !important;
+        overflow-y: hidden;
+        line-height: 1.45 !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-input.csms167-message-input-scroll {
+        overflow-y: auto !important;
+    }
+
+
+
+
+    /* csms167-composer-bottom-align-final */
+    .composer-row {
+        display: flex !important;
+        align-items: flex-end !important;
+        gap: 14px !important;
+        min-height: 74px !important;
+    }
+
+    .message-input {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-height: 74px !important;
+        max-height: 35vh !important;
+        resize: none !important;
+        box-sizing: border-box !important;
+        overflow-y: hidden;
+    }
+
+    .message-input.csms167-message-input-scroll {
+        overflow-y: auto !important;
+    }
+
+    .inline-attach-file-button {
+        flex: 0 0 170px !important;
+        width: 170px !important;
+        min-width: 170px !important;
+        max-width: 170px !important;
+        height: 74px !important;
+        min-height: 74px !important;
+        max-height: 74px !important;
+        align-self: flex-end !important;
+        box-sizing: border-box !important;
+    }
+
+    .send-button {
+        flex: 0 0 86px !important;
+        width: 86px !important;
+        min-width: 86px !important;
+        height: 74px !important;
+        min-height: 74px !important;
+        max-height: 74px !important;
+        align-self: flex-end !important;
+        box-sizing: border-box !important;
+    }
+
+    .csms167-attach-mode-file-area {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        height: 74px !important;
+        min-height: 74px !important;
+        max-height: 74px !important;
+        align-self: flex-end !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }
+
+    .composer-row,
+    .message-input,
+    .inline-attach-file-button,
+    .send-button,
+    .csms167-attach-mode-file-area {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .csms167-attach-mode-active .message-input {
+        display: none !important;
+    }
+
+    .csms167-attach-mode-active .csms167-attach-mode-file-area {
+        display: flex !important;
+    }
+
+
+
+    /* csms167-composer-repair-final */
+    .composer-row {
+        display: flex !important;
+        align-items: flex-end !important;
+        gap: 14px !important;
+        min-height: 74px !important;
+        position: relative !important;
+    }
+
+    .message-input {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-height: 74px !important;
+        max-height: 35vh !important;
+        resize: none !important;
+        box-sizing: border-box !important;
+        overflow-y: hidden !important;
+        line-height: 1.45 !important;
+        padding-bottom: 30px !important;
+    }
+
+    .message-input.csms167-message-input-scroll {
+        overflow-y: auto !important;
+    }
+
+    .inline-attach-file-button {
+        flex: 0 0 170px !important;
+        width: 170px !important;
+        min-width: 170px !important;
+        max-width: 170px !important;
+        height: 74px !important;
+        min-height: 74px !important;
+        max-height: 74px !important;
+        align-self: flex-end !important;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 10px 14px !important;
+        background: #e5e7eb !important;
+        color: #111827 !important;
+        font-weight: 800 !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+    }
+
+    .inline-attach-file-button:hover {
+        background: #d1d5db !important;
+    }
+
+    .inline-attach-file-button .attach-icon {
+        flex: 0 0 auto !important;
+        margin-right: 0 !important;
+    }
+
+    .send-button {
+        flex: 0 0 86px !important;
+        width: 86px !important;
+        min-width: 86px !important;
+        height: 74px !important;
+        min-height: 74px !important;
+        max-height: 74px !important;
+        align-self: flex-end !important;
+        box-sizing: border-box !important;
+    }
+
+    .csms167-attach-mode-file-area {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        height: 74px !important;
+        min-height: 74px !important;
+        max-height: 74px !important;
+        align-self: flex-end !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 12px !important;
+        padding: 12px 14px !important;
+        display: none;
+        align-items: center !important;
+        gap: 12px !important;
+        background: #ffffff !important;
+    }
+
+    .csms167-attach-mode-active .message-input {
+        display: none !important;
+    }
+
+    .csms167-attach-mode-active .csms167-attach-mode-file-area {
+        display: flex !important;
+    }
+
+    .csms167-file-picker-label {
+        border-radius: 10px !important;
+        padding: 9px 13px !important;
+        background: #e5e7eb !important;
+        color: #111827 !important;
+        font-weight: 800 !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+    }
+
+    .csms167-file-picker-label:hover {
+        background: #d1d5db !important;
+    }
+
+    .csms167-file-name {
+        color: #374151 !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    .csms167-file-name-error {
+        color: #991b1b !important;
+        font-weight: 800 !important;
+    }
+
+    .visually-hidden-file-input {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+
+    #charCounter {
+        display: inline-block !important;
+        position: absolute !important;
+        right: 112px !important;
+        bottom: 8px !important;
+        z-index: 5 !important;
+        color: #94a3b8 !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 999px !important;
+        padding: 2px 8px !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1.25 !important;
+        pointer-events: none !important;
+        white-space: nowrap !important;
+    }
+
+    .csms167-composer-validation-badge {
+        display: none;
+        position: absolute !important;
+        right: 300px !important;
+        bottom: 8px !important;
+        z-index: 6 !important;
+        max-width: min(470px, calc(100% - 470px)) !important;
+        color: #dc2626 !important;
+        background: rgba(255, 255, 255, 0.78) !important;
+        border: 1px solid rgba(254, 202, 202, 0.75) !important;
+        border-radius: 999px !important;
+        padding: 2px 8px !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        line-height: 1.25 !important;
+        pointer-events: none !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .csms167-composer-validation-badge:not(:empty) {
+        display: inline-block !important;
+    }
+
+    .csms167-attach-mode-active #charCounter,
+    .csms167-attach-mode-active .csms167-composer-validation-badge {
+        display: none !important;
+    }
+
+    .field-validation-error[data-valmsg-for="SendMessage.Message"],
+    span[data-valmsg-for="SendMessage.Message"],
+    .message-composer .field-validation-error,
+    .message-composer .message-validation-message {
+        display: none !important;
+    }
+
+    .attachment-composer-panel,
+    .attachment-composer-panel[open] {
+        display: none !important;
+    }
+
+    .composer-row,
+    .message-input,
+    .inline-attach-file-button,
+    .send-button,
+    .csms167-attach-mode-file-area {
+        transition: none !important;
+        animation: none !important;
+    }
+
+
+
+    /* csms167-composer-no-startup-flicker-final */
+    .composer-row {
+        display: flex !important;
+        align-items: flex-end !important;
+        gap: 14px !important;
+        min-height: 74px !important;
+        position: relative !important;
+    }
+
+    .message-input {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        height: 74px;
+        min-height: 74px !important;
+        max-height: 35vh !important;
+        resize: none !important;
+        box-sizing: border-box !important;
+        overflow-y: hidden !important;
+        line-height: 1.45 !important;
+        padding-bottom: 30px !important;
+    }
+
+    .message-input.csms167-message-input-scroll {
+        overflow-y: auto !important;
+    }
+
+    .inline-attach-file-button {
+        flex: 0 0 170px !important;
+        width: 170px !important;
+        min-width: 170px !important;
+        max-width: 170px !important;
+        height: 74px !important;
+        min-height: 74px !important;
+        max-height: 74px !important;
+        align-self: flex-end !important;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 10px 14px !important;
+        background: #e5e7eb !important;
+        color: #111827 !important;
+        font-weight: 800 !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+    }
+
+    .inline-attach-file-button:hover {
+        background: #d1d5db !important;
+    }
+
+    .send-button {
+        flex: 0 0 86px !important;
+        width: 86px !important;
+        min-width: 86px !important;
+        height: 74px !important;
+        min-height: 74px !important;
+        max-height: 74px !important;
+        align-self: flex-end !important;
+        box-sizing: border-box !important;
+    }
+
+    .csms167-attach-mode-file-area {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        height: 74px !important;
+        min-height: 74px !important;
+        max-height: 74px !important;
+        align-self: flex-end !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 12px !important;
+        padding: 12px 14px !important;
+        display: none;
+        align-items: center !important;
+        gap: 12px !important;
+        background: #ffffff !important;
+    }
+
+    .csms167-attach-mode-active .message-input {
+        display: none !important;
+    }
+
+    .csms167-attach-mode-active .csms167-attach-mode-file-area {
+        display: flex !important;
+    }
+
+    .csms167-file-picker-label {
+        border-radius: 10px !important;
+        padding: 9px 13px !important;
+        background: #e5e7eb !important;
+        color: #111827 !important;
+        font-weight: 800 !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+    }
+
+    .csms167-file-picker-label:hover {
+        background: #d1d5db !important;
+    }
+
+    .csms167-file-name {
+        color: #374151 !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    .csms167-file-name-error {
+        color: #991b1b !important;
+        font-weight: 800 !important;
+    }
+
+    .visually-hidden-file-input {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+
+    #charCounter {
+        display: inline-block !important;
+        position: absolute !important;
+        right: 112px !important;
+        bottom: 8px !important;
+        z-index: 5 !important;
+        color: #94a3b8 !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 999px !important;
+        padding: 2px 8px !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1.25 !important;
+        pointer-events: none !important;
+        white-space: nowrap !important;
+    }
+
+    .csms167-composer-validation-badge {
+        display: none;
+        position: absolute !important;
+        right: 300px !important;
+        bottom: 8px !important;
+        z-index: 6 !important;
+        max-width: min(470px, calc(100% - 470px)) !important;
+        color: #dc2626 !important;
+        background: rgba(255, 255, 255, 0.78) !important;
+        border: 1px solid rgba(254, 202, 202, 0.75) !important;
+        border-radius: 999px !important;
+        padding: 2px 8px !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        line-height: 1.25 !important;
+        pointer-events: none !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .csms167-composer-validation-badge:not(:empty) {
+        display: inline-block !important;
+    }
+
+    .csms167-attach-mode-active #charCounter,
+    .csms167-attach-mode-active .csms167-composer-validation-badge {
+        display: none !important;
+    }
+
+    .field-validation-error[data-valmsg-for="SendMessage.Message"],
+    span[data-valmsg-for="SendMessage.Message"],
+    .message-composer .field-validation-error,
+    .message-composer .message-validation-message {
+        display: none !important;
+    }
+
+    .attachment-composer-panel,
+    .attachment-composer-panel[open] {
+        display: none !important;
+    }
+
+    .composer-row,
+    .message-input,
+    .inline-attach-file-button,
+    .send-button,
+    .csms167-attach-mode-file-area {
+        transition: none !important;
+        animation: none !important;
+    }
+
+
+
+
+    /* csms167-composer-top-controls-final */
+    .message-composer {
+        position: static !important;
+        padding-top: 0 !important;
+    }
+
+    .message-composer > label,
+    .message-composer label[for="SendMessage_Message"],
+    .message-composer .message-composer-label {
+        position: static !important;
+        left: auto !important;
+        right: auto !important;
+        top: auto !important;
+        bottom: auto !important;
+        display: block !important;
+        margin: 0 0 8px 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        color: #111827 !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        pointer-events: auto !important;
+    }
+
+    .composer-row {
+        display: flex !important;
+        align-items: flex-start !important;
+        gap: 14px !important;
+        min-height: 74px !important;
+        position: relative !important;
+    }
+
+    .composer-row > .inline-attach-file-button,
+    .composer-row > .send-button {
+        align-self: flex-start !important;
+        margin-top: 0 !important;
+        margin-bottom: auto !important;
+    }
+
+    .composer-row > .message-input,
+    .composer-row > .csms167-attach-mode-file-area {
+        align-self: flex-start !important;
+    }
+
+
+    /* csms167-wide-message-composer-final */
+    .message-composer {
+        width: calc(100% - 48px) !important;
+        max-width: none !important;
+        margin-left: 24px !important;
+        margin-right: 24px !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-composer form,
+    .message-composer .composer-row {
+        width: 100% !important;
+        max-width: none !important;
+        box-sizing: border-box !important;
+    }
+
+    .composer-row > .message-input,
+    .composer-row > .csms167-attach-mode-file-area {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+
+    @@media (max-width: 900px) {
+        .message-composer {
+            width: calc(100% - 24px) !important;
+            margin-left: 12px !important;
+            margin-right: 12px !important;
+        }
+    }
+
+
+    /* csms167-message-card-action-polish-final */
+
+    /* Attachment action buttons: make Open/download and Delete file look like real buttons. */
+    .message-attachments a,
+    .message-attachment-card a,
+    .attachment-card a,
+    .file-attachment-card a {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 32px !important;
+        border-radius: 10px !important;
+        padding: 7px 11px !important;
+        background: #dbeafe !important;
+        color: #1d4ed8 !important;
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        text-decoration: none !important;
+        line-height: 1.1 !important;
+        margin-right: 8px !important;
+        margin-top: 8px !important;
+    }
+
+    .message-attachments a:hover,
+    .message-attachment-card a:hover,
+    .attachment-card a:hover,
+    .file-attachment-card a:hover {
+        background: #bfdbfe !important;
+        color: #1e40af !important;
+        text-decoration: none !important;
+    }
+
+    .message-attachments form,
+    .message-attachment-card form,
+    .attachment-card form,
+    .file-attachment-card form {
+        display: inline-flex !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .message-attachments button,
+    .message-attachment-card button,
+    .attachment-card button,
+    .file-attachment-card button,
+    .message-attachments input[type="submit"],
+    .message-attachment-card input[type="submit"],
+    .attachment-card input[type="submit"],
+    .file-attachment-card input[type="submit"] {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 32px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 7px 11px !important;
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        text-decoration: none !important;
+        line-height: 1.1 !important;
+        cursor: pointer !important;
+        margin-top: 8px !important;
+    }
+
+    .message-attachments button:hover,
+    .message-attachment-card button:hover,
+    .attachment-card button:hover,
+    .file-attachment-card button:hover,
+    .message-attachments input[type="submit"]:hover,
+    .message-attachment-card input[type="submit"]:hover,
+    .attachment-card input[type="submit"]:hover,
+    .file-attachment-card input[type="submit"]:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+    /* Keep attachment preview images normal; do not make image links look like giant buttons. */
+    .message-attachments a:has(img),
+    .message-attachment-card a:has(img),
+    .attachment-card a:has(img),
+    .file-attachment-card a:has(img) {
+        display: inline-block !important;
+        background: transparent !important;
+        padding: 0 !important;
+        border-radius: 10px !important;
+        margin: 8px 0 0 0 !important;
+    }
+
+    /* Hide normal message edit/delete actions until hover/focus. */
+    .message-card .message-actions,
+    .message-card .message-action-row,
+    .message-card .message-controls,
+    .message-card .message-button-row,
+    .message-card .message-edit-delete-actions {
+        max-height: 0 !important;
+        opacity: 0 !important;
+        overflow: hidden !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        transform: translateY(-4px) !important;
+        pointer-events: none !important;
+    }
+
+    .message-card:hover .message-actions,
+    .message-card:focus-within .message-actions,
+    .message-card:hover .message-action-row,
+    .message-card:focus-within .message-action-row,
+    .message-card:hover .message-controls,
+    .message-card:focus-within .message-controls,
+    .message-card:hover .message-button-row,
+    .message-card:focus-within .message-button-row,
+    .message-card:hover .message-edit-delete-actions,
+    .message-card:focus-within .message-edit-delete-actions {
+        max-height: 60px !important;
+        opacity: 1 !important;
+        margin-top: 12px !important;
+        padding-top: 0 !important;
+        transform: translateY(0) !important;
+        pointer-events: auto !important;
+    }
+
+    .message-card .message-actions *,
+    .message-card .message-action-row *,
+    .message-card .message-controls *,
+    .message-card .message-button-row *,
+    .message-card .message-edit-delete-actions * {
+        pointer-events: inherit !important;
+    }
+
+    /* Fallback for current Edit/Delete buttons if they are direct child forms/buttons without a wrapper. */
+    .message-card > form[action*="EditMessage"],
+    .message-card > form[action*="DeleteMessage"],
+    .message-card form.message-edit-form,
+    .message-card form.message-delete-form {
+        max-height: 0 !important;
+        opacity: 0 !important;
+        overflow: hidden !important;
+        margin-top: 0 !important;
+        pointer-events: none !important;
+    }
+
+    .message-card:hover > form[action*="EditMessage"],
+    .message-card:focus-within > form[action*="EditMessage"],
+    .message-card:hover > form[action*="DeleteMessage"],
+    .message-card:focus-within > form[action*="DeleteMessage"],
+    .message-card:hover form.message-edit-form,
+    .message-card:focus-within form.message-edit-form,
+    .message-card:hover form.message-delete-form,
+    .message-card:focus-within form.message-delete-form {
+        max-height: 60px !important;
+        opacity: 1 !important;
+        margin-top: 12px !important;
+        pointer-events: auto !important;
+    }
+
+    /* Make normal message action buttons consistent when visible. */
+    .message-card .message-actions button,
+    .message-card .message-actions a,
+    .message-card .message-action-row button,
+    .message-card .message-action-row a,
+    .message-card .message-controls button,
+    .message-card .message-controls a,
+    .message-card .message-button-row button,
+    .message-card .message-button-row a,
+    .message-card .message-edit-delete-actions button,
+    .message-card .message-edit-delete-actions a {
+        border-radius: 10px !important;
+        padding: 7px 11px !important;
+        min-height: 32px !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+    }
+
+    /* Keep file attachment actions visible even inside message card hover rules. */
+    .message-card .message-attachments,
+    .message-card .message-attachments *,
+    .message-card .message-attachment-card,
+    .message-card .message-attachment-card *,
+    .message-card .attachment-card,
+    .message-card .attachment-card *,
+    .message-card .file-attachment-card,
+    .message-card .file-attachment-card * {
+        max-height: none !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+    }
+
+
+
+    /* csms167-message-attachment-hover-actions-final */
+
+    /* Shared action-button style for normal message actions and attachment actions. */
+    .message-card .message-actions button,
+    .message-card .message-actions a,
+    .message-card .message-action-row button,
+    .message-card .message-action-row a,
+    .message-card .message-controls button,
+    .message-card .message-controls a,
+    .message-card .message-button-row button,
+    .message-card .message-button-row a,
+    .message-card .message-edit-delete-actions button,
+    .message-card .message-edit-delete-actions a,
+    .message-attachments a:not(:has(img)),
+    .message-attachment-card a:not(:has(img)),
+    .attachment-card a:not(:has(img)),
+    .file-attachment-card a:not(:has(img)),
+    .message-attachments button,
+    .message-attachment-card button,
+    .attachment-card button,
+    .file-attachment-card button,
+    .message-attachments input[type="submit"],
+    .message-attachment-card input[type="submit"],
+    .attachment-card input[type="submit"],
+    .file-attachment-card input[type="submit"] {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 32px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 7px 11px !important;
+        background: #e5e7eb !important;
+        color: #111827 !important;
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        line-height: 1.1 !important;
+        text-decoration: none !important;
+        cursor: pointer !important;
+        margin-right: 8px !important;
+        margin-top: 8px !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-actions button:hover,
+    .message-card .message-actions a:hover,
+    .message-card .message-action-row button:hover,
+    .message-card .message-action-row a:hover,
+    .message-card .message-controls button:hover,
+    .message-card .message-controls a:hover,
+    .message-card .message-button-row button:hover,
+    .message-card .message-button-row a:hover,
+    .message-card .message-edit-delete-actions button:hover,
+    .message-card .message-edit-delete-actions a:hover,
+    .message-attachments a:not(:has(img)):hover,
+    .message-attachment-card a:not(:has(img)):hover,
+    .attachment-card a:not(:has(img)):hover,
+    .file-attachment-card a:not(:has(img)):hover {
+        background: #d1d5db !important;
+        color: #111827 !important;
+        text-decoration: none !important;
+    }
+
+    /* Danger style for delete-like actions. */
+    .message-card button.delete-message-button,
+    .message-card button.message-delete-button,
+    .message-card .delete-button,
+    .message-card .danger-button,
+    .message-card form[action*="Delete"] button,
+    .message-card form[action*="Delete"] input[type="submit"],
+    .message-attachments form[action*="Delete"] button,
+    .message-attachment-card form[action*="Delete"] button,
+    .attachment-card form[action*="Delete"] button,
+    .file-attachment-card form[action*="Delete"] button,
+    .message-attachments button[name*="delete" i],
+    .message-attachment-card button[name*="delete" i],
+    .attachment-card button[name*="delete" i],
+    .file-attachment-card button[name*="delete" i] {
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+    }
+
+    .message-card button.delete-message-button:hover,
+    .message-card button.message-delete-button:hover,
+    .message-card .delete-button:hover,
+    .message-card .danger-button:hover,
+    .message-card form[action*="Delete"] button:hover,
+    .message-card form[action*="Delete"] input[type="submit"]:hover,
+    .message-attachments form[action*="Delete"] button:hover,
+    .message-attachment-card form[action*="Delete"] button:hover,
+    .attachment-card form[action*="Delete"] button:hover,
+    .file-attachment-card form[action*="Delete"] button:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+    /* Do not make image thumbnail links look like buttons. */
+    .message-attachments a:has(img),
+    .message-attachment-card a:has(img),
+    .attachment-card a:has(img),
+    .file-attachment-card a:has(img) {
+        display: inline-block !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 8px 0 0 0 !important;
+        border-radius: 10px !important;
+    }
+
+    /* Normal message action area: hidden by default, expands only on hover/focus.
+       Large max-height prevents edit/delete forms or confirmations from being clipped. */
+    .message-card .message-actions,
+    .message-card .message-action-row,
+    .message-card .message-controls,
+    .message-card .message-button-row,
+    .message-card .message-edit-delete-actions {
+        max-height: 0 !important;
+        opacity: 0 !important;
+        overflow: hidden !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        pointer-events: none !important;
+    }
+
+    .message-card:hover .message-actions,
+    .message-card:focus-within .message-actions,
+    .message-card:hover .message-action-row,
+    .message-card:focus-within .message-action-row,
+    .message-card:hover .message-controls,
+    .message-card:focus-within .message-controls,
+    .message-card:hover .message-button-row,
+    .message-card:focus-within .message-button-row,
+    .message-card:hover .message-edit-delete-actions,
+    .message-card:focus-within .message-edit-delete-actions {
+        max-height: 420px !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        margin-top: 12px !important;
+        pointer-events: auto !important;
+    }
+
+    /* Direct-form fallback for current edit/delete forms if they are not wrapped. */
+    .message-card > form[action*="EditMessage"],
+    .message-card > form[action*="DeleteMessage"],
+    .message-card form.message-edit-form,
+    .message-card form.message-delete-form {
+        max-height: 0 !important;
+        opacity: 0 !important;
+        overflow: hidden !important;
+        margin-top: 0 !important;
+        pointer-events: none !important;
+    }
+
+    .message-card:hover > form[action*="EditMessage"],
+    .message-card:focus-within > form[action*="EditMessage"],
+    .message-card:hover > form[action*="DeleteMessage"],
+    .message-card:focus-within > form[action*="DeleteMessage"],
+    .message-card:hover form.message-edit-form,
+    .message-card:focus-within form.message-edit-form,
+    .message-card:hover form.message-delete-form,
+    .message-card:focus-within form.message-delete-form {
+        max-height: 420px !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        margin-top: 12px !important;
+        pointer-events: auto !important;
+    }
+
+    /* Attachment actions: hidden until the attachment card/area is hovered or focused. */
+    .message-attachments a:not(:has(img)),
+    .message-attachment-card a:not(:has(img)),
+    .attachment-card a:not(:has(img)),
+    .file-attachment-card a:not(:has(img)),
+    .message-attachments form,
+    .message-attachment-card form,
+    .attachment-card form,
+    .file-attachment-card form {
+        max-height: 0 !important;
+        opacity: 0 !important;
+        overflow: hidden !important;
+        margin-top: 0 !important;
+        pointer-events: none !important;
+    }
+
+    .message-attachments:hover a:not(:has(img)),
+    .message-attachments:focus-within a:not(:has(img)),
+    .message-attachment-card:hover a:not(:has(img)),
+    .message-attachment-card:focus-within a:not(:has(img)),
+    .attachment-card:hover a:not(:has(img)),
+    .attachment-card:focus-within a:not(:has(img)),
+    .file-attachment-card:hover a:not(:has(img)),
+    .file-attachment-card:focus-within a:not(:has(img)),
+    .message-attachments:hover form,
+    .message-attachments:focus-within form,
+    .message-attachment-card:hover form,
+    .message-attachment-card:focus-within form,
+    .attachment-card:hover form,
+    .attachment-card:focus-within form,
+    .file-attachment-card:hover form,
+    .file-attachment-card:focus-within form {
+        max-height: 60px !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        margin-top: 8px !important;
+        pointer-events: auto !important;
+    }
+
+    .message-attachments form,
+    .message-attachment-card form,
+    .attachment-card form,
+    .file-attachment-card form {
+        display: inline-flex !important;
+        margin-right: 8px !important;
+        padding: 0 !important;
+    }
+
+    /* Do not hide the attachment card itself or preview content. */
+    .message-card .message-attachments,
+    .message-card .message-attachment-card,
+    .message-card .attachment-card,
+    .message-card .file-attachment-card {
+        max-height: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        pointer-events: auto !important;
+    }
+
+
+
+    /* csms167-normal-message-edit-delete-polish-final */
+
+    .message-card .message-actions {
+        width: 100% !important;
+        align-items: flex-start !important;
+        gap: 8px 10px !important;
+    }
+
+    .message-card .message-actions.csms167-has-open-panel {
+        width: 100% !important;
+        max-height: 520px !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        margin-top: 12px !important;
+        pointer-events: auto !important;
+    }
+
+    .message-card .message-actions.csms167-has-open-panel .message-action-panel:not([open]) {
+        display: none !important;
+    }
+
+    .message-card .message-action-panel[open] {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .message-card .message-action-panel[open] > summary.message-action-button {
+        display: inline-flex !important;
+        margin-bottom: 8px !important;
+    }
+
+    .message-card .message-action-panel[open] .message-edit-form {
+        display: flex !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        gap: 10px !important;
+        align-items: flex-start !important;
+        flex-wrap: nowrap !important;
+        margin-top: 0 !important;
+        pointer-events: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card textarea.message-edit-input {
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 52px !important;
+        max-height: 116px !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 12px !important;
+        padding: 10px 12px !important;
+        font-family: "Segoe UI", Arial, sans-serif !important;
+        font-size: 14px !important;
+        line-height: 1.45 !important;
+        resize: none !important;
+        overflow-y: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card textarea.message-edit-input.csms167-edit-scroll {
+        overflow-y: auto !important;
+    }
+
+    .message-card .message-edit-form .message-action-button {
+        flex: 0 0 auto !important;
+        min-width: 70px !important;
+        min-height: 38px !important;
+    }
+
+    .message-card .message-delete-confirmation-inline {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        margin-top: 0 !important;
+    }
+
+    .message-card .message-delete-confirmation-inline form.message-delete-form {
+        display: inline-flex !important;
+        max-height: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        margin-top: 0 !important;
+        pointer-events: auto !important;
+    }
+
+    .message-card .message-action-panel[open] .message-delete-confirmation-inline {
+        display: block !important;
+    }
+
+    .message-card .message-action-panel[open] .message-confirm-delete-button {
+        min-height: 38px !important;
+        border-radius: 10px !important;
+        padding: 8px 12px !important;
+        font-weight: 800 !important;
+    }
+
+
+
+    /* csms167-message-card-hover-width-fix-final */
+
+    /* Keep message cards stretched to the existing message-list width.
+       Hover action content may grow vertically, but should not change card width. */
+    .message-list {
+        align-items: stretch !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-list > .message-card,
+    .message-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        align-self: stretch !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card,
+    .message-card * {
+        box-sizing: border-box !important;
+    }
+
+    /* Contain the hover action row inside the card instead of letting it widen the card. */
+    .message-card .message-actions,
+    .message-card .message-action-row,
+    .message-card .message-controls,
+    .message-card .message-button-row,
+    .message-card .message-edit-delete-actions {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        box-sizing: border-box !important;
+        overflow-x: clip !important;
+    }
+
+    /* Closed Edit/Delete panels should behave like small buttons, not full-width blocks. */
+    .message-card .message-action-panel:not([open]) {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        max-width: max-content !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Once a panel is opened, only then allow it to use full card width for the form/confirmation. */
+    .message-card .message-action-panel[open] {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-action-panel[open] > summary.message-action-button {
+        width: max-content !important;
+        max-width: 100% !important;
+    }
+
+    .message-card .message-edit-form,
+    .message-card form.message-edit-form,
+    .message-card .message-delete-confirmation-inline,
+    .message-card form.message-delete-form {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card textarea.message-edit-input,
+    .message-card .message-edit-input {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+
+    /* csms167-open-message-action-no-width-jump-final */
+    .message-card {
+        overflow-x: hidden !important;
+    }
+
+    .message-card .message-actions.csms167-has-open-panel,
+    .message-card .message-action-panel[open],
+    .message-card .message-action-panel[open] *,
+    .message-card .message-edit-form,
+    .message-card .message-delete-confirmation-inline {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-action-panel[open] {
+        overflow-x: hidden !important;
+    }
+
+    .message-card .message-action-panel[open] .message-edit-form {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        gap: 10px !important;
+        align-items: start !important;
+        width: 100% !important;
+        overflow-x: hidden !important;
+    }
+
+    .message-card .message-action-panel[open] textarea.message-edit-input {
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        grid-column: 1 / 2 !important;
+    }
+
+    .message-card .message-action-panel[open] .message-edit-form .message-action-button,
+    .message-card .message-action-panel[open] .message-edit-form button {
+        grid-column: 2 / 3 !important;
+        max-width: 100% !important;
+        white-space: nowrap !important;
+    }
+
+    .message-card .message-delete-confirmation-inline {
+        overflow-x: hidden !important;
+    }
+
+
+
+    /* csms167-stable-message-scrollbar-gutter-final */
+
+    /* Opening edit/delete panels can make the message area taller.
+       Reserve scrollbar space so the whole message column does not shift left/right. */
+    .chat-area,
+    .message-list,
+    .messages-list,
+    .message-history,
+    .messages-panel,
+    main {
+        scrollbar-gutter: stable !important;
+    }
+
+    .message-list,
+    .messages-list,
+    .message-history {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+    }
+
+    /* Keep the action panel contained without shrinking it to 95%. */
+    .message-card .message-actions.csms167-has-open-panel,
+    .message-card .message-action-panel[open],
+    .message-card .message-action-panel[open] .message-edit-form,
+    .message-card .message-delete-confirmation-inline {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+
+
+    /* csms167-attachment-action-confirmation-polish-final */
+
+    /* Keep image preview button/image clean and not styled like action buttons. */
+    .message-attachment-card .attachment-preview-button,
+    .message-attachments .attachment-preview-button {
+        display: inline-block !important;
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 8px 0 0 0 !important;
+        border-radius: 10px !important;
+        cursor: pointer !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        pointer-events: auto !important;
+    }
+
+    .message-attachment-card .attachment-preview-button:hover,
+    .message-attachments .attachment-preview-button:hover {
+        background: transparent !important;
+    }
+
+    .message-attachment-card .attachment-thumbnail,
+    .message-attachments .attachment-thumbnail {
+        display: block !important;
+        margin-top: 8px !important;
+        border-radius: 10px !important;
+    }
+
+    /* Attachment action row is hidden by default, like normal message actions. */
+    .message-card .message-attachments .message-attachment-card .message-attachment-actions {
+        display: flex !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+        flex-wrap: wrap !important;
+        width: 100% !important;
+        max-height: 0 !important;
+        opacity: 0 !important;
+        overflow: hidden !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        pointer-events: none !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachments .message-attachment-card:hover .message-attachment-actions,
+    .message-card .message-attachments .message-attachment-card:focus-within .message-attachment-actions,
+    .message-card .message-attachments .message-attachment-card.csms167-attachment-delete-open .message-attachment-actions {
+        max-height: 220px !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        margin-top: 10px !important;
+        pointer-events: auto !important;
+    }
+
+    /* Open/download and Delete file summary should look like the same button family. */
+    .message-card .message-attachment-actions > a,
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 32px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 7px 11px !important;
+        background: #e5e7eb !important;
+        color: #111827 !important;
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        line-height: 1.1 !important;
+        text-decoration: none !important;
+        cursor: pointer !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        list-style: none !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+    }
+
+    .message-card .message-attachment-actions > a:hover,
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary:hover {
+        background: #d1d5db !important;
+        color: #111827 !important;
+        text-decoration: none !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary::marker,
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary::-webkit-details-marker {
+        content: "" !important;
+        display: none !important;
+        font-size: 0 !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation {
+        display: inline-flex !important;
+        align-items: flex-start !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-height: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        pointer-events: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    /* When Delete file is opened, make it behave like a small confirmation panel. */
+    .message-card .message-attachment-actions .attachment-delete-confirmation[open] {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        gap: 8px !important;
+    }
+
+    .message-card .message-attachment-actions.csms167-attachment-delete-open > a {
+        display: none !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation[open] > summary {
+        width: max-content !important;
+        max-width: 100% !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-height: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        pointer-events: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation[open] .inline-attachment-delete-form {
+        display: inline-flex !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form button {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 32px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 7px 11px !important;
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        line-height: 1.1 !important;
+        cursor: pointer !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form button:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+    /* If delete confirmation is open, keep the attachment action area visible even if mouse leaves briefly. */
+    .message-card .message-attachment-card.csms167-attachment-delete-open {
+        overflow: visible !important;
+    }
+
+
+    /* csms167-attachment-action-row-align-final */
+    .message-card .message-attachment-actions {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        flex-wrap: wrap !important;
+    }
+
+    .message-card .message-attachment-actions > a,
+    .message-card .message-attachment-actions > .attachment-delete-confirmation,
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary {
+        align-self: center !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions > a,
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary {
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        line-height: 1 !important;
+        padding: 0 12px !important;
+        vertical-align: middle !important;
+    }
+
+    .message-card .message-attachment-actions > .attachment-delete-confirmation {
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation[open] {
+        height: auto !important;
+        max-height: none !important;
+        align-items: flex-start !important;
+    }
+
+    .message-card .message-attachment-actions > a:focus,
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary:focus {
+        outline: none !important;
+    }
+
+    .message-card .message-attachment-actions > a:focus-visible,
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary:focus-visible {
+        outline: 2px solid #2563eb !important;
+        outline-offset: 2px !important;
+    }
+
+    /* csms167-attachment-buttons-final-visual-fix */
+    .message-card .message-attachment-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+        line-height: 1 !important;
+    }
+
+    .message-card .message-attachment-actions > a,
+    .message-card .message-attachment-actions > .attachment-delete-confirmation {
+        display: inline-flex !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        line-height: 1 !important;
+        vertical-align: top !important;
+        align-self: flex-start !important;
+    }
+
+    .message-card .message-attachment-actions > a,
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        text-decoration: none !important;
+        box-sizing: border-box !important;
+        vertical-align: top !important;
+        transform: none !important;
+    }
+
+    .message-card .message-attachment-actions > a {
+        background: #e5e7eb !important;
+        color: #111827 !important;
+    }
+
+    .message-card .message-attachment-actions > a:hover {
+        background: #d1d5db !important;
+        color: #111827 !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary {
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary::marker,
+    .message-card .message-attachment-actions .attachment-delete-confirmation > summary::-webkit-details-marker {
+        content: "" !important;
+        display: none !important;
+        font-size: 0 !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation[open] {
+        height: auto !important;
+        min-height: 34px !important;
+        max-height: none !important;
+        align-items: flex-start !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation[open] > summary {
+        margin-bottom: 8px !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form button {
+        font-weight: 600 !important;
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+    }
+
+    /* csms167-attachment-summary-baseline-fix-final */
+    .message-attachment-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+        line-height: 0 !important;
+    }
+
+    .message-attachment-actions > a,
+    .message-attachment-actions > details.attachment-delete-confirmation {
+        display: block !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 0 !important;
+        vertical-align: top !important;
+        align-self: flex-start !important;
+        position: relative !important;
+        top: 0 !important;
+        transform: none !important;
+    }
+
+    .message-attachment-actions > a,
+    .message-attachment-actions > details.attachment-delete-confirmation > summary {
+        width: auto !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        border-radius: 10px !important;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        line-height: 34px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        vertical-align: top !important;
+        position: relative !important;
+        top: 0 !important;
+        transform: none !important;
+    }
+
+    .message-attachment-actions > details.attachment-delete-confirmation > summary {
+        list-style: none !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+    }
+
+    .message-attachment-actions > details.attachment-delete-confirmation > summary::marker,
+    .message-attachment-actions > details.attachment-delete-confirmation > summary::-webkit-details-marker {
+        display: none !important;
+        content: "" !important;
+    }
+
+    .message-attachment-actions > details.attachment-delete-confirmation[open] {
+        height: auto !important;
+        max-height: none !important;
+        line-height: normal !important;
+    }
+
+    .message-attachment-actions > details.attachment-delete-confirmation[open] > summary {
+        margin-bottom: 8px !important;
+    }
+
+
+    /* csms167-attachment-delete-button-convert-final */
+    .message-card .message-attachment-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+        line-height: 1 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions > a,
+    .message-card .message-attachment-actions .attachment-delete-toggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        text-decoration: none !important;
+        box-sizing: border-box !important;
+        vertical-align: top !important;
+        cursor: pointer !important;
+    }
+
+    .message-card .message-attachment-actions > a {
+        background: #e5e7eb !important;
+        color: #111827 !important;
+    }
+
+    .message-card .message-attachment-actions > a:hover {
+        background: #d1d5db !important;
+        color: #111827 !important;
+        text-decoration: none !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-toggle {
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-toggle:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation {
+        display: inline-flex !important;
+        flex: 0 0 auto !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 1 !important;
+        box-sizing: border-box !important;
+        vertical-align: top !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation.csms167-attachment-delete-open {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        gap: 8px !important;
+    }
+
+    .message-card .message-attachment-actions.csms167-attachment-delete-open > a {
+        display: none !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-height: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        pointer-events: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation.csms167-attachment-delete-open .inline-attachment-delete-form {
+        display: inline-flex !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form button {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 0 12px !important;
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form button:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+
+
+    /* csms167-direct-attachment-button-markup-final */
+    .message-card .message-attachment-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+        width: 100% !important;
+        line-height: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions > a,
+    .message-card .message-attachment-actions > .attachment-delete-confirmation {
+        display: inline-flex !important;
+        flex: 0 0 auto !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 0 !important;
+        vertical-align: top !important;
+        align-self: flex-start !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions > a,
+    .message-card .message-attachment-actions .attachment-delete-toggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        text-decoration: none !important;
+        cursor: pointer !important;
+        box-sizing: border-box !important;
+        vertical-align: top !important;
+        transform: none !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+    }
+
+    .message-card .message-attachment-actions > a {
+        background: #e5e7eb !important;
+        color: #111827 !important;
+    }
+
+    .message-card .message-attachment-actions > a:hover {
+        background: #d1d5db !important;
+        color: #111827 !important;
+        text-decoration: none !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-toggle {
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-toggle:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation.csms167-attachment-delete-open {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        gap: 8px !important;
+        line-height: 1 !important;
+    }
+
+    .message-card .message-attachment-actions.csms167-attachment-delete-open > a {
+        display: none !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-height: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        pointer-events: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation.csms167-attachment-delete-open .inline-attachment-delete-form {
+        display: inline-flex !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form button {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 0 12px !important;
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form button:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+
+
+    /* csms167-attachment-action-state-repair-final */
+
+    /* Hide the whole attachment action row by default.
+       This overrides older child-level rules that made buttons permanently visible. */
+    .message-card .message-attachment-card .message-attachment-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+        flex-wrap: wrap !important;
+        width: 100% !important;
+        max-height: 0 !important;
+        opacity: 0 !important;
+        overflow: hidden !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        pointer-events: none !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-card:hover .message-attachment-actions,
+    .message-card .message-attachment-card:focus-within .message-attachment-actions,
+    .message-card .message-attachment-card.csms167-attachment-delete-open .message-attachment-actions,
+    .message-card .message-attachment-actions.csms167-attachment-delete-open {
+        max-height: 220px !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        margin-top: 10px !important;
+        pointer-events: auto !important;
+    }
+
+    /* Keep Open/download visible when delete confirmation is NOT open. */
+    .message-card .message-attachment-actions:not(.csms167-attachment-delete-open) > a {
+        display: inline-flex !important;
+    }
+
+    /* Only hide Open/download while the delete confirmation is open. */
+    .message-card .message-attachment-actions.csms167-attachment-delete-open > a {
+        display: none !important;
+    }
+
+    .message-card .message-attachment-actions > a,
+    .message-card .message-attachment-actions .attachment-delete-toggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        text-decoration: none !important;
+        box-sizing: border-box !important;
+        vertical-align: top !important;
+        cursor: pointer !important;
+    }
+
+    .message-card .message-attachment-actions > a {
+        background: #e5e7eb !important;
+        color: #111827 !important;
+    }
+
+    .message-card .message-attachment-actions > a:hover {
+        background: #d1d5db !important;
+        color: #111827 !important;
+        text-decoration: none !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-toggle {
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-toggle:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation {
+        display: inline-flex !important;
+        flex: 0 0 auto !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 1 !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation.csms167-attachment-delete-open {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        gap: 8px !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-height: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        pointer-events: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation.csms167-attachment-delete-open .inline-attachment-delete-form {
+        display: inline-flex !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form button {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 0 12px !important;
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form button:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+
+
+    /* csms167-attachment-clean-normalized-actions-final */
+
+    .message-card .message-attachment-card .message-attachment-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+        flex-wrap: wrap !important;
+        width: 100% !important;
+        max-height: 0 !important;
+        opacity: 0 !important;
+        overflow: hidden !important;
+        margin-top: 0 !important;
+        padding: 0 !important;
+        line-height: 0 !important;
+        pointer-events: none !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-card:hover .message-attachment-actions,
+    .message-card .message-attachment-card:focus-within .message-attachment-actions,
+    .message-card .message-attachment-card.csms167-attachment-delete-open .message-attachment-actions,
+    .message-card .message-attachment-actions.csms167-attachment-delete-open {
+        max-height: 220px !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        margin-top: 10px !important;
+        pointer-events: auto !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-action-control {
+        display: inline-flex !important;
+        flex: 0 0 auto !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 0 !important;
+        vertical-align: top !important;
+        align-self: flex-start !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-action-button,
+    .message-card .message-attachment-actions .attachment-delete-toggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-family: "Segoe UI", Arial, sans-serif !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        text-decoration: none !important;
+        cursor: pointer !important;
+        box-sizing: border-box !important;
+        vertical-align: top !important;
+        transform: none !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-open-button {
+        background: #e5e7eb !important;
+        color: #111827 !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-open-button:hover {
+        background: #d1d5db !important;
+        color: #111827 !important;
+        text-decoration: none !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-toggle {
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-toggle:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+    .message-card .message-attachment-actions.csms167-attachment-delete-open .attachment-open-control {
+        display: none !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation.csms167-attachment-delete-open {
+        display: flex !important;
+        flex: 1 1 100% !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 34px !important;
+        max-height: none !important;
+        gap: 8px !important;
+        line-height: 1 !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-height: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        pointer-events: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions .attachment-delete-confirmation.csms167-attachment-delete-open .inline-attachment-delete-form {
+        display: inline-flex !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form button {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 0 12px !important;
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+        font-family: "Segoe UI", Arial, sans-serif !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .message-card .message-attachment-actions .inline-attachment-delete-form button:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+    /* Prevent old summary/details rules from affecting normalized rows. */
+    .message-card .message-attachment-actions summary,
+    .message-card .message-attachment-actions summary::marker,
+    .message-card .message-attachment-actions summary::-webkit-details-marker {
+        display: none !important;
+        content: "" !important;
+    }
+
+
+    /* csms167-full-height-sidebar-right-topbar-final */
+
+    /* Final app-shell layout:
+       sidebar owns the full left side from top to bottom,
+       topbar starts to the right of the sidebar. */
+    :root {
+        --csms167-sidebar-width: 280px;
+        --csms167-topbar-height: 52px;
+    }
+
+    html,
+    body {
+        height: 100% !important;
+        overflow: hidden !important;
+    }
+
+    body {
+        margin: 0 !important;
+        background: #f4f6f8 !important;
+    }
+
+    .app-topbar {
+        position: fixed !important;
+        top: 0 !important;
+        left: var(--csms167-sidebar-width) !important;
+        right: 0 !important;
+        width: auto !important;
+        height: var(--csms167-topbar-height) !important;
+        min-height: var(--csms167-topbar-height) !important;
+        max-height: var(--csms167-topbar-height) !important;
+        z-index: 80 !important;
+        box-sizing: border-box !important;
+        border-left: 1px solid #e5e7eb !important;
+    }
+
+    .app-shell {
+        width: 100vw !important;
+        max-width: none !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+    }
+
+    .sidebar {
+        flex: 0 0 var(--csms167-sidebar-width) !important;
+        width: var(--csms167-sidebar-width) !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+        max-height: 100vh !important;
+        border-radius: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .chat-area {
+        height: 100vh !important;
+        min-height: 100vh !important;
+        max-height: 100vh !important;
+        padding-top: var(--csms167-topbar-height) !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }
+
+    .chat-header {
+        flex: 0 0 auto !important;
+    }
+
+    #messageScrollContainer,
+    .message-scroll-container {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+    }
+
+    .composer-panel {
+        flex: 0 0 auto !important;
+    }
+
+    /* Make sure topbar content does not visually jump. */
+    .csms-topbar-actions,
+    .topbar-workspace-actions {
+        min-height: 38px !important;
+        align-items: center !important;
+    }
+
+    .csms-account-menu {
+        align-self: center !important;
+    }
+
+    /* Small screens: return to normal topbar-above layout. */
+    @@media (max-width: 900px) {
+        html,
+        body {
+            overflow: auto !important;
+        }
+
+        .app-topbar {
+            position: sticky !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            height: auto !important;
+            min-height: var(--csms167-topbar-height) !important;
+            max-height: none !important;
+            border-left: none !important;
+        }
+
+        .app-shell {
+            width: 100% !important;
+            height: auto !important;
+            min-height: calc(100vh - var(--csms167-topbar-height)) !important;
+            flex-direction: column !important;
+            overflow: visible !important;
+        }
+
+        .sidebar {
+            flex: 0 0 auto !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+        }
+
+        .chat-area {
+            height: auto !important;
+            min-height: 70vh !important;
+            max-height: none !important;
+            padding-top: 0 !important;
+            overflow: visible !important;
+        }
+    }
+
+    /* csms167-composer-unbold-labels-buttons-final */
+    .composer-label,
+    .message-composer > label,
+    .message-composer label[for="SendMessage_Message"],
+    .message-composer .message-composer-label {
+        font-weight: 500 !important;
+    }
+
+    .inline-attach-file-button,
+    .inline-attach-file-button span,
+    .csms167-file-picker-label {
+        font-weight: 500 !important;
+    }
+
+    .inline-attach-file-button .attach-icon {
+        font-weight: 400 !important;
+    }
+
+    /* csms167-topbar-unbold-buttons-final */
+    .app-topbar a,
+    .app-topbar button,
+    .app-topbar summary,
+    .app-topbar select,
+    .topbar-workspace-actions a,
+    .topbar-workspace-actions button,
+    .topbar-workspace-actions summary,
+    .topbar-workspace-actions select,
+    .csms-topbar-actions a,
+    .csms-topbar-actions button,
+    .csms-topbar-actions summary,
+    .csms-topbar-actions select,
+    .topbar-action-button,
+    .topbar-action-primary,
+    .topbar-action-search,
+    .topbar-action-admin,
+    .topbar-workspace-switcher select {
+        font-weight: 500 !important;
+    }
+
+    .csms-account-user {
+        font-weight: 600 !important;
+    }
+
+    .csms-account-role {
+        font-weight: 400 !important;
+    }
+
+
+    /* csms167-inline-sidebar-message-search-final */
+    .sidebar > .workspace-message-search-entry.inline-message-search-entry {
+        display: block !important;
+        margin-top: 14px !important;
+        margin-bottom: 16px !important;
+        flex: 0 0 auto !important;
+    }
+
+    .inline-message-search-toggle {
+        width: 100% !important;
+        border: none !important;
+        cursor: pointer !important;
+        text-align: left !important;
+        font-family: inherit !important;
+        font-weight: 500 !important;
+        box-sizing: border-box !important;
+    }
+
+    .inline-message-search-panel {
+        margin-top: 10px !important;
+        padding: 10px !important;
+        border: 1px solid rgba(148, 163, 184, 0.28) !important;
+        border-radius: 14px !important;
+        background: rgba(15, 23, 42, 0.22) !important;
+        box-sizing: border-box !important;
+    }
+
+    .inline-message-search-form {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+    }
+
+    .inline-message-search-input {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        border: 1px solid rgba(148, 163, 184, 0.45) !important;
+        border-radius: 10px !important;
+        padding: 9px 10px !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 13px !important;
+        font-family: "Segoe UI", Arial, sans-serif !important;
+        outline: none !important;
+    }
+
+    .inline-message-search-input:focus {
+        border-color: #60a5fa !important;
+        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18) !important;
+    }
+
+    .inline-message-search-submit {
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 9px 10px !important;
+        background: #2563eb !important;
+        color: #ffffff !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        cursor: pointer !important;
+    }
+
+    .inline-message-search-submit:hover {
+        background: #1d4ed8 !important;
+    }
+
+    .inline-message-search-status {
+        margin-top: 9px !important;
+        color: #cbd5e1 !important;
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    .inline-message-search-results {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        margin-top: 10px !important;
+        max-height: 230px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding-right: 4px !important;
+        box-sizing: border-box !important;
+    }
+
+    .inline-message-search-results::-webkit-scrollbar {
+        width: 7px !important;
+    }
+
+    .inline-message-search-results::-webkit-scrollbar-thumb {
+        background: rgba(203, 213, 225, 0.45) !important;
+        border-radius: 999px !important;
+    }
+
+    .inline-message-search-result {
+        display: block !important;
+        border: 1px solid rgba(96, 165, 250, 0.28) !important;
+        border-radius: 12px !important;
+        background: rgba(37, 99, 235, 0.16) !important;
+        padding: 9px 10px !important;
+        color: #dbeafe !important;
+        text-decoration: none !important;
+        box-sizing: border-box !important;
+    }
+
+    .inline-message-search-result:hover {
+        background: rgba(37, 99, 235, 0.28) !important;
+        text-decoration: none !important;
+    }
+
+    .inline-message-search-result-meta {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 5px !important;
+        margin-bottom: 5px !important;
+        color: #bfdbfe !important;
+        font-size: 11px !important;
+        line-height: 1.3 !important;
+    }
+
+    .inline-message-search-result-snippet {
+        color: #ffffff !important;
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    .message-card:target {
+        outline: 3px solid #60a5fa !important;
+        outline-offset: 3px !important;
+    }
+
+
+    /* csms167-sidebar-channel-scroll-final */
+    .sidebar {
+        display: flex !important;
+        flex-direction: column !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .sidebar .workspace-title,
+    .sidebar .workspace-subtitle,
+    .sidebar .inline-message-search-entry,
+    .sidebar .channel-heading,
+    .sidebar #createChannelButton,
+    .sidebar .create-channel-form {
+        flex: 0 0 auto !important;
+    }
+
+    .sidebar .channel-list {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding-right: 4px !important;
+        margin-top: 8px !important;
+        margin-bottom: 0 !important;
+        scrollbar-gutter: stable !important;
+    }
+
+    .sidebar .channel-list::-webkit-scrollbar {
+        width: 8px !important;
+    }
+
+    .sidebar .channel-list::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.25) !important;
+        border-radius: 999px !important;
+    }
+
+    .sidebar .channel-list::-webkit-scrollbar-track {
+        background: transparent !important;
+    }
+
+    /* csms167-sidebar-scroll-button-cleanup-final */
+
+    /* Add new channel button/form must not get their own scrollbar. */
+    .sidebar #createChannelButton,
+    .sidebar .create-channel-button,
+    .sidebar .create-channel-toggle-button,
+    .sidebar button[id*="createChannel" i],
+    .sidebar button[class*="create-channel" i] {
+        flex: 0 0 auto !important;
+        overflow: hidden !important;
+        overflow-y: hidden !important;
+        overflow-x: hidden !important;
+        scrollbar-width: none !important;
+        max-height: none !important;
+    }
+
+    .sidebar #createChannelButton::-webkit-scrollbar,
+    .sidebar .create-channel-button::-webkit-scrollbar,
+    .sidebar .create-channel-toggle-button::-webkit-scrollbar,
+    .sidebar button[id*="createChannel" i]::-webkit-scrollbar,
+    .sidebar button[class*="create-channel" i]::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+
+    .sidebar #createChannelForm,
+    .sidebar .create-channel-form {
+        flex: 0 0 auto !important;
+        overflow: visible !important;
+        overflow-y: visible !important;
+        overflow-x: hidden !important;
+        max-height: none !important;
+    }
+
+    /* Only the channel list should scroll. */
+    .sidebar .channel-list {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        scrollbar-gutter: stable !important;
+    }
+
+    .sidebar .channel-list li,
+    .sidebar .channel-list a {
+        overflow: hidden !important;
+        overflow-y: hidden !important;
+        overflow-x: hidden !important;
+    }
+
+    .sidebar .channel-list a::-webkit-scrollbar,
+    .sidebar .channel-list li::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+
+
+    /* csms167-create-channel-outside-scroll-final */
+    .sidebar .create-channel-entry {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        margin: 8px 0 10px !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
+    }
+
+    .sidebar .create-channel-entry .create-channel-link {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        scrollbar-width: none !important;
+    }
+
+    .sidebar .create-channel-entry .create-channel-link::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+
+    /* Now only real channel items inside this list should scroll. */
+    .sidebar .channel-list {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        scrollbar-gutter: stable !important;
+        margin-top: 0 !important;
+        padding-right: 4px !important;
+    }
+
+
+    /* csms167-channel-list-top-align-final */
+
+    /* Keep the channel controls grouped at the top of the sidebar. */
+    .sidebar .channel-heading {
+        flex: 0 0 auto !important;
+        margin-top: 16px !important;
+        margin-bottom: 12px !important;
+    }
+
+    .sidebar .create-channel-entry {
+        flex: 0 0 auto !important;
+        order: 40 !important;
+        margin: 0 0 10px 0 !important;
+    }
+
+    .sidebar #createChannelForm,
+    .sidebar .create-channel-form {
+        flex: 0 0 auto !important;
+        order: 41 !important;
+        margin: 0 0 10px 0 !important;
+        overflow: visible !important;
+    }
+
+    /* Important: do not let the channel list stretch just because there is empty space.
+       It should use content height when few channels exist, and only scroll when many exist. */
+    .sidebar .channel-list {
+        order: 42 !important;
+        flex: 0 1 auto !important;
+        min-height: 0 !important;
+        max-height: calc(100vh - 360px) !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        padding-right: 4px !important;
+        justify-content: flex-start !important;
+        align-content: flex-start !important;
+        scrollbar-gutter: stable !important;
+    }
+
+    .sidebar .channel-list li {
+        flex: 0 0 auto !important;
+        margin-bottom: 8px !important;
+    }
+
+    .sidebar .channel-list:empty {
+        display: none !important;
+    }
+
+    .sidebar .channel-list::-webkit-scrollbar {
+        width: 8px !important;
+    }
+
+    .sidebar .channel-list::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.25) !important;
+        border-radius: 999px !important;
+    }
+
+    .sidebar .channel-list::-webkit-scrollbar-track {
+        background: transparent !important;
+    }
+
+    /* csms167-floating-create-workspace-dropdown-final */
+
+    /* Let topbar dropdowns escape the fixed-height topbar instead of creating a tiny scrollbar. */
+    .app-topbar,
+    .csms-topbar-actions,
+    .topbar-workspace-actions {
+        overflow: visible !important;
+    }
+
+    .topbar-action-dropdown {
+        position: relative !important;
+        display: inline-flex !important;
+        overflow: visible !important;
+        z-index: 120 !important;
+    }
+
+    .topbar-action-dropdown > summary.topbar-action-button {
+        position: relative !important;
+        z-index: 2 !important;
+    }
+
+    .topbar-action-dropdown > .topbar-action-dropdown-panel {
+        position: absolute !important;
+        top: calc(100% + 10px) !important;
+        left: 0 !important;
+        width: 320px !important;
+        max-width: min(320px, calc(100vw - 32px)) !important;
+        z-index: 200 !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+
+        padding: 14px !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 14px !important;
+        background: #ffffff !important;
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18) !important;
+        box-sizing: border-box !important;
+
+        overflow: visible !important;
+    }
+
+    .topbar-action-dropdown:not([open]) > .topbar-action-dropdown-panel {
+        display: none !important;
+    }
+
+    .topbar-action-dropdown > .topbar-action-dropdown-panel label {
+        color: #374151 !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+    }
+
+    .topbar-action-dropdown > .topbar-action-dropdown-panel input[type="text"] {
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 38px !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 10px !important;
+        padding: 8px 10px !important;
+        color: #111827 !important;
+        background: #ffffff !important;
+        box-sizing: border-box !important;
+    }
+
+    .topbar-action-dropdown > .topbar-action-dropdown-panel p {
+        margin: 0 !important;
+        color: #6b7280 !important;
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+    }
+
+    .topbar-action-dropdown > .topbar-action-dropdown-panel .text-danger {
+        color: #dc2626 !important;
+        font-weight: 500 !important;
+    }
+
+    .topbar-action-dropdown > .topbar-action-dropdown-panel .topbar-action-dropdown-row {
+        display: flex !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+        margin: 0 !important;
+    }
+
+    .topbar-action-dropdown > .topbar-action-dropdown-panel button[type="submit"] {
+        min-height: 36px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 8px 12px !important;
+        background: #2563eb !important;
+        color: #ffffff !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        cursor: pointer !important;
+    }
+
+    .topbar-action-dropdown > .topbar-action-dropdown-panel button[type="submit"]:hover {
+        background: #1d4ed8 !important;
+    }
+
+    /* Keep the account dropdown above normal content too. */
+    .csms-account-menu {
+        z-index: 130 !important;
+    }
+
+    .csms-account-panel {
+        z-index: 210 !important;
+    }
+
+    @@media (max-width: 900px) {
+        .csms-topbar-actions,
+        .topbar-workspace-actions {
+            overflow-x: auto !important;
+            overflow-y: visible !important;
+        }
+
+        .topbar-action-dropdown > .topbar-action-dropdown-panel {
+            left: 0 !important;
+            width: 300px !important;
+            max-width: calc(100vw - 24px) !important;
+        }
+    }
+
+    /* csms167-switcher-before-create-workspace-final */
+
+    /* Topbar visual order:
+       workspace switcher first, then New workspace. */
+    .topbar-workspace-actions,
+    .csms-topbar-actions {
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .topbar-workspace-switcher,
+    .topbar-workspace-switcher-form,
+    .topbar-workspace-actions form[action*="SwitchWorkspace"],
+    .topbar-workspace-actions select[name*="workspace" i],
+    .csms-topbar-actions form[action*="SwitchWorkspace"],
+    .csms-topbar-actions select[name*="workspace" i] {
+        order: 10 !important;
+    }
+
+    .topbar-action-dropdown,
+    .topbar-workspace-actions details.topbar-action-dropdown,
+    .csms-topbar-actions details.topbar-action-dropdown {
+        order: 20 !important;
+    }
+
+    .topbar-action-button[href*="WorkspaceAccessRequest"],
+    .topbar-workspace-actions a[href*="WorkspaceAccessRequest"],
+    .csms-topbar-actions a[href*="WorkspaceAccessRequest"] {
+        order: 30 !important;
+    }
+
+    .topbar-action-admin,
+    .topbar-workspace-actions a[href*="AdminMembershipManagement"],
+    .csms-topbar-actions a[href*="AdminMembershipManagement"] {
+        order: 40 !important;
     }
 </style>
 
@@ -1115,11 +5473,11 @@
             </p>
         }
 
-        <section class="create-workspace-section" aria-label="Create workspace">
+        <section class="create-workspace-section" aria-label="New workspace">
             <button type="button"
                     class="admin-create-user-toggle-button create-workspace-toggle-button"
                     id="showCreateWorkspaceFormButton">
-                + Create Workspace
+                + New workspace
             </button>
 
             <form class="create-workspace-form create-channel-form"
@@ -1157,7 +5515,7 @@
                 </div>
 
                 <p class="create-workspace-form-help">
-                    Creates a persisted workspace and adds you as the workspace Owner.
+                    Creates a new workspace and adds you as the workspace Owner.
                 </p>
 
                 <div class="create-channel-form-actions create-workspace-form-actions">
@@ -1218,27 +5576,60 @@
         <div class="workspace-access-request-entry">
             <a asp-action="WorkspaceAccessRequest"
                class="workspace-access-request-link">
-                Request workspace access
+                Join a workspace
             </a>
         </div>
-        <div class="workspace-message-search-entry">
-            <a asp-action="MessageSearch"
-               class="workspace-message-search-link">
+        <div class="workspace-message-search-entry inline-message-search-entry">
+            <button type="button"
+                    id="toggleInlineMessageSearchButton"
+                    class="workspace-message-search-link inline-message-search-toggle"
+                    aria-expanded="false"
+                    aria-controls="inlineMessageSearchPanel">
                 Search messages
-            </a>
+            </button>
+
+            <section id="inlineMessageSearchPanel"
+                     class="inline-message-search-panel"
+                     aria-label="Inline message search"
+                     aria-hidden="true"
+                     style="display:none;">
+                <form id="inlineMessageSearchForm"
+                      class="inline-message-search-form"
+                      autocomplete="off">
+                    <input id="inlineMessageSearchInput"
+                           class="inline-message-search-input"
+                           type="text"
+                           name="q"
+                           maxlength="100"
+                           autocomplete="off"
+                           placeholder="Search in workspace..." />
+
+                    <button type="submit" class="inline-message-search-submit">
+                        Search
+                    </button>
+                </form>
+
+                <div id="inlineMessageSearchStatus"
+                     class="inline-message-search-status"
+                     aria-live="polite">
+                </div>
+
+                <div id="inlineMessageSearchResults"
+                     class="inline-message-search-results">
+                </div>
+            </section>
         </div>
         <div class="channel-heading">Channels</div>
 
         @if (canManageChannelsInSelectedWorkspace)
         {
+            <div class="create-channel-entry">
+                <a href="#" class="channel-link create-channel-link" onclick="onCreateChannelClick(); return false;">
+                    + Add new channel
+                </a>
+            </div>
+
             <ul class="channel-list">
-                <li>
-                    <a href="#"
-                           class="channel-link"
-                           onclick="onCreateChannelClick(); return false;">
-                        + Create Channel
-                    </a>
-                </li>
             </ul>
 
             <form id="createChannelForm"
@@ -1297,12 +5688,12 @@
 
         @if (Model.SelectedWorkspaceRole is WorkspaceRole.Owner or WorkspaceRole.Admin)
         {
-            <ul class="channel-list" aria-label="Workspace administration">
+            <ul class="channel-list" aria-label="Workspace management">
                 <li>
                     <a asp-controller="Home"
                            asp-action="AdminMembershipManagement"
                            class="channel-link">
-                        Membership management
+                        Workspace management
                     </a>
                 </li>
 
@@ -1397,7 +5788,7 @@
                 <p class="delete-channel-confirmation-text">
                     You are about to delete
                     <strong>@selectedWorkspaceDisplayName</strong>.
-                    This may remove workspace channels, messages, memberships, and access requests.
+                    This may remove workspace channels, messages, memberships, and join requests.
                 </p>
 
                 <form method="post"
@@ -1419,107 +5810,14 @@
                 </form>
             </section>
         }
-
-        @if (canRenderAdminCreateUserForm)
-        {
-            <section class="admin-create-user-section" aria-label="Admin create user">
-                <button type="button"
-                        class="admin-create-user-toggle-button"
-                        id="showAdminCreateUserFormButton">
-                    + Create User
-                </button>
-
-                <form class="admin-create-user-form"
-                      id="adminCreateUserForm"
-                      method="post"
-                      asp-action="CreateUser"
-                      autocomplete="off">
-                    @Html.AntiForgeryToken()
-
-                    <input type="hidden" name="currentChannelId" value="@Model.SelectedChannel?.Id" />
-
-                    @if (!string.IsNullOrWhiteSpace(adminCreateUserSuccessMessage))
-                    {
-                        <div class="admin-create-user-feedback admin-create-user-feedback-success" role="status">
-                            @adminCreateUserSuccessMessage
-                        </div>
-                    }
-
-                    @if (!string.IsNullOrWhiteSpace(adminCreateUserAccessDeniedMessage))
-                    {
-                        <div class="admin-create-user-feedback admin-create-user-feedback-error" role="alert">
-                            @adminCreateUserAccessDeniedMessage
-                        </div>
-                    }
-
-                    @if (!string.IsNullOrWhiteSpace(ViewData["AdminCreateUserValidationMessage"] as string))
-                    {
-                        <div class="admin-create-user-feedback admin-create-user-feedback-error" role="alert">
-                            @(ViewData["AdminCreateUserValidationMessage"] as string)
-                        </div>
-                    }
-
-                    <label class="admin-create-user-form-label" for="adminCreateUserUsername">
-                        Username
-                    </label>
-                    <input class="admin-create-user-form-input"
-                           id="adminCreateUserUsername"
-                           name="AdminCreateUser.Username"
-                           type="text"
-                           placeholder="Enter username"
-                           value="@Model.AdminCreateUser.Username" />
-
-                    <label class="admin-create-user-form-label" for="adminCreateUserInitialPassword">
-                        Initial password
-                    </label>
-                    <input class="admin-create-user-form-input"
-                           id="adminCreateUserInitialPassword"
-                           name="AdminCreateUser.InitialPassword"
-                           type="password"
-                           placeholder="Enter initial password" />
-
-                    <label class="admin-create-user-form-label" for="adminCreateUserWorkspaceRole">
-                        Workspace role for selected workspace
-                    </label>
-                    <select class="admin-create-user-form-select"
-                            id="adminCreateUserWorkspaceRole"
-                            name="AdminCreateUser.WorkspaceRole">
-                        <option value="">Select workspace role</option>
-                        @foreach (var role in adminCreateUserAssignableRoles)
-                        {
-                            if (Model.AdminCreateUser.WorkspaceRole == role)
-                            {
-                                <option value="@role" selected>@role</option>
-                            }
-                            else
-                            {
-                                <option value="@role">@role</option>
-                            }
-                        }
-                    </select>
-
-                    <p class="admin-create-user-form-help">
-                        This role applies only to the currently selected workspace.
-                    </p>
-
-                    <div class="admin-create-user-form-actions">
-                        <button type="submit"
-                                class="admin-create-user-form-create-button">
-                            Create User
-                        </button>
-
-                        <button type="button"
-                                class="admin-create-user-form-cancel-button"
-                                id="cancelAdminCreateUserFormButton">
-                            Cancel
-                        </button>
-                    </div>
-                </form>
-            </section>
-        }
     </aside>
 
+
     <main class="chat-area">
+        <div class="workspace-command-bar">
+            <div id="workspaceCommandActions" class="workspace-command-actions" aria-label="Workspace actions"></div>
+        </div>
+
         <div class="chat-header">
             @if (!string.IsNullOrWhiteSpace(channelManagementAccessDeniedMessage))
             {
@@ -1700,7 +5998,7 @@
                     <div id="messageList" class="message-list">
                         @foreach (var message in Model.Messages)
                         {
-                            <article class="message-card">
+                            <article id="message-@message.Id" class="message-card">
                                 <div class="message-meta">
                                     <div class="message-author-block">
                                         <span class="message-author">@message.Author</span>
@@ -1766,18 +6064,24 @@
 
                                                     @if (message.CanDelete)
                                                     {
-                                                        <form method="post"
-                                                              asp-action="DeleteAttachment"
-                                                              class="inline-attachment-delete-form">
-                                                            @Html.AntiForgeryToken()
-
-                                                            <input type="hidden" name="attachmentId" value="@attachment.Id" />
-                                                            <input type="hidden" name="channelId" value="@Model.SelectedChannel?.Id" />
-
-                                                            <button type="submit">
+                                                        <div class="attachment-delete-confirmation">
+                                                            <button type="button" class="attachment-delete-toggle">
                                                                 Delete file
                                                             </button>
-                                                        </form>
+
+                                                            <form method="post"
+                                                                  asp-action="DeleteAttachment"
+                                                                  class="inline-attachment-delete-form">
+                                                                @Html.AntiForgeryToken()
+
+                                                                <input type="hidden" name="attachmentId" value="@attachment.Id" />
+                                                                <input type="hidden" name="channelId" value="@Model.SelectedChannel?.Id" />
+
+                                                                <button type="submit">
+                                                                    Confirm delete file
+                                                                </button>
+                                                            </form>
+                                                        </div>
                                                     }
                                                 </div>
                                             </div>
@@ -1803,12 +6107,11 @@
                                                     <input type="hidden" name="messageId" value="@message.Id" />
                                                     <input type="hidden" name="channelId" value="@message.ChannelId" />
 
-                                                    <input type="text"
-                                                           name="messageContent"
-                                                           value="@message.Content"
-                                                           maxlength="@MessageConstraints.MaxMessageLength"
-                                                           class="message-edit-input"
-                                                           aria-label="Edit message content" />
+                                                    <textarea name="messageContent"
+                                                               maxlength="@MessageConstraints.MaxMessageLength"
+                                                               class="message-edit-input"
+                                                               rows="2"
+                                                               aria-label="Edit message content">@message.Content</textarea>
 
                                                     <button type="submit" class="message-action-button">
                                                         Save
@@ -1874,49 +6177,88 @@
                     <input type="hidden" asp-for="SendMessage.ChannelId" value="@Model.SelectedChannel?.Id" />
 
                     <div class="composer-row">
+                        <button type="button"
+                                id="inlineAttachFileButton"
+                                class="inline-attach-file-button">
+                            <span class="attach-icon" aria-hidden="true">&#128206;</span>
+                            <span>Attach file</span>
+                        </button>
+
                         <textarea asp-for="SendMessage.Message"
                                   class="message-input"
                                   placeholder="Type your message here..."
                                   maxlength="524288"
                                   onkeydown="handleEnter(event)"></textarea>
 
+                        <div id="csms167AttachModeFileArea" class="csms167-attach-mode-file-area">
+                            <input id="uploadedFile"
+                                   name="uploadedFile"
+                                   type="file"
+                                   form="uploadFileForm"
+                                   class="visually-hidden-file-input" />
+
+                            <label for="uploadedFile" class="csms167-file-picker-label">
+                                Choose file
+                            </label>
+
+                            <span id="csms167SelectedFileName" class="csms167-file-name">
+                                No file selected
+                            </span>
+                        </div>
+
+                        <span id="csms167ComposerValidationBadge"
+                              class="csms167-composer-validation-badge"
+                              aria-live="polite"></span>
+
+                        <span id="charCounter">@MessageConstraints.MaxMessageLength characters remaining</span>
+
                         <button type="submit" class="send-button">
                             Send
                         </button>
                     </div>
-
-                    <span id="charCounter">@MessageConstraints.MaxMessageLength characters remaining</span>
                     <span asp-validation-for="SendMessage.Message" class="text-danger"></span>
                 </div>
             </form>
 
-            <form method="post"
-                  asp-action="UploadFile"
-                  enctype="multipart/form-data"
-                  class="composer-panel">
-                @Html.AntiForgeryToken()
+            <details class="composer-panel attachment-composer-panel" id="attachmentComposerPanel">
+                <summary class="attachment-toggle-button">
+                    Attach file
+                </summary>
 
-                <div class="message-composer">
-                    <label class="composer-label" for="uploadedFile">
-                        Upload file
-                    </label>
+                <form method="post"
+                      asp-action="UploadFile"
+                      enctype="multipart/form-data"
+                      id="uploadFileForm">
+                    @Html.AntiForgeryToken()
 
-                    <input type="hidden" name="channelId" value="@Model.SelectedChannel?.Id" />
+                    <div class="message-composer">
+                        <input type="hidden" name="channelId" value="@Model.SelectedChannel?.Id" />
 
-                    <div class="composer-row">
-                        <input id="uploadedFile"
-                               name="uploadedFile"
-                               type="file"
-                               class="message-input" />
+                        <div class="composer-row attachment-composer-row">
+                            <label for="uploadedFileLegacy" class="styled-file-picker">
+                                Choose file
+                            </label>
 
-                        <button type="submit" class="send-button">
-                            Upload
-                        </button>
+                            <input id="uploadedFileLegacy"
+                                   name="ignoredUploadedFile" disabled="disabled"
+                                   type="file"
+                                   class="visually-hidden-file-input" />
+
+                            <span id="selectedFileName" class="selected-file-name">
+                                No file selected
+                            </span>
+
+                            <button type="submit" class="send-button" id="uploadFileButton" disabled>
+                                Upload
+                            </button>
+                        </div>
+
+                        <span id="uploadFileFeedback" class="upload-file-feedback">
+                            Maximum file size: 10 MB.
+                        </span>
                     </div>
-
-                    <span>Maximum file size: 10 MB</span>
-                </div>
-            </form>
+                </form>
+            </details>
         }
         else
         {
@@ -1932,7 +6274,7 @@
 
                         <div style="margin-top: 14px;">
                             <a asp-action="WorkspaceAccessRequest" class="login-secondary-button">
-                                Request workspace access
+                                Join a workspace
                             </a>
                         </div>
                     }
@@ -1959,47 +6301,438 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-
     <script>
-        const maxMessageLength = @MessageConstraints.MaxMessageLength;
+        document.addEventListener("DOMContentLoaded", function () {
+            const maxUploadBytes = 10 * 1024 * 1024;
+            const maxMessageLength = 1000;
 
-        function handleEnter(event) {
-            if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
+            const uploadForm = document.getElementById("uploadFileForm");
+            const fileInput = document.getElementById("uploadedFile");
+            const textarea =
+                document.querySelector("textarea[name='SendMessage.Message']") ||
+                document.querySelector("textarea#SendMessage_Message") ||
+                document.querySelector("textarea.message-input");
 
-                const form = event.target.closest("form");
-                if (form) {
-                    form.requestSubmit();
+            if (!textarea) {
+                return;
+            }
+
+            const messageForm = textarea.closest("form");
+            const composerRow = textarea.closest(".composer-row");
+            const sendButton = composerRow?.querySelector("button[type='submit'].send-button");
+            const attachButton = document.getElementById("inlineAttachFileButton");
+            const fileName = document.getElementById("csms167SelectedFileName");
+            const validationBadge = document.getElementById("csms167ComposerValidationBadge");
+            const charCounter = document.getElementById("charCounter");
+
+            if (!messageForm || !composerRow || !sendButton || !attachButton || !validationBadge || !charCounter) {
+                return;
+            }
+
+            let attachMode = false;
+            let messageSubmitAttempted = false;
+            const normalSendText = sendButton.textContent.trim() || "Send";
+
+            function selectedFile() {
+                return fileInput && fileInput.files && fileInput.files.length > 0
+                    ? fileInput.files[0]
+                    : null;
+            }
+
+            function resizeMessageInput() {
+                if (attachMode) {
+                    textarea.style.height = "74px";
+                    textarea.classList.remove("csms167-message-input-scroll");
+                    return;
+                }
+
+                const minimumHeight = 74;
+                const maximumHeight = Math.max(minimumHeight, Math.floor(window.innerHeight * 0.35));
+
+                textarea.style.height = minimumHeight + "px";
+                textarea.style.height = Math.min(textarea.scrollHeight, maximumHeight) + "px";
+
+                if (textarea.scrollHeight > maximumHeight) {
+                    textarea.classList.add("csms167-message-input-scroll");
+                } else {
+                    textarea.classList.remove("csms167-message-input-scroll");
                 }
             }
-        }
 
-        $(function () {
-            const textarea = document.getElementById("SendMessage_Message");
-            if (!textarea) return;
+            function updateCounter() {
+                const length = (textarea.value || "").length;
+                const remaining = maxMessageLength - length;
 
-            const $textarea = $(textarea);
-            const form = textarea.closest("form");
-            if (!form) return;
+                if (remaining >= 0) {
+                    charCounter.textContent = remaining + " characters remaining";
+                } else {
+                    charCounter.textContent = Math.abs(remaining) + " characters over limit";
+                }
+            }
 
-            $(form).validate();
+            function updateFileModeUi() {
+                if (!fileName) {
+                    return;
+                }
 
-            $textarea.rules("add", {
-                maxlength: maxMessageLength,
-                messages: {
-                    maxlength: `Message exceeds the maximum allowed length of ${maxMessageLength} characters.`
+                const file = selectedFile();
+                fileName.classList.remove("csms167-file-name-error");
+
+                if (!file) {
+                    fileName.textContent = "No file selected";
+                } else if (file.size > maxUploadBytes) {
+                    fileName.textContent = "Selected file is larger than the 10 MB upload limit.";
+                    fileName.classList.add("csms167-file-name-error");
+                } else {
+                    fileName.textContent = file.name;
+                }
+
+                if (attachMode) {
+                    sendButton.textContent = "Upload";
+                    sendButton.disabled = !file || file.size > maxUploadBytes;
+                } else {
+                    sendButton.textContent = normalSendText;
+                    sendButton.disabled = false;
+                }
+            }
+
+            function updateMessageValidationBadge() {
+                if (attachMode) {
+                    validationBadge.textContent = "";
+                    return;
+                }
+
+                const value = textarea.value || "";
+                const trimmed = value.trim();
+
+                if (value.length > maxMessageLength) {
+                    validationBadge.textContent = "Message exceeds maximum length.";
+                    return;
+                }
+
+                if (messageSubmitAttempted && trimmed.length === 0) {
+                    validationBadge.textContent = "Message cannot be empty.";
+                    return;
+                }
+
+                validationBadge.textContent = "";
+            }
+
+            function setAttachMode(enabled) {
+                attachMode = enabled;
+                composerRow.classList.toggle("csms167-attach-mode-active", attachMode);
+
+                if (attachMode) {
+                    attachButton.innerHTML =
+                        "<span class='attach-icon' aria-hidden='true'>&#9998;</span><span>Write message</span>";
+                } else {
+                    attachButton.innerHTML =
+                        "<span class='attach-icon' aria-hidden='true'>&#128206;</span><span>Attach file</span>";
+
+                    if (fileInput) {
+                        fileInput.value = "";
+                    }
+                }
+
+                updateFileModeUi();
+                resizeMessageInput();
+                updateCounter();
+                updateMessageValidationBadge();
+            }
+
+            attachButton.addEventListener("click", function () {
+                setAttachMode(!attachMode);
+            });
+
+            if (fileInput) {
+                fileInput.addEventListener("change", updateFileModeUi);
+            }
+
+            textarea.addEventListener("input", function () {
+                if ((textarea.value || "").trim().length > 0) {
+                    messageSubmitAttempted = false;
+                }
+
+                resizeMessageInput();
+                updateCounter();
+                updateMessageValidationBadge();
+            });
+
+            messageForm.addEventListener("submit", function (event) {
+                if (attachMode) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+
+                    if (!uploadForm || !fileInput) {
+                        return;
+                    }
+
+                    const file = selectedFile();
+
+                    if (!file || file.size > maxUploadBytes) {
+                        updateFileModeUi();
+                        return;
+                    }
+
+                    if (uploadForm.requestSubmit) {
+                        uploadForm.requestSubmit();
+                    } else {
+                        uploadForm.submit();
+                    }
+
+                    return;
+                }
+
+                messageSubmitAttempted = true;
+                updateCounter();
+                updateMessageValidationBadge();
+
+                const value = textarea.value || "";
+
+                if (value.trim().length === 0 || value.length > maxMessageLength) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                }
+            }, true);
+
+            window.addEventListener("resize", function () {
+                if ((textarea.value || "").length > 0) {
+                    resizeMessageInput();
                 }
             });
 
-            $textarea.on("input", function () {
-                $textarea.valid();
-                const remaining = Math.max(0, maxMessageLength - $textarea.val().length);
-                document.getElementById("charCounter").textContent = remaining + " characters remaining";
+            updateFileModeUi();
+            updateCounter();
+            updateMessageValidationBadge();
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            window.csms167MessageEditDeletePolishApplied = true;
+
+            function resizeEditTextarea(textarea) {
+                if (!textarea || !textarea.matches("textarea.message-edit-input")) {
+                    return;
+                }
+
+                const maxHeight = 116;
+
+                textarea.style.height = "auto";
+                textarea.style.height = Math.min(textarea.scrollHeight, maxHeight) + "px";
+
+                if (textarea.scrollHeight > maxHeight) {
+                    textarea.classList.add("csms167-edit-scroll");
+                } else {
+                    textarea.classList.remove("csms167-edit-scroll");
+                }
+            }
+
+            function updateMessageActionGroup(group) {
+                if (!group) {
+                    return;
+                }
+
+                const openPanel = group.querySelector(".message-action-panel[open]");
+                group.classList.toggle("csms167-has-open-panel", !!openPanel);
+
+                if (openPanel) {
+                    const textarea = openPanel.querySelector("textarea.message-edit-input");
+                    resizeEditTextarea(textarea);
+                }
+            }
+
+            document.addEventListener("click", function (event) {
+                const summary = event.target.closest("summary");
+
+                if (!summary) {
+                    return;
+                }
+
+                const panel = summary.closest(".message-action-panel");
+
+                if (!panel) {
+                    return;
+                }
+
+                const group = panel.closest(".message-actions");
+
+                if (!group) {
+                    return;
+                }
+
+                window.setTimeout(function () {
+                    if (panel.open) {
+                        group.querySelectorAll(".message-action-panel[open]").forEach(function (otherPanel) {
+                            if (otherPanel !== panel) {
+                                otherPanel.open = false;
+                            }
+                        });
+                    }
+
+                    updateMessageActionGroup(group);
+                }, 0);
+            });
+
+            document.addEventListener("input", function (event) {
+                if (event.target.matches("textarea.message-edit-input")) {
+                    resizeEditTextarea(event.target);
+                }
+            });
+
+            document.addEventListener("focusin", function (event) {
+                if (event.target.matches("textarea.message-edit-input")) {
+                    resizeEditTextarea(event.target);
+                }
+            });
+
+            document.querySelectorAll(".message-actions").forEach(updateMessageActionGroup);
+            document.querySelectorAll("textarea.message-edit-input").forEach(resizeEditTextarea);
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            window.csms167AttachmentCleanNormalizerApplied = true;
+
+            function normalizeAttachmentActionRows(root) {
+                const scope = root || document;
+
+                scope.querySelectorAll(".message-attachment-actions").forEach(function (actions) {
+                    if (actions.dataset.csms167Normalized === "true") {
+                        return;
+                    }
+
+                    actions.classList.remove("csms167-attachment-delete-open");
+
+                    const directOpenLink =
+                        Array.from(actions.children).find(function (child) {
+                            return child.tagName === "A";
+                        });
+
+                    if (directOpenLink) {
+                        directOpenLink.classList.add("attachment-action-button", "attachment-open-button");
+
+                        const openWrapper = document.createElement("div");
+                        openWrapper.className = "attachment-action-control attachment-open-control";
+
+                        actions.insertBefore(openWrapper, directOpenLink);
+                        openWrapper.appendChild(directOpenLink);
+                    }
+
+                    actions.querySelectorAll("details.attachment-delete-confirmation").forEach(function (details) {
+                        const summary = details.querySelector("summary");
+                        const form = details.querySelector("form.inline-attachment-delete-form");
+
+                        if (!summary || !form) {
+                            return;
+                        }
+
+                        const replacement = document.createElement("div");
+                        replacement.className = "attachment-action-control attachment-delete-confirmation";
+
+                        const toggle = document.createElement("button");
+                        toggle.type = "button";
+                        toggle.className = "attachment-action-button attachment-delete-toggle";
+                        toggle.textContent = (summary.textContent || "Delete file").trim();
+
+                        replacement.appendChild(toggle);
+                        replacement.appendChild(form);
+
+                        details.replaceWith(replacement);
+                    });
+
+                    actions.querySelectorAll(".attachment-delete-confirmation").forEach(function (container) {
+                        if (!container.classList.contains("attachment-action-control")) {
+                            container.classList.add("attachment-action-control");
+                        }
+
+                        const existingToggle = container.querySelector(":scope > .attachment-delete-toggle");
+
+                        if (!existingToggle) {
+                            const oldButton = container.querySelector(":scope > button[type='button']");
+
+                            if (oldButton) {
+                                oldButton.classList.add("attachment-action-button", "attachment-delete-toggle");
+                            }
+                        } else {
+                            existingToggle.classList.add("attachment-action-button", "attachment-delete-toggle");
+                        }
+
+                        container.classList.remove("csms167-attachment-delete-open");
+                    });
+
+                    actions.dataset.csms167Normalized = "true";
+                });
+            }
+
+            function setAttachmentDeleteOpen(container, isOpen) {
+                if (!container) {
+                    return;
+                }
+
+                const actions = container.closest(".message-attachment-actions");
+                const card = container.closest(".message-attachment-card");
+
+                container.classList.toggle("csms167-attachment-delete-open", isOpen);
+
+                if (actions) {
+                    actions.classList.toggle("csms167-attachment-delete-open", isOpen);
+                }
+
+                if (card) {
+                    card.classList.toggle("csms167-attachment-delete-open", isOpen);
+                }
+            }
+
+            document.addEventListener("click", function (event) {
+                const toggle = event.target.closest(".attachment-delete-toggle");
+
+                if (!toggle) {
+                    return;
+                }
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                const container = toggle.closest(".attachment-delete-confirmation");
+
+                if (!container) {
+                    return;
+                }
+
+                const willOpen = !container.classList.contains("csms167-attachment-delete-open");
+                setAttachmentDeleteOpen(container, willOpen);
+            });
+
+            normalizeAttachmentActionRows(document);
+
+            const observer = new MutationObserver(function (mutations) {
+                mutations.forEach(function (mutation) {
+                    mutation.addedNodes.forEach(function (node) {
+                        if (node.nodeType === Node.ELEMENT_NODE) {
+                            normalizeAttachmentActionRows(node);
+                        }
+                    });
+                });
+            });
+
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
             });
         });
     </script>
 
-    <script>
+    
+    
+    
+
+
+
+
+
+    
+
+<script>
         function onCreateChannelClick() {
             const form = document.getElementById("createChannelForm");
             const input = document.getElementById("channelName");
@@ -2362,16 +7095,22 @@
 
                     const deleteControl = canDelete
                         ? `
-                            <form method="post"
-                                  action="/Home/DeleteAttachment"
-                                  class="inline-attachment-delete-form">
-                                <input name="__RequestVerificationToken" type="hidden" value="${escapeHtml(antiForgeryToken)}" />
-                                <input type="hidden" name="attachmentId" value="${escapeHtml(attachmentId)}" />
-                                <input type="hidden" name="channelId" value="${escapeHtml(selectedChannelId)}" />
-                                <button type="submit">
-                                    Delete file
-                                </button>
-                            </form>
+                            <div class="attachment-delete-confirmation">
+                                                            <button type="button" class="attachment-delete-toggle">
+                                                                Delete file
+                                                            </button>
+
+                                                            <form method="post"
+                                      action="/Home/DeleteAttachment"
+                                      class="inline-attachment-delete-form">
+                                    <input name="__RequestVerificationToken" type="hidden" value="${escapeHtml(antiForgeryToken)}" />
+                                    <input type="hidden" name="attachmentId" value="${escapeHtml(attachmentId)}" />
+                                    <input type="hidden" name="channelId" value="${escapeHtml(selectedChannelId)}" />
+                                    <button type="submit">
+                                        Confirm delete file
+                                    </button>
+                                </form>
+                                                        </div>
                           `
                         : '';
 
@@ -2425,6 +7164,11 @@
 
                 const article = document.createElement("article");
                 article.className = "message-card";
+
+                const messageIdForAnchor = message.id || message.Id;
+                if (messageIdForAnchor) {
+                    article.id = `message-${messageIdForAnchor}`;
+                }
 
                 const meta = document.createElement("div");
                 meta.className = "message-meta";
@@ -2514,8 +7258,8 @@
                         editForm.appendChild(createHiddenInput("messageId", message.id));
                         editForm.appendChild(createHiddenInput("channelId", message.channelId));
 
-                        const editInput = document.createElement("input");
-                        editInput.type = "text";
+                        const editInput = document.createElement("textarea");
+                        editInput.rows = 2;
                         editInput.name = "messageContent";
                         editInput.value = message.content;
                         editInput.maxLength = maxMessageLength;
@@ -2771,7 +7515,279 @@
             });
         });
     </script>
+
+    <script>
+        (function () {
+            window.csms167EnterSendRepairApplied = true;
+
+            function getComposerParts() {
+                const textarea =
+                    document.querySelector("textarea[name='SendMessage.Message']") ||
+                    document.querySelector("textarea#SendMessage_Message") ||
+                    document.querySelector("textarea.message-input");
+
+                if (!textarea) {
+                    return null;
+                }
+
+                const form = textarea.closest("form");
+                const composerRow = textarea.closest(".composer-row");
+                const sendButton = composerRow?.querySelector("button[type='submit'].send-button");
+                const fileInput = document.getElementById("uploadedFile");
+
+                return {
+                    textarea: textarea,
+                    form: form,
+                    composerRow: composerRow,
+                    sendButton: sendButton,
+                    fileInput: fileInput
+                };
+            }
+
+            function isAttachMode(parts) {
+                return !!parts.composerRow &&
+                    parts.composerRow.classList.contains("csms167-attach-mode-active");
+            }
+
+            function hasSelectedUploadFile(parts) {
+                return !!parts.fileInput &&
+                    !!parts.fileInput.files &&
+                    parts.fileInput.files.length > 0;
+            }
+
+            function submitThroughComposer(parts) {
+                if (!parts.form) {
+                    return;
+                }
+
+                if (parts.sendButton && !parts.sendButton.disabled) {
+                    parts.sendButton.click();
+                    return;
+                }
+
+                if (parts.form.requestSubmit) {
+                    parts.form.requestSubmit();
+                    return;
+                }
+
+                parts.form.submit();
+            }
+
+            function shouldIgnoreTargetOutsideComposer(target) {
+                if (!target || !target.closest) {
+                    return false;
+                }
+
+                if (target.closest(".message-composer")) {
+                    return false;
+                }
+
+                return target.matches("input, textarea, select, button, a, [contenteditable='true']");
+            }
+
+            function handleComposerEnter(event) {
+                if (!event || event.__csms167EnterHandled) {
+                    return;
+                }
+
+                if (event.key !== "Enter" || event.shiftKey) {
+                    return;
+                }
+
+                const parts = getComposerParts();
+
+                if (!parts || !parts.form) {
+                    return;
+                }
+
+                const target = event.target;
+
+                const isMessageTextarea = target === parts.textarea;
+
+                if (isMessageTextarea && !isAttachMode(parts)) {
+                    event.__csms167EnterHandled = true;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.stopImmediatePropagation();
+
+                    submitThroughComposer(parts);
+                    return;
+                }
+
+                if (isAttachMode(parts)) {
+                    if (shouldIgnoreTargetOutsideComposer(target)) {
+                        return;
+                    }
+
+                    if (!hasSelectedUploadFile(parts)) {
+                        return;
+                    }
+
+                    event.__csms167EnterHandled = true;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.stopImmediatePropagation();
+
+                    submitThroughComposer(parts);
+                }
+            }
+
+            document.addEventListener("keydown", handleComposerEnter, true);
+
+            window.handleEnter = function (event) {
+                handleComposerEnter(event);
+            };
+        })();
+    </script>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            window.csms167InlineSidebarMessageSearchApplied = true;
+
+            const toggleButton = document.getElementById("toggleInlineMessageSearchButton");
+            const panel = document.getElementById("inlineMessageSearchPanel");
+            const form = document.getElementById("inlineMessageSearchForm");
+            const input = document.getElementById("inlineMessageSearchInput");
+            const status = document.getElementById("inlineMessageSearchStatus");
+            const results = document.getElementById("inlineMessageSearchResults");
+
+            if (!toggleButton || !panel || !form || !input || !status || !results) {
+                return;
+            }
+
+            function escapeHtml(value) {
+                const div = document.createElement("div");
+                div.textContent = value ?? "";
+                return div.innerHTML;
+            }
+
+            function showPanel() {
+                panel.style.display = "block";
+                panel.setAttribute("aria-hidden", "false");
+                toggleButton.setAttribute("aria-expanded", "true");
+                input.focus();
+            }
+
+            function hidePanel() {
+                panel.style.display = "none";
+                panel.setAttribute("aria-hidden", "true");
+                toggleButton.setAttribute("aria-expanded", "false");
+            }
+
+            function togglePanel() {
+                const isHidden = panel.style.display === "none" ||
+                    panel.getAttribute("aria-hidden") === "true";
+
+                if (isHidden) {
+                    showPanel();
+                } else {
+                    hidePanel();
+                }
+            }
+
+            function renderResults(data) {
+                results.innerHTML = "";
+
+                if (data.validationMessage) {
+                    status.textContent = data.validationMessage;
+                    return;
+                }
+
+                if (!data.results || data.results.length === 0) {
+                    status.textContent = `No messages matched "${data.query}" in this workspace.`;
+                    return;
+                }
+
+                status.textContent = `Showing ${data.results.length} result(s) for "${data.query}".`;
+
+                data.results.forEach(function (result) {
+                    const link = document.createElement("a");
+                    link.className = "inline-message-search-result";
+                    link.href = result.openUrl;
+
+                    link.innerHTML = `
+                        <div class="inline-message-search-result-meta">
+                            <span>#${escapeHtml(result.channelName)}</span>
+                            <span>&middot;</span>
+                            <span>${escapeHtml(result.author)}</span>
+                            <span>&middot;</span>
+                            <span>${escapeHtml(result.createdAtDisplay)}</span>
+                        </div>
+                        <div class="inline-message-search-result-snippet">
+                            ${escapeHtml(result.snippet)}
+                        </div>
+                    `;
+
+                    results.appendChild(link);
+                });
+            }
+
+            toggleButton.addEventListener("click", togglePanel);
+
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+
+                showPanel();
+
+                const query = input.value.trim();
+
+                results.innerHTML = "";
+                status.textContent = "Searching...";
+
+                try {
+                    const endpoint = '@Url.Action("InlineMessageSearch", "Home")';
+                    const response = await fetch(`${endpoint}?q=${encodeURIComponent(query)}`, {
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    if (!response.ok) {
+                        status.textContent = "Search failed. Please log in again or refresh the page.";
+                        return;
+                    }
+
+                    const data = await response.json();
+                    renderResults(data);
+                } catch {
+                    status.textContent = "Search failed. Please refresh the page and try again.";
+                }
+            });
+
+            results.addEventListener("click", function (event) {
+                const resultLink = event.target.closest(".inline-message-search-result");
+
+                if (!resultLink) {
+                    return;
+                }
+
+                hidePanel();
+            });
+
+            if (window.location.hash && window.location.hash.startsWith("#message-")) {
+                const target = document.querySelector(window.location.hash);
+
+                if (target) {
+                    window.setTimeout(function () {
+                        target.scrollIntoView({ block: "center" });
+                    }, 100);
+                }
+            }
+        });
+    </script>
+
+
 }
+
+
+
+
+
+
+
+
+
 
 
 

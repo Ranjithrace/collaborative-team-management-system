@@ -1,8 +1,8 @@
-﻿@model CollaborativeSWManagementSystem.Models.ViewModels.AdminMembershipManagementViewModel
+@model CollaborativeSWManagementSystem.Models.ViewModels.AdminMembershipManagementViewModel
 @using CollaborativeSWManagementSystem.Models
 
 @{
-    ViewData["Title"] = "Workspace Membership Management";
+    ViewData["Title"] = "Workspace Management";
     var statusMessage = TempData["WorkspaceMembershipManagementStatusMessage"] as string;
 
     var ownerAssignableRoles = new[]
@@ -22,6 +22,9 @@
     var assignableRoles = Model.SelectedWorkspaceRole == WorkspaceRole.Owner
         ? ownerAssignableRoles
         : adminAssignableRoles;
+
+    var canRenameWorkspaceFromAdministration = WorkspacePermissionRules.CanRenameWorkspace(Model.SelectedWorkspaceRole);
+    var canDeleteWorkspaceFromAdministration = WorkspacePermissionRules.CanDeleteWorkspace(Model.SelectedWorkspaceRole);
 }
 
 <style>
@@ -157,7 +160,8 @@
         color: #374151;
     }
 
-    .membership-form-select {
+    .membership-form-select,
+    .membership-form-input {
         border: 1px solid #d1d5db;
         border-radius: 10px;
         padding: 9px 10px;
@@ -240,6 +244,17 @@
             background: #fde68a;
         }
 
+    .password-reset-request-badge {
+        display: inline-flex;
+        margin-top: 6px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
     .membership-reset-form {
         display: flex;
         gap: 8px;
@@ -275,12 +290,482 @@
             color: #111827;
             text-decoration: none;
         }
+
+
+    /* csms167-workspace-lifecycle-admin-section */
+    .workspace-lifecycle-grid {
+        display: grid;
+        grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr);
+        gap: 18px;
+    }
+
+    .workspace-lifecycle-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 16px;
+        background: #f9fafb;
+    }
+
+    .workspace-lifecycle-card-title {
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 800;
+        color: #111827;
+    }
+
+    .workspace-lifecycle-card p {
+        margin: 0 0 12px;
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    @@media (max-width: 820px) {
+        .workspace-lifecycle-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+
+
+    /* csms167-collapsible-reset-password-final */
+    .membership-member-actions {
+        align-items: flex-start !important;
+    }
+
+    .membership-reset-form.membership-reset-collapsible {
+        display: inline-flex !important;
+        flex: 0 0 auto !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin: 0 !important;
+    }
+
+    .membership-reset-form.membership-reset-collapsible .membership-reset-toggle {
+        margin: 0 !important;
+        white-space: nowrap !important;
+    }
+
+    .membership-reset-fields {
+        display: none !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-top: 8px !important;
+        padding: 10px !important;
+        border: 1px solid #fde68a !important;
+        border-radius: 12px !important;
+        background: #fffbeb !important;
+        box-sizing: border-box !important;
+        gap: 8px !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+    }
+
+    .membership-reset-form.csms167-reset-open {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+    }
+
+    .membership-reset-form.csms167-reset-open .membership-reset-fields {
+        display: flex !important;
+    }
+
+    .membership-reset-form.csms167-reset-open .membership-reset-toggle {
+        background: #fde68a !important;
+        color: #92400e !important;
+    }
+
+    .membership-reset-fields .membership-password-input {
+        min-width: 190px !important;
+        flex: 1 1 190px !important;
+        box-sizing: border-box !important;
+    }
+
+    .membership-reset-confirm-button {
+        white-space: nowrap !important;
+    }
+
+    .membership-reset-confirm-button:disabled {
+        opacity: 0.55 !important;
+        cursor: not-allowed !important;
+    }
+
+    .membership-reset-cancel-button {
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 8px 12px !important;
+        background: #e5e7eb !important;
+        color: #111827 !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        cursor: pointer !important;
+    }
+
+    .membership-reset-cancel-button:hover {
+        background: #d1d5db !important;
+    }
+
+    .membership-reset-inline-message {
+        color: #92400e !important;
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+        min-height: 16px !important;
+        flex: 1 1 100% !important;
+    }
+
+
+
+    /* csms167-membership-management-section-order-final */
+    .membership-management-top-actions,
+    .csms167-membership-management-top-actions {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+        margin: 0 0 16px 0 !important;
+        align-items: center !important;
+    }
+
+    .membership-management-top-actions a,
+    .csms167-membership-management-top-actions a {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 36px !important;
+        border-radius: 10px !important;
+        padding: 8px 12px !important;
+        background: #e5e7eb !important;
+        color: #111827 !important;
+        text-decoration: none !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        box-sizing: border-box !important;
+    }
+
+    .membership-management-top-actions a:hover,
+    .csms167-membership-management-top-actions a:hover {
+        background: #d1d5db !important;
+        color: #111827 !important;
+        text-decoration: none !important;
+    }
+
+
+
+    /* csms167-inline-workspace-delete-confirm-final */
+    .workspace-delete-inline-confirmation {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+        margin-top: 8px !important;
+    }
+
+    .workspace-delete-toggle-button {
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 9px 13px !important;
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        cursor: pointer !important;
+    }
+
+    .workspace-delete-toggle-button:hover {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+    .workspace-delete-toggle-button.csms167-delete-open {
+        background: #fecaca !important;
+        color: #7f1d1d !important;
+    }
+
+    .workspace-delete-confirmation-form {
+        display: none !important;
+        width: 100% !important;
+        max-width: 420px !important;
+        padding: 12px !important;
+        border: 1px solid #fecaca !important;
+        border-radius: 12px !important;
+        background: #fff1f2 !important;
+        box-sizing: border-box !important;
+    }
+
+    .workspace-delete-confirmation-form.csms167-delete-open {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 9px !important;
+    }
+
+    .workspace-delete-confirmation-label {
+        color: #7f1d1d !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        line-height: 1.35 !important;
+    }
+
+    .workspace-delete-confirmation-input {
+        width: 100% !important;
+        min-height: 38px !important;
+        border: 1px solid #fca5a5 !important;
+        border-radius: 10px !important;
+        padding: 8px 10px !important;
+        color: #111827 !important;
+        background: #ffffff !important;
+        box-sizing: border-box !important;
+    }
+
+    .workspace-delete-confirmation-input:focus {
+        outline: none !important;
+        border-color: #ef4444 !important;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16) !important;
+    }
+
+    .workspace-delete-confirmation-actions {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        align-items: center !important;
+    }
+
+    .workspace-delete-confirm-button,
+    .workspace-delete-cancel-button {
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 8px 12px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        cursor: pointer !important;
+    }
+
+    .workspace-delete-confirm-button {
+        background: #dc2626 !important;
+        color: #ffffff !important;
+    }
+
+    .workspace-delete-confirm-button:disabled {
+        opacity: 0.45 !important;
+        cursor: not-allowed !important;
+    }
+
+    .workspace-delete-confirm-button:not(:disabled):hover {
+        background: #b91c1c !important;
+    }
+
+    .workspace-delete-cancel-button {
+        background: #e5e7eb !important;
+        color: #111827 !important;
+    }
+
+    .workspace-delete-cancel-button:hover {
+        background: #d1d5db !important;
+    }
+
+    .workspace-delete-confirmation-help {
+        color: #991b1b !important;
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+    }
+
 </style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        window.csms167InlineWorkspaceDeleteConfirmApplied = true;
+
+        const wrapper = document.querySelector("[data-workspace-delete-confirmation]");
+
+        if (!wrapper) {
+            return;
+        }
+
+        const toggle = wrapper.querySelector("[data-workspace-delete-toggle]");
+        const form = wrapper.querySelector("[data-workspace-delete-form]");
+        const input = wrapper.querySelector("input[name='deleteWorkspaceConfirmation']");
+        const submit = wrapper.querySelector("[data-workspace-delete-confirm-submit]");
+        const cancel = wrapper.querySelector("[data-workspace-delete-cancel]");
+
+        if (!toggle || !form || !input || !submit || !cancel) {
+            return;
+        }
+
+        function updateSubmitState() {
+            const isConfirmed = input.value.trim().toLowerCase() === "confirm";
+            submit.disabled = !isConfirmed;
+        }
+
+        function setOpen(isOpen) {
+            toggle.classList.toggle("csms167-delete-open", isOpen);
+            form.classList.toggle("csms167-delete-open", isOpen);
+
+            toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+            form.setAttribute("aria-hidden", isOpen ? "false" : "true");
+
+            input.disabled = !isOpen;
+
+            if (!isOpen) {
+                input.value = "";
+            }
+
+            updateSubmitState();
+
+            if (isOpen) {
+                input.focus();
+            }
+        }
+
+        toggle.addEventListener("click", function () {
+            setOpen(!form.classList.contains("csms167-delete-open"));
+        });
+
+        cancel.addEventListener("click", function () {
+            setOpen(false);
+        });
+
+        input.addEventListener("input", updateSubmitState);
+
+        form.addEventListener("submit", function (event) {
+            if (input.value.trim().toLowerCase() !== "confirm") {
+                event.preventDefault();
+                updateSubmitState();
+                input.focus();
+            }
+        });
+
+        setOpen(false);
+    });
+</script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        window.csms167CollapsibleResetPasswordApplied = true;
+
+        function getResetParts(form) {
+            const fields = form.querySelector("[data-reset-password-fields]");
+            const toggle = form.querySelector("[data-reset-password-toggle]");
+            const cancel = form.querySelector("[data-reset-password-cancel]");
+            const temporaryPassword = form.querySelector("input[name='temporaryPassword']");
+            const confirmTemporaryPassword = form.querySelector("input[name='confirmTemporaryPassword']");
+            const confirmButton = form.querySelector(".membership-reset-confirm-button");
+            const message = form.querySelector("[data-reset-password-message]");
+
+            return {
+                fields,
+                toggle,
+                cancel,
+                temporaryPassword,
+                confirmTemporaryPassword,
+                confirmButton,
+                message
+            };
+        }
+
+        function updateResetConfirmState(form) {
+            const parts = getResetParts(form);
+
+            if (!parts.temporaryPassword || !parts.confirmTemporaryPassword || !parts.confirmButton) {
+                return;
+            }
+
+            const password = parts.temporaryPassword.value;
+            const confirmPassword = parts.confirmTemporaryPassword.value;
+            const bothFilled = password.length > 0 && confirmPassword.length > 0;
+            const passwordsMatch = password === confirmPassword;
+
+            parts.confirmButton.disabled = !(bothFilled && passwordsMatch);
+
+            if (parts.message) {
+                if (!bothFilled) {
+                    parts.message.textContent = "Enter and confirm the temporary password.";
+                } else if (!passwordsMatch) {
+                    parts.message.textContent = "Temporary passwords do not match.";
+                } else {
+                    parts.message.textContent = "Ready to reset password.";
+                }
+            }
+        }
+
+        function setResetFormOpen(form, isOpen) {
+            const parts = getResetParts(form);
+
+            form.classList.toggle("csms167-reset-open", isOpen);
+
+            if (parts.fields) {
+                parts.fields.setAttribute("aria-hidden", isOpen ? "false" : "true");
+            }
+
+            if (parts.toggle) {
+                parts.toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+                parts.toggle.textContent = isOpen ? "Hide reset" : "Reset password";
+            }
+
+            [parts.temporaryPassword, parts.confirmTemporaryPassword].forEach(function (input) {
+                if (!input) {
+                    return;
+                }
+
+                input.disabled = !isOpen;
+
+                if (!isOpen) {
+                    input.value = "";
+                }
+            });
+
+            if (!isOpen && parts.message) {
+                parts.message.textContent = "";
+            }
+
+            updateResetConfirmState(form);
+
+            if (isOpen && parts.temporaryPassword) {
+                parts.temporaryPassword.focus();
+            }
+        }
+
+        document.querySelectorAll("[data-reset-password-form]").forEach(function (form) {
+            const parts = getResetParts(form);
+
+            if (parts.toggle) {
+                parts.toggle.addEventListener("click", function () {
+                    const shouldOpen = !form.classList.contains("csms167-reset-open");
+
+                    document.querySelectorAll("[data-reset-password-form].csms167-reset-open").forEach(function (openForm) {
+                        if (openForm !== form) {
+                            setResetFormOpen(openForm, false);
+                        }
+                    });
+
+                    setResetFormOpen(form, shouldOpen);
+                });
+            }
+
+            if (parts.cancel) {
+                parts.cancel.addEventListener("click", function () {
+                    setResetFormOpen(form, false);
+                });
+            }
+
+            [parts.temporaryPassword, parts.confirmTemporaryPassword].forEach(function (input) {
+                if (input) {
+                    input.addEventListener("input", function () {
+                        updateResetConfirmState(form);
+                    });
+                }
+            });
+
+            setResetFormOpen(form, false);
+        });
+    });
+</script>
+
 
 <div class="membership-shell">
     <div class="membership-page">
         <header class="membership-header">
-            <h1 class="membership-title">Workspace membership management</h1>
+            <h1 class="membership-title">Workspace management</h1>
             <p class="membership-subtitle">
                 Selected workspace: <strong>@Model.WorkspaceName</strong>
                 @if (Model.SelectedWorkspaceRole is not null)
@@ -297,66 +782,291 @@
             </div>
         }
 
-        <section class="membership-section">
-            <h2 class="membership-section-title">Add existing user</h2>
+        
+        <!-- csms167-membership-management-section-order-final -->
 
-            @if (Model.AddableUsers.Any())
-            {
-                <form asp-action="AddWorkspaceMember"
-                      method="post"
-                      class="membership-management-form">
-                    @Html.AntiForgeryToken()
+        <div class="membership-management-top-actions csms167-membership-management-top-actions">
+            <a asp-action="CustomDisplayRoles" class="membership-secondary-button">
+    Manage display roles
+</a>
+            <a asp-action="Index" class="membership-secondary-button">Back to workspace</a>
+        </div>
 
-                    <div class="membership-form-field">
-                        <label for="addWorkspaceMemberUserId" class="membership-form-label">
-                            User
-                        </label>
-                        <select id="addWorkspaceMemberUserId"
-                                name="userId"
-                                class="membership-form-select">
-                            <option value="">Select user</option>
-                            @foreach (var user in Model.AddableUsers)
-                            {
-                                <option value="@user.UserId">@user.Username</option>
-                            }
-                        </select>
+<section class="membership-section">
+                <h2 class="membership-section-title">Workspace settings</h2>
+
+                <div class="workspace-lifecycle-grid">
+                    @if (canRenameWorkspaceFromAdministration)
+                    {
+                        <div class="workspace-lifecycle-card">
+                            <h3 class="workspace-lifecycle-card-title">Rename workspace</h3>
+                            <p>
+                                Rename the currently selected workspace. Existing channels, messages, members, and requests remain attached to the workspace.
+                            </p>
+
+                            <form asp-action="RenameWorkspace"
+                                  method="post"
+                                  class="membership-management-form">
+                                @Html.AntiForgeryToken()
+
+                                <div class="membership-form-field">
+                                    <label for="adminWorkspaceName" class="membership-form-label">
+                                        Workspace name
+                                    </label>
+
+                                    <input id="adminWorkspaceName"
+                                           name="workspaceName"
+                                           class="membership-form-input"
+                                           value="@Model.WorkspaceName"
+                                           maxlength="80" />
+                                </div>
+
+                                <button type="submit" class="membership-update-button">
+                                    Rename workspace
+                                </button>
+                            </form>
+                        </div>
+                    }
+
+                    @if (canDeleteWorkspaceFromAdministration)
+                    {
+                        <div class="workspace-lifecycle-card">
+                            <h3 class="workspace-lifecycle-card-title">Delete workspace</h3>
+                            <p>
+                                Delete the selected workspace. This action can remove workspace channels, messages, memberships, and join requests.
+                            </p>
+
+                            <div class="workspace-delete-inline-confirmation"
+                         data-workspace-delete-confirmation>
+                        <button type="button"
+                                class="workspace-delete-toggle-button"
+                                data-workspace-delete-toggle
+                                aria-expanded="false">
+                            Delete workspace
+                        </button>
+
+                        <form method="post"
+                              asp-action="DeleteWorkspace"
+                              class="workspace-delete-confirmation-form"
+                              data-workspace-delete-form
+                              aria-hidden="true">
+                            @Html.AntiForgeryToken()
+
+                            <label for="deleteWorkspaceConfirmationInput"
+                                   class="workspace-delete-confirmation-label">
+                                Type <strong>confirm</strong> to delete this workspace.
+                            </label>
+
+                            <input id="deleteWorkspaceConfirmationInput"
+                                   name="deleteWorkspaceConfirmation"
+                                   class="workspace-delete-confirmation-input"
+                                   type="text"
+                                   autocomplete="off"
+                                   placeholder="confirm"
+                                   disabled />
+
+                            <div class="workspace-delete-confirmation-actions">
+                                <button type="submit"
+                                        class="workspace-delete-confirm-button"
+                                        data-workspace-delete-confirm-submit
+                                        disabled>
+                                    Confirm delete
+                                </button>
+
+                                <button type="button"
+                                        class="workspace-delete-cancel-button"
+                                        data-workspace-delete-cancel>
+                                    Cancel
+                                </button>
+                            </div>
+
+                            <div class="workspace-delete-confirmation-help"
+                                 data-workspace-delete-help>
+                                This cannot be undone. Channels, messages, memberships, and join requests for this workspace may be removed.
+                            </div>
+                        </form>
                     </div>
-
-                    <div class="membership-form-field">
-                        <label for="addWorkspaceMemberRole" class="membership-form-label">
-                            Workspace role
-                        </label>
-                        <select id="addWorkspaceMemberRole"
-                                name="workspaceRole"
-                                class="membership-form-select">
-                            <option value="">Select role</option>
-
-                            @foreach (var role in assignableRoles)
-                            {
-                                <option value="@role">@role</option>
-                            }
-                        </select>
-                    </div>
-
-                    <button type="submit" class="membership-add-button">
-                        Add user
-                    </button>
-                </form>
+                        </div>
+                    }
+                </div>
 
                 <p class="membership-note">
-                    The selected role applies only to the currently selected workspace.
+                    Workspace settings actions are grouped here so the channel sidebar and main top bar stay focused on daily collaboration.
                 </p>
+            </section>
+
+<section class="membership-section">
+            <h2 class="membership-section-title">Add member by username</h2>
+
+            <form asp-action="AddWorkspaceMemberByUsername"
+                  method="post"
+                  class="membership-management-form">
+                @Html.AntiForgeryToken()
+
+                <div class="membership-form-field">
+                    <label for="addWorkspaceMemberUsername" class="membership-form-label">
+                        Username
+                    </label>
+                    <input id="addWorkspaceMemberUsername"
+                           name="username"
+                           type="text"
+                           class="membership-form-input"
+                           autocomplete="off"
+                           placeholder="Enter exact username" />
+                </div>
+
+                <div class="membership-form-field">
+                    <label for="addWorkspaceMemberRole" class="membership-form-label">
+                        Workspace role
+                    </label>
+                    <select id="addWorkspaceMemberRole"
+                            name="workspaceRole"
+                            class="membership-form-select">
+                        <option value="">Select role</option>
+
+                        @foreach (var role in assignableRoles)
+                        {
+                            <option value="@role">@role</option>
+                        }
+                    </select>
+                </div>
+
+                <button type="submit" class="membership-add-button">
+                    Add user
+                </button>
+            </form>
+
+            <p class="membership-note">
+                Enter an exact existing username. The selected role applies only to the currently selected workspace.
+            </p>
+        </section>
+
+<section class="membership-section">
+            <h2 class="membership-section-title">Create new user</h2>
+
+            <form asp-action="CreateUserFromAdministration"
+                  method="post"
+                  class="membership-management-form"
+                  autocomplete="off">
+                @Html.AntiForgeryToken()
+
+                <div class="membership-form-field">
+                    <label for="adminCreateUserUsername" class="membership-form-label">
+                        Username
+                    </label>
+                    <input id="adminCreateUserUsername"
+                           name="Username"
+                           type="text"
+                           class="membership-form-input"
+                           autocomplete="off"
+                           placeholder="Enter username" />
+                </div>
+
+                <div class="membership-form-field">
+                    <label for="adminCreateUserInitialPassword" class="membership-form-label">
+                        Temporary password
+                    </label>
+                    <input id="adminCreateUserInitialPassword"
+                           name="InitialPassword"
+                           type="password"
+                           class="membership-form-input"
+                           autocomplete="new-password"
+                           placeholder="Enter temporary password" />
+                </div>
+
+                <div class="membership-form-field">
+                    <label for="adminCreateUserWorkspaceRole" class="membership-form-label">
+                        Workspace role
+                    </label>
+                    <select id="adminCreateUserWorkspaceRole"
+                            name="WorkspaceRole"
+                            class="membership-form-select">
+                        <option value="">Select role</option>
+
+                        @foreach (var role in assignableRoles)
+                        {
+                            <option value="@role">@role</option>
+                        }
+                    </select>
+                </div>
+
+                <button type="submit" class="membership-add-button">
+                    Create new user
+                </button>
+            </form>
+
+            <p class="membership-note">
+                The created user receives a temporary password and must change it on first login.
+            </p>
+        </section>
+
+<section class="membership-section">
+            <h2 class="membership-section-title">Pending join requests</h2>
+
+            @if (Model.PendingRequests.Any())
+            {
+                <table class="membership-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Requested at</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var request in Model.PendingRequests)
+                        {
+                            <tr>
+                                <td>@request.Username</td>
+                                <td>@request.RequestedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                                <td>Pending</td>
+                                <td>
+                                    <div class="membership-request-actions">
+                                        <form asp-action="ApproveWorkspaceAccessRequest"
+                                              method="post"
+                                              class="membership-inline-form">
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden" name="requestId" value="@request.RequestId" />
+
+                                            <button type="submit" class="membership-approve-button">
+                                                Approve
+                                            </button>
+                                        </form>
+
+                                        <form asp-action="RejectWorkspaceAccessRequest"
+                                              method="post"
+                                              class="membership-inline-form">
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden" name="requestId" value="@request.RequestId" />
+
+                                            <button type="submit" class="membership-reject-button">
+                                                Reject
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             }
             else
             {
                 <div class="membership-empty-state">
-                    There are no existing users available to add to this workspace.
+                    There are no pending join requests for this workspace.
                 </div>
             }
+
+            <p class="membership-note">
+                Approve or reject pending join requests for this workspace.
+            </p>
         </section>
 
-        <section class="membership-section">
-            <h2 class="membership-section-title">Current members</h2>
+<section class="membership-section">
+            <h2 class="membership-section-title">Workspace members</h2>
 
             @if (Model.Members.Any())
             {
@@ -387,7 +1097,16 @@
                                 : adminAssignableRoles;
 
                             <tr>
-                                <td>@member.Username</td>
+                                <td>
+                                    @member.Username
+                                    @if (member.PasswordResetRequestedAt is not null)
+                                    {
+                                        <div class="password-reset-request-badge"
+                                             title="Password reset requested">
+                                            Password reset requested
+                                        </div>
+                                    }
+                                </td>
                                 <td>
                                     @member.Role
                                     @if (member.RequiresPasswordChange)
@@ -446,26 +1165,52 @@
                                             {
                                                 <form asp-action="ResetWorkspaceMemberPassword"
                                                       method="post"
-                                                      class="membership-reset-form">
+                                                      class="membership-reset-form membership-reset-collapsible"
+                                                      data-reset-password-form>
                                                     @Html.AntiForgeryToken()
 
                                                     <input type="hidden" name="membershipId" value="@member.MembershipId" />
 
-                                                    <input type="password"
-                                                           name="temporaryPassword"
-                                                           class="membership-password-input"
-                                                           placeholder="Temporary password"
-                                                           autocomplete="new-password" />
-
-                                                    <input type="password"
-                                                           name="confirmTemporaryPassword"
-                                                           class="membership-password-input"
-                                                           placeholder="Confirm password"
-                                                           autocomplete="new-password" />
-
-                                                    <button type="submit" class="membership-reset-button">
+                                                    <button type="button"
+                                                            class="membership-reset-button membership-reset-toggle"
+                                                            data-reset-password-toggle
+                                                            aria-expanded="false">
                                                         Reset password
                                                     </button>
+
+                                                    <div class="membership-reset-fields"
+                                                         data-reset-password-fields
+                                                         aria-hidden="true">
+                                                        <input type="password"
+                                                               name="temporaryPassword"
+                                                               class="membership-password-input"
+                                                               placeholder="Temporary password"
+                                                               autocomplete="new-password"
+                                                               disabled />
+
+                                                        <input type="password"
+                                                               name="confirmTemporaryPassword"
+                                                               class="membership-password-input"
+                                                               placeholder="Confirm password"
+                                                               autocomplete="new-password"
+                                                               disabled />
+
+                                                        <button type="submit"
+                                                                class="membership-reset-button membership-reset-confirm-button"
+                                                                disabled>
+                                                            Confirm reset
+                                                        </button>
+
+                                                        <button type="button"
+                                                                class="membership-reset-cancel-button"
+                                                                data-reset-password-cancel>
+                                                            Cancel
+                                                        </button>
+
+                                                        <span class="membership-reset-inline-message"
+                                                              data-reset-password-message>
+                                                        </span>
+                                                    </div>
                                                 </form>
                                             }
                                         </div>
@@ -494,77 +1239,19 @@
             </p>
         </section>
 
-        <section class="membership-section">
-            <h2 class="membership-section-title">Pending access requests</h2>
+        
 
-            @if (Model.PendingRequests.Any())
-            {
-                <table class="membership-table">
-                    <thead>
-                        <tr>
-                            <th>Username</th>
-                            <th>Requested at</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var request in Model.PendingRequests)
-                        {
-                            <tr>
-                                <td>@request.Username</td>
-                                <td>@request.RequestedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
-                                <td>Pending</td>
-                                <td>
-                                    <div class="membership-request-actions">
-                                        <form asp-action="ApproveWorkspaceAccessRequest"
-                                              method="post"
-                                              class="membership-inline-form">
-                                            @Html.AntiForgeryToken()
+        
 
-                                            <input type="hidden" name="requestId" value="@request.RequestId" />
+        
 
-                                            <button type="submit" class="membership-approve-button">
-                                                Approve
-                                            </button>
-                                        </form>
-
-                                        <form asp-action="RejectWorkspaceAccessRequest"
-                                              method="post"
-                                              class="membership-inline-form">
-                                            @Html.AntiForgeryToken()
-
-                                            <input type="hidden" name="requestId" value="@request.RequestId" />
-
-                                            <button type="submit" class="membership-reject-button">
-                                                Reject
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            }
-            else
-            {
-                <div class="membership-empty-state">
-                    There are no pending access requests for this workspace.
-                </div>
-            }
-
-            <p class="membership-note">
-                Approving or rejecting requests is handled by this Sprint 5 request-action flow.
-            </p>
-        </section>
-
-        <div class="membership-actions">
-            <a asp-action="CustomDisplayRoles" class="membership-secondary-button">
-    Manage custom display roles
-</a>
-<a asp-action="Index" class="membership-secondary-button">Back to workspace</a>
-        </div>
-    </div>
+        
+        @if (canRenameWorkspaceFromAdministration || canDeleteWorkspaceFromAdministration)
+        {
+            
+        }
 </div>
+</div>
+
+
 
